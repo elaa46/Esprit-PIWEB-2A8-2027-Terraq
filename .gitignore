@@ -1,0 +1,17 @@
+# Fichiers système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Sauvegardes et archives
+*.zip
+*.bak
+
+# Images envoyées par les utilisateurs (uploads)
+**/uploads/*
+!**/uploads/.gitkeep
+
+# Documents personnels (pas du code)
+Guide_du_code_TERRAQ.pdf
+sauvegarde_avant_modifs.zip

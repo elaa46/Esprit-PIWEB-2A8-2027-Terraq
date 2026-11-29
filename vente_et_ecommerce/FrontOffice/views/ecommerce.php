@@ -1,0 +1,143 @@
+<?php
+require_once __DIR__ . '/../../config.php';  // on charge le fichier config.php
+require_once __DIR__ . '/includes/icons.php';  // on inclut le bloc commun « icons »
+require_once __DIR__ . '/../controllers/ECommerceController.php';  // on charge le contrôleur ECommerceController
+require_once __DIR__ . '/../controllers/AuthController.php';          // jeton CSRF
+
+$ecommerceC = new ECommerceController();  // nouvel objet ECommerceController
+
+// Annulation d'une commande par le client
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'annuler') {  // le formulaire a été envoyé
+    if (!AuthController::verifyCsrfToken($_POST['csrf_token'] ?? null)) {   // contrôle CSRF
+        flash('Session expirée, réessayez.', 'error');  // message affiché une seule fois sur la page suivante
+        rediriger('ecommerce.php');  // redirection vers une autre page
+    }
+    $email = $_SESSION['emailClient'] ?? '';
+    if ($ecommerceC->annulerParClient($_POST['reference'] ?? '', $email)) {
+        flash("Commande annulée. Les produits ont été remis en stock.");  // message affiché une seule fois sur la page suivante
+    } else {  // sinon
+        flash("Cette commande ne peut plus être annulée.", 'error');  // message affiché une seule fois sur la page suivante
+    }
+    rediriger('ecommerce.php');  // redirection vers une autre page
+}
+
+// Recherche des commandes par e-mail
+$erreur = '';
+if (isset($_GET['email'])) {
+    $email = trim($_GET['email']);  // valeur lue dans l'adresse (?...=)
+    if (filter_var($email, FILTER_VALIDATE_EMAIL)) {  // vérifie le format de l'e-mail
+        $_SESSION['emailClient'] = $email;  // on garde « emailClient » dans la session
+    } else {  // sinon
+        $erreur = "Adresse e-mail invalide.";
+    }
+}
+$email = $_SESSION['emailClient'] ?? '';
+$commandes = $email ? $ecommerceC->commandesParEmail($email) : [];
+
+$etapes = ['En attente', 'Confirmée', 'Expédiée', 'Livrée'];
+
+$pageTitle = "Mes commandes";  // titre de l'onglet
+?>
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<?php require_once "includes/head.php"; ?> <!-- bloc commun « head » -->
+</head>
+
+<body>
+
+<?php require_once "includes/navbar.php"; ?> <!-- bloc commun « navbar » -->
+
+<main id="contenu" class="container"> <!-- contenu principal de la page -->
+
+    <div class="page-head fade-in"> <!-- bloc « page-head » -->
+        <span class="eyebrow"><?php echo icon('package', 16); ?> E-Commerce</span> <!-- élément « eyebrow » -->
+        <h1>Mes commandes</h1> <!-- titre principal -->
+        <p>Entrez l'e-mail utilisé lors de la commande pour suivre vos achats.</p> <!-- paragraphe -->
+    </div>
+
+    <form class="lookup fade-in" style="--i:1; margin-bottom:32px" method="get" action="ecommerce.php"> <!-- formulaire GET : les filtres apparaissent dans l'adresse -->
+        <label for="email" class="sr-only">E-mail</label> <!-- étiquette du champ -->
+        <input type="email" id="email" name="email" placeholder="vous@exemple.tn" value="<?php echo e($email); ?>" required> <!-- champ de saisie (email) -->
+        <button type="submit" class="btn btn-primary"><?php echo icon('search', 18); ?> Rechercher</button> <!-- bouton d'envoi -->
+    </form> <!-- fin de form -->
+    <?php if ($erreur): ?><p class="field-error"><?php echo e($erreur); ?></p><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
+
+    <?php if ($email && !$commandes): ?> <!-- affiché seulement si la condition est vraie -->
+        <div class="empty fade-in"> <!-- bloc « empty » -->
+            <span class="ic"><?php echo icon('package', 34); ?></span> <!-- élément « ic » -->
+            <h3>Aucune commande pour cet e-mail</h3> <!-- sous-titre -->
+            <p>Vérifiez l'adresse ou passez votre première commande.</p> <!-- paragraphe -->
+            <a href="boutique.php" class="btn btn-primary">Découvrir les offres</a> <!-- lien en forme de bouton -->
+        </div>
+    <?php endif; ?> <!-- fin de la condition -->
+
+    <?php foreach ($commandes as $i => $c):
+        $lignes = $ecommerceC->lignesCommande($c['idCommande']);  // on demande au contrôleur : lignesCommande()
+        $position = array_search($c['statutCommande'], $etapes);
+        $annulee = $c['statutCommande'] === 'Annulée';
+    ?>
+        <article class="order-card reveal" style="--i: <?php echo $i % 3; ?>"> <!-- carte -->
+            <div class="order-head"> <!-- bloc « order-head » -->
+                <div>
+                    <h3><?php echo e($c['reference']); ?> <?php echo badgeStatut($c['statutCommande']); ?></h3> <!-- sous-titre -->
+                    <span class="order-meta"> <!-- élément « order-meta » -->
+                        Passée le <?php echo date('d/m/Y à H:i', strtotime($c['dateCommande'])); ?> ·
+                        <?php echo (int) $c['nbArticles']; ?> article(s) · <?php echo e($c['modePaiement']); ?> <!-- valeur affichée par PHP -->
+                    </span>
+                </div>
+                <strong class="price"><?php echo prix($c['total']); ?></strong> <!-- texte en gras -->
+            </div>
+
+            <?php if (!$annulee): ?> <!-- affiché seulement si la condition est vraie -->
+                <div class="timeline" aria-label="Suivi : <?php echo e($c['statutCommande']); ?>"> <!-- bloc « timeline » -->
+                    <span class="bar" style="width: <?php echo $position * 25; ?>%"></span> <!-- élément « bar » -->
+                    <?php foreach ($etapes as $k => $etape): ?> <!-- boucle : un passage par élément de $etapes -->
+                        <div class="tl-step <?php echo $k <= $position ? 'done' : ''; ?>"> <!-- bloc « tl-step » -->
+                            <span class="dot"><?php echo $k <= $position ? icon('check', 14) : ''; ?></span> <!-- élément « dot » -->
+                            <span><?php echo $etape; ?></span>
+                        </div>
+                    <?php endforeach; ?> <!-- fin de la boucle -->
+                </div>
+            <?php endif; ?> <!-- fin de la condition -->
+
+            <details class="order-lines">
+                <summary>Voir le détail</summary>
+                <?php foreach ($lignes as $l): ?> <!-- boucle : un passage par élément de $lignes -->
+                    <div class="mini-line"> <!-- bloc « mini-line » -->
+                        <img src="<?php echo IMG_URL . e($l['image']); ?>" alt="" width="52" height="52"> <!-- image (alt = texte pour l'accessibilité) -->
+                        <div><?php echo e($l['nom']); ?> <?php echo badgeStatut($l['statutVente']); ?><br><small><?php echo $l['quantite']; ?> × <?php echo prix($l['prixUnitaire']); ?> · <?php echo e($l['ferme']); ?></small></div>
+                        <strong><?php echo prix($l['montant']); ?></strong> <!-- texte en gras -->
+                    </div>
+                <?php endforeach; ?> <!-- fin de la boucle -->
+                <p class="order-meta" style="margin-top:10px"><?php echo icon('pin', 14); ?> <?php echo e($c['adresseLivraison'] . ', ' . $c['ville']); ?> · Livraison : <?php echo $c['fraisLivraison'] > 0 ? prix($c['fraisLivraison']) : 'gratuite'; ?></p> <!-- paragraphe -->
+            </details>
+
+            <?php if (in_array($c['statutCommande'], ['En attente', 'Confirmée'])): ?> <!-- affiché seulement si la condition est vraie -->
+                <form method="post" action="ecommerce.php" style="margin-top:14px" data-confirm="Annuler la commande <?php echo e($c['reference']); ?> ?"> <!-- formulaire envoyé en POST -->
+                    <?php echo AuthController::champCsrf(); ?> <!-- jeton CSRF caché -->
+                    <input type="hidden" name="action" value="annuler"> <!-- champ caché -->
+                    <input type="hidden" name="reference" value="<?php echo e($c['reference']); ?>"> <!-- champ caché -->
+                    <button type="submit" class="btn btn-danger btn-sm"><?php echo icon('x', 16); ?> Annuler la commande</button> <!-- bouton d'envoi -->
+                </form> <!-- fin de form -->
+            <?php endif; ?> <!-- fin de la condition -->
+        </article> <!-- fin de article -->
+    <?php endforeach; ?> <!-- fin de la boucle -->
+
+    <?php if (!$email): ?> <!-- affiché seulement si la condition est vraie -->
+        <div class="alert alert-info fade-in" style="--i:2"> <!-- bloc « alert » -->
+            <?php echo icon('mail', 18); ?> <!-- valeur affichée par PHP -->
+            <span>Astuce démo : essayez avec <strong>karim@mail.tn</strong> ou <strong>ines@mail.tn</strong>.</span>
+        </div>
+    <?php endif; ?> <!-- fin de la condition -->
+
+</main> <!-- fin de main -->
+
+<?php require_once "includes/footer.php"; ?> <!-- bloc commun « footer » -->
+
+<?php require_once "includes/scripts.php"; ?> <!-- bloc commun « scripts » -->
+
+</body>
+
+</html>
