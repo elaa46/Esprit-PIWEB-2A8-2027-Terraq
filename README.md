@@ -41,6 +41,7 @@ Le détail de chaque module est dans son propre README.
 
 ```
 Esprit-PIWEB-2A8-2027-Terraq/
+├── docs/diagrammes/           ← diagrammes UML (cas d'utilisation, classes)
 ├── produit_et_categorie/      ← module Catalogue
 ├── vente_et_ecommerce/        ← module Boutique
 └── gestion_utilisateurs/      ← module Utilisateurs
@@ -59,6 +60,14 @@ Chaque module :
     ├── controllers/           ← Controller (parent : rôle admin, render) + contrôleurs
     └── views/                 ← layout.php + partials/ + pages/ + assets/
 ```
+
+### Diagrammes UML
+
+Les diagrammes de **cas d'utilisation** et de **classes** sont dans [`docs/diagrammes/`](docs/diagrammes/) :
+
+![Cas d'utilisation](docs/diagrammes/cas_utilisation.png)
+
+![Diagramme de classes](docs/diagrammes/diagramme_classes.png)
 
 ## Contributors
 

@@ -1,0 +1,107 @@
+---
+title: Diagramme de classes MVC – Module Vente & E-Commerce
+---
+classDiagram
+direction TB
+
+class config {
+  <<Singleton>>
+  -PDO pdo$
+  +getConnexion() PDO$
+}
+
+class Controller {
+  <<abstract>>
+  +__construct()
+  #render(string vue, array donnees) void
+  #retour(string message) void
+  #exigerPost() void
+}
+class SigninController {
+  +index()
+  +logout()
+}
+class DashboardController { +index() }
+class VenteAdminController {
+  +index()
+  +ajouter()
+  +modifier()
+  +statut()
+  +supprimer()
+}
+class CommandeAdminController {
+  +index()
+  +voir()
+  +ajouter()
+  +modifier()
+  +statut()
+  +supprimer()
+}
+class ProduitAdminController {
+  +index()
+  +basculer()
+  +supprimer()
+}
+
+class AuthController {
+  +register(UserModel) array
+  +login(string email, string mdp) bool
+  +logout() void
+  +requireRole(string role)$ void
+  +getCsrfToken()$ string
+  +verifyCsrfToken(string)$ bool
+}
+class ECommerceController {
+  +ajouterAuPanier(int id, int qte) void
+  +validerFormulaire(array) array
+  +passerCommande(array) string
+  +calculerFrais(float)$ float
+  +recalculerTotaux(int) void
+  +changerStatut(int, string) void
+  +ajouterCommande(ECommerce) int
+  +modifierCommande(ECommerce) void
+  +supprimerCommande(int) void
+  +lignesCommande(int) array
+}
+class VenteController {
+  +toutesLesVentes(array filtres) array
+  +validerVente(Vente) array
+  +ajouterVente(Vente) int
+  +modifierVente(Vente) void
+  +supprimerVente(int) void
+  +meilleuresVentes(int) array
+  +statistiquesVentes() array
+}
+class ProduitController {
+  +listerOffres() array
+  +getProduit(int) array
+  +basculerActif(int) void
+}
+
+class ECommerce { <<Modèle>> }
+class Vente { <<Modèle>> }
+class Produit { <<Modèle>> }
+class UserModel { <<Modèle>> }
+
+Controller <|-- SigninController
+Controller <|-- DashboardController
+Controller <|-- VenteAdminController
+Controller <|-- CommandeAdminController
+Controller <|-- ProduitAdminController
+
+SigninController ..> AuthController : utilise
+Controller ..> AuthController : requireRole('admin')
+VenteAdminController ..> VenteController : utilise
+CommandeAdminController ..> ECommerceController : utilise
+DashboardController ..> VenteController : utilise
+ProduitAdminController ..> ProduitController : utilise
+
+ECommerceController ..> ECommerce : manipule
+VenteController ..> Vente : manipule
+ProduitController ..> Produit : manipule
+AuthController ..> UserModel : manipule
+
+ECommerceController ..> config : PDO
+VenteController ..> config : PDO
+ProduitController ..> config : PDO
+AuthController ..> config : PDO

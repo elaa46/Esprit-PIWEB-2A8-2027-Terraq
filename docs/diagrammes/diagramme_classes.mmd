@@ -1,0 +1,161 @@
+---
+title: Diagramme de classes – TERRAQ (entités métier)
+---
+classDiagram
+direction LR
+
+namespace Module_Catalogue {
+  class Categorie {
+    -int idCategorie
+    -string nom
+    -string description
+    -string image
+    -string couleur
+    -date dateCreation
+    +__construct()
+    +getters() / setters()
+    +fromArray(array) Categorie$
+  }
+  class Produit {
+    -int idProduit
+    -int idCategorie
+    -string nom
+    -string description
+    -float prix
+    -string unite
+    -int stock
+    -string image
+    -string origine
+    -int moisDebut
+    -int moisFin
+    -bool bio
+    -bool visible
+    +__construct()
+    +getters() / setters()
+    +fromArray(array) Produit$
+  }
+}
+
+namespace Module_Vente_ECommerce {
+  class ECommerce {
+    <<Commande>>
+    -int idCommande
+    -string reference
+    -string nomClient
+    -string emailClient
+    -string telephoneClient
+    -string adresseLivraison
+    -string ville
+    -string modePaiement
+    -float sousTotal
+    -float fraisLivraison
+    -float total
+    -datetime dateCommande
+    -string statutCommande
+    +__construct()
+    +getTotal() float
+    +getters() / setters()
+    +fromArray(array) ECommerce$
+  }
+  class Vente {
+    -int idVente
+    -int idCommande
+    -int idProduit
+    -int idVendeur
+    -datetime dateVente
+    -int quantite
+    -float prixUnitaire
+    -float montant
+    -string statutVente
+    +__construct()
+    +setQuantite(int) void
+    +getMontant() float
+    +getters() / setters()
+    +fromArray(array) Vente$
+  }
+  class Offre {
+    <<Produit du marché>>
+    -int idProduit
+    -int idVendeur
+    -string nom
+    -string categorie
+    -float prix
+    -string unite
+    -int stock
+    -bool bio
+    -bool actif
+    +getters() / setters()
+    +fromArray(array) Produit$
+  }
+  class Vendeur {
+    -int idVendeur
+    -string nom
+    -string ferme
+    -string ville
+    -string email
+    -string telephone
+  }
+}
+
+namespace Module_Utilisateurs {
+  class Role {
+    -int idRole
+    -string code
+    -string nom
+    -string description
+    -string couleur
+    -bool accesBackOffice
+    -array permissions
+    +getters() / setters()
+    +fromArray(array) Role$
+  }
+  class Utilisateur {
+    -int idUtilisateur
+    -int idRole
+    -string nom
+    -string prenom
+    -string email
+    -string motDePasse
+    -string telephone
+    -string ville
+    -string bio
+    -string statut
+    +getters() / setters()
+    +fromArray(array) Utilisateur$
+  }
+  class Permission {
+    -int idPermission
+    -string code
+    -string libelle
+    -string groupe
+  }
+  class JournalConnexion {
+    -int idJournal
+    -int idUtilisateur
+    -string email
+    -bool succes
+    -string motif
+    -string ip
+    -datetime dateConnexion
+  }
+  class UserModel {
+    <<compte de connexion>>
+    -int id
+    -string username
+    -string email
+    -string password
+    -string role
+    -datetime createdAt
+    +getters() / setters()
+    +fromArray(array) UserModel$
+  }
+}
+
+Categorie "1" --> "0..*" Produit : contient
+ECommerce "1" *-- "1..*" Vente : se compose de
+Offre "1" --> "0..*" Vente : est vendue dans
+Vendeur "1" --> "0..*" Offre : publie
+Vendeur "1" --> "0..*" Vente : réalise
+Role "1" --> "0..*" Utilisateur : attribue
+Role "0..*" -- "0..*" Permission : role_permission
+Utilisateur "0..1" --> "0..*" JournalConnexion : trace
