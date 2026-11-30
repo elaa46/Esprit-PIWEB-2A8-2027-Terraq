@@ -29,11 +29,17 @@
   }
   function displayPosts() {
     const list=$('blog-posts');list.replaceChildren();
-    if(!state.articles.length){list.append(element('p','Aucun article correspondant à votre recherche.'));return}
-    for(const a of state.articles){
-      const box=element('article');box.className='blog-post';
-      const meta=element('div',a.type_nom+' · '+a.auteur+' · '+String(a.cree_le).slice(0,10));meta.className='meta';
-      box.append(meta,element('h2',a.titre));media(box,a);box.append(element('p',a.contenu));list.append(box);
+    $('article-count').textContent=state.articles.length+' article'+(state.articles.length>1?'s':'');
+    if(!state.articles.length){const empty=element('div');empty.className='blog-empty';empty.append(element('h3','Aucun article trouvé'),element('p','Essayez une autre recherche ou une autre catégorie.'));list.append(empty);return;}
+    for(const article of state.articles)list.append(window.TerraqBlogCards.create(article,state.user,request,message));
+  }
+  function renderCategories(){
+    const wrap=$('blog-side-types');wrap.replaceChildren();
+    for(const type of state.types){
+      const button=element('button');button.type='button';button.className='category-button';
+      button.append(element('span',type.nom),element('b',type.nombre_articles));
+      button.onclick=()=>{$('blog-filter').value=String(type.id);reloadPublic().catch(e=>message(e.message,true));document.getElementById('articles').scrollIntoView({behavior:'smooth'})};
+      wrap.append(button);
     }
   }
   function action(parent,label,handler){
@@ -85,11 +91,12 @@
     const info=await request('/api/blog?'+params.toString());
     state.types=info.types;state.articles=info.articles;
     fillTypes($('blog-filter'),true);fillTypes(form.elements.type_id);
-    displayPosts();
+    displayPosts();renderCategories();
   }
   async function reloadPrivate(){
     if(!state.user)return;
     const mine=await request('/api/blog/mine');state.mine=mine.articles;renderMine();
+    const likes=await request('/api/blog/likes');window.TerraqBlogCards.setLikes(likes.liked_ids);displayPosts();
     if(state.admin){
       const all=await request('/api/admin/blog');state.all=all.articles;renderAdmin();
     }
@@ -150,6 +157,7 @@
       const account=await request('/api/account');state.user=account.user;
       state.admin=account.user?.role==='administrateur';
       $('blog-guest').hidden=Boolean(account.user);
+      $('sidebar-write').href=account.user?'#blog-editor':'/#compte';
       $('blog-editor').hidden=!(account.user&&['agriculteur','administrateur'].includes(account.user.role));
       $('blog-admin').hidden=!state.admin;
       await refresh();

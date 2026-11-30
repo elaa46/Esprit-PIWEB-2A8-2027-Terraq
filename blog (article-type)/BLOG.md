@@ -32,3 +32,16 @@ POST /api/blog/upload : téléversement sécurisé image/vidéo (multipart/form-
 4. Il modifie et supprime son propre article, mais ne peut toucher à ceux d'un autre.
 5. L'administrateur gère les types et tous les articles.
 6. Une image de plus de 5 Mo, une vidéo de plus de 25 Mo, ou un type MIME interdit sont rejetés.
+
+## Nouvelle interface du Blog (Suivi 2)
+- Design responsive éditorial, cartes avec catégorie, auteur et médias.
+- Chaque carte affiche au plus 300 caractères puis les boutons « Voir plus / Voir moins ».
+- Likes persistants MySQL : un like maximum par utilisateur et par article, activation/désactivation.
+- Commentaires : lecture publique, publication par utilisateurs connectés (2 à 1000 caractères) et suppression par auteur ou administrateur.
+- L'administrateur garde le droit de modifier et supprimer tous les articles.
+
+### Migration après la version précédente
+Importer `Config/blog-social.sql` dans la base `terraq` existante depuis phpMyAdmin.
+Cette migration crée `likes_articles` et `commentaires_articles` sans effacer les articles existants.
+Sur une installation neuve, `Config/schema.sql` contient déjà ces tables.
+Avant toute migration, sauvegarder la base de données.

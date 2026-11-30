@@ -5,7 +5,7 @@ require __DIR__ . '/bootstrap.php';
 require __DIR__ . '/Controller/oauth.php';
 require __DIR__ . '/Controller/workspace.php';
 
-use App\Controllers\{AuthController, ProfileController, UserController, AgricultureController, BlogController};
+use App\Controllers\{AuthController, ProfileController, UserController, AgricultureController, BlogController, BlogSocialController};
 use App\Core\{Authz, Router, SessionGuard};
 
 header('X-Content-Type-Options: nosniff');
@@ -28,7 +28,7 @@ if (($_SERVER['HTTP_HOST'] ?? '') !== $host) {
 
 $assets = [
     '/' => ['index.html','text/html'], '/index.html' => ['index.html','text/html'],
-    '/assistant.html' => ['assistant.html','text/html'], '/blog.html' => ['blog.html','text/html'], '/blog.js' => ['blog.js','text/javascript'], '/blog.css' => ['blog.css','text/css'],
+    '/assistant.html' => ['assistant.html','text/html'], '/blog.html' => ['blog.html','text/html'], '/blog.js' => ['blog.js','text/javascript'], '/blog-social.js' => ['blog-social.js','text/javascript'], '/blog.css' => ['blog.css','text/css'],
     '/portal.css' => ['portal.css','text/css'], '/style.css' => ['style.css','text/css'],
     '/portal.js' => ['portal.js','text/javascript'], '/script.js' => ['script.js','text/javascript'],
     '/workspace.js' => ['workspace.js','text/javascript'],
@@ -93,6 +93,9 @@ try {
     $router->add('GET', '/api/blog', [BlogController::class, 'listing'], ['auth'=>false]);
     $router->add('GET', '/api/admin/blog', [BlogController::class, 'administration'], ['permission'=>'users.manage']);
     $router->add('GET', '/api/blog/mine', [BlogController::class, 'mine']);
+    $router->add('GET', '/api/blog/comments', [BlogSocialController::class, 'comments'], ['auth'=>false]);
+    $router->add('GET', '/api/blog/likes', [BlogSocialController::class, 'mine']);
+    $router->add('POST', '/api/blog/social', [BlogSocialController::class, 'mutate'], ['limit'=>4096]);
     $router->add('POST', '/api/blog/manage', [BlogController::class, 'mutate'], ['limit'=>25000]);
     $router->add('POST', '/api/admin/blog', [BlogController::class, 'mutate'], ['permission'=>'users.manage', 'limit'=>25000]);
     // Espace agricole et assistant

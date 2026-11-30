@@ -21,7 +21,7 @@ final class Blog
             $params[]=$term; $params[]=$term;
         }
         $where=$clauses ? ' WHERE '.implode(' AND ',$clauses) : '';
-        return query('SELECT a.id,a.utilisateur_id,a.type_id,a.titre,a.contenu,a.image_url,a.video_url,a.publie,a.cree_le,a.modifie_le,t.nom AS type_nom,COALESCE(u.nom,\'Équipe TERRAQ\') AS auteur FROM articles a INNER JOIN types_articles t ON t.id=a.type_id LEFT JOIN utilisateurs u ON u.id=a.utilisateur_id'.$where.' ORDER BY a.cree_le DESC, a.id DESC LIMIT 200',$params)->fetchAll();
+        return query('SELECT a.id,a.utilisateur_id,a.type_id,a.titre,a.contenu,a.image_url,a.video_url,a.publie,a.cree_le,a.modifie_le,t.nom AS type_nom,COALESCE(u.nom,\'Équipe TERRAQ\') AS auteur,(SELECT COUNT(*) FROM likes_articles l WHERE l.article_id=a.id) AS likes_count,(SELECT COUNT(*) FROM commentaires_articles c WHERE c.article_id=a.id) AS comments_count FROM articles a INNER JOIN types_articles t ON t.id=a.type_id LEFT JOIN utilisateurs u ON u.id=a.utilisateur_id'.$where.' ORDER BY a.cree_le DESC, a.id DESC LIMIT 200',$params)->fetchAll();
     }
 
     public static function typeSave(array $d, ?int $id): int

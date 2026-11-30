@@ -54,3 +54,26 @@ SELECT NULL,t.id,'Comment les outils numériques accompagnent les agriculteurs',
 'Une application de suivi agricole peut regrouper les parcelles, les observations et les consommations d’eau. Les données deviennent plus utiles lorsqu’elles sont régulières, compréhensibles et protégées. Choisissez des outils simples et vérifiez les informations avant de prendre une décision importante.',1
 FROM types_articles t WHERE t.nom='Innovation'
 AND NOT EXISTS(SELECT 1 FROM articles a WHERE a.titre='Comment les outils numériques accompagnent les agriculteurs');
+
+-- TERRAQ Blog : likes et commentaires
+-- Importer UNE FOIS sur une base existante (sans perdre les articles).
+USE terraq;
+CREATE TABLE IF NOT EXISTS likes_articles (
+  article_id INT UNSIGNED NOT NULL,
+  utilisateur_id INT UNSIGNED NOT NULL,
+  cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (article_id, utilisateur_id),
+  INDEX idx_like_utilisateur (utilisateur_id),
+  CONSTRAINT fk_like_article FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
+  CONSTRAINT fk_like_utilisateur FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS commentaires_articles (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  article_id INT UNSIGNED NOT NULL,
+  utilisateur_id INT UNSIGNED NOT NULL,
+  contenu VARCHAR(1000) NOT NULL,
+  cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_comment_article_date (article_id,cree_le),
+  CONSTRAINT fk_comment_article FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
+  CONSTRAINT fk_comment_utilisateur FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
