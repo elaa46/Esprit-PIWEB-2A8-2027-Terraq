@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TERRAQ · Blog des agriculteurs</title><link rel="stylesheet" href="/portal.css"><link rel="stylesheet" href="/blog.css">
+<script src="/blog.js" defer></script></head>
+<body>
+<header class="bar"><a class="brand" href="/#tableau">TERRAQ</a><nav><a href="/">Accueil</a><a href="/blog.html" aria-current="page">Blog</a><a href="/#compte">Mon profil</a></nav></header>
+<main class="blog-container">
+<section class="hero"><p class="kicker">COMMUNAUTÉ TERRAQ</p><h1>Blog agricole</h1><p>Découvrez les idées, conseils et expériences partagés par les agriculteurs.</p></section>
+<p id="blog-message" class="notice" role="status" hidden></p>
+<section class="panel">
+  <h2>Explorer les articles</h2>
+  <div class="blog-filters"><label>Filtrer par type<select id="blog-filter"><option value="">Tous les types</option></select></label>
+  <label>Recherche par article ou utilisateur<input id="blog-search" type="search" maxlength="100" placeholder="Titre de l'article ou nom de l'auteur"></label></div>
+  <div id="blog-posts" class="blog-grid"></div>
+</section>
+<section id="blog-guest" class="panel" hidden><h2>Partager un article</h2><p>Connectez-vous avec votre compte agriculteur pour ajouter un article.</p><a class="primary" href="/#compte">Se connecter</a></section>
+<section id="blog-editor" class="panel" hidden><h2>Mes articles</h2><p>Rédigez un article avec du texte, une image et/ou une vidéo. Vous pouvez enregistrer un brouillon.</p>
+<form id="blog-article-form" class="blog-editor-form">
+  <input name="id" type="hidden"><input name="image_url" type="hidden"><input name="video_url" type="hidden">
+  <label>Nom de l'article<input name="titre" minlength="5" maxlength="160" required></label>
+  <label>Type d'article<select name="type_id" required></select></label>
+  <label>Texte de l'article<textarea name="contenu" minlength="20" maxlength="20000" rows="6" required></textarea></label>
+  <div class="blog-media-fields">
+    <label>Image (JPG, PNG, WebP, 5 Mo max)<input id="blog-image-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <label>Vidéo (MP4 ou WebM, 25 Mo max)<input id="blog-video-file" type="file" accept="video/mp4,video/webm"></label>
+  </div>
+  <div id="blog-media-preview" aria-live="polite"></div>
+  <label class="blog-checkbox"><input name="publie" type="checkbox" checked> Publier immédiatement (sinon brouillon)</label>
+  <div class="blog-actions"><button class="primary" id="blog-save">Enregistrer l'article</button><button class="outline" type="reset">Annuler</button></div>
+</form>
+<h3>Mes publications et brouillons</h3><div id="blog-my-articles"></div>
+</section>
+<section id="blog-admin" class="panel" hidden><h2>Back-office · Types et articles</h2>
+<form id="blog-type-form" class="blog-editor-form"><h3>Gérer les types</h3>
+<input name="id" type="hidden"><label>Nom du type<input name="nom" minlength="2" maxlength="80" required></label>
+<label>Description<input name="description" maxlength="255"></label>
+<div class="blog-actions"><button class="primary">Enregistrer le type</button><button class="outline" type="reset">Annuler</button></div></form>
+<h3>Liste des types</h3><div id="blog-admin-types"></div><h3>Tous les articles</h3><div id="blog-admin-articles"></div>
+</section>
+</main><footer><strong>TERRAQ</strong><span>Cultiver intelligemment. Préserver durablement.</span></footer></body></html>
