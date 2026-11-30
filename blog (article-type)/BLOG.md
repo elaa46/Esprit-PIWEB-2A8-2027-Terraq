@@ -45,3 +45,8 @@ Importer `Config/blog-social.sql` dans la base `terraq` existante depuis phpMyAd
 Cette migration crée `likes_articles` et `commentaires_articles` sans effacer les articles existants.
 Sur une installation neuve, `Config/schema.sql` contient déjà ces tables.
 Avant toute migration, sauvegarder la base de données.
+
+## Page par défaut
+- / ouvre le Blog (blog.html).
+- /index.html garde accès au portail TERRAQ et à la connexion.
+

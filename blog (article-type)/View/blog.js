@@ -157,7 +157,7 @@
       const account=await request('/api/account');state.user=account.user;
       state.admin=account.user?.role==='administrateur';
       $('blog-guest').hidden=Boolean(account.user);
-      $('sidebar-write').href=account.user?'#blog-editor':'/#compte';
+      $('sidebar-write').href=account.user?'#blog-editor':'/index.html#compte';
       $('blog-editor').hidden=!(account.user&&['agriculteur','administrateur'].includes(account.user.role));
       $('blog-admin').hidden=!state.admin;
       await refresh();

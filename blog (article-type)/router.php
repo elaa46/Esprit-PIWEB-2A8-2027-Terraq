@@ -27,7 +27,7 @@ if (($_SERVER['HTTP_HOST'] ?? '') !== $host) {
 }
 
 $assets = [
-    '/' => ['index.html','text/html'], '/index.html' => ['index.html','text/html'],
+    '/' => ['blog.html','text/html'], '/index.html' => ['index.html','text/html'],
     '/assistant.html' => ['assistant.html','text/html'], '/blog.html' => ['blog.html','text/html'], '/blog.js' => ['blog.js','text/javascript'], '/blog-social.js' => ['blog-social.js','text/javascript'], '/blog.css' => ['blog.css','text/css'],
     '/portal.css' => ['portal.css','text/css'], '/style.css' => ['style.css','text/css'],
     '/portal.js' => ['portal.js','text/javascript'], '/script.js' => ['script.js','text/javascript'],
