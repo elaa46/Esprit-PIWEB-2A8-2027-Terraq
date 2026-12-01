@@ -7,7 +7,7 @@ function oauthConfigured(string $provider): bool {
 }
 
 function oauth(string $provider, bool $callback): never {
-    if (!oauthConfigured($provider)) go('/#compte-indisponible');
+    if (!oauthConfigured($provider)) go('/index.html#compte-indisponible');
     $key = strtoupper($provider);
     $params = [
         'client_id' => setting($key . '_CLIENT_ID'),
@@ -29,7 +29,7 @@ function oauth(string $provider, bool $callback): never {
     unset($_SESSION['oauth']);
     if (($previous['provider'] ?? '') !== $provider || ($previous['expires'] ?? 0) < time() ||
         !hash_equals($previous['state'], clean($_GET['state'] ?? null)) || clean($_GET['code'] ?? null) === '') {
-        go('/#compte-erreur');
+        go('/index.html#compte-erreur');
     }
     try {
         $credentials = requestJson($token, ['Content-Type: application/x-www-form-urlencoded'], http_build_query($params + [
@@ -45,10 +45,10 @@ function oauth(string $provider, bool $callback): never {
         query('INSERT IGNORE INTO utilisateurs(identite,nom,email,fournisseur) VALUES (?,?,?,?)',
             [$identity, clean($info['name'] ?? null) ?: 'Agriculteur', clean($info['email'] ?? null), $provider]);
         $row = query('SELECT id,actif,version_session FROM utilisateurs WHERE identite=?', [$identity])->fetch();
-        if (!$row['actif']) go('/#compte-desactive');
+        if (!$row['actif']) go('/index.html#compte-desactive');
         signIn($row);
-        go('/#compte');
+        go('/index.html#compte');
     } catch (Throwable) {
-        go('/#compte-erreur');
+        go('/index.html#compte-erreur');
     }
 }

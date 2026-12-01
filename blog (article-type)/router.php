@@ -96,8 +96,8 @@ try {
     $router->add('GET', '/api/blog/comments', [BlogSocialController::class, 'comments'], ['auth'=>false]);
     $router->add('GET', '/api/blog/likes', [BlogSocialController::class, 'mine']);
     $router->add('POST', '/api/blog/social', [BlogSocialController::class, 'mutate'], ['limit'=>4096]);
-    $router->add('POST', '/api/blog/manage', [BlogController::class, 'mutate'], ['limit'=>25000]);
-    $router->add('POST', '/api/admin/blog', [BlogController::class, 'mutate'], ['permission'=>'users.manage', 'limit'=>25000]);
+    $router->add('POST', '/api/blog/manage', [BlogController::class, 'mutate'], ['limit'=>128000]);
+    $router->add('POST', '/api/admin/blog', [BlogController::class, 'mutate'], ['permission'=>'users.manage', 'limit'=>128000]);
     // Espace agricole et assistant
     $router->add('GET',  '/api/workspace', static fn(array $c) => send(200, workspace($c['user'])));
     $router->add('POST', '/api/workspace', static fn(array $c) => saveWorkspace($c['user'], $c['data']));

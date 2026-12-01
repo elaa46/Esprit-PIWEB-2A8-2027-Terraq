@@ -24,9 +24,19 @@ final class Blog
         return query('SELECT a.id,a.utilisateur_id,a.type_id,a.titre,a.contenu,a.image_url,a.video_url,a.publie,a.cree_le,a.modifie_le,t.nom AS type_nom,COALESCE(u.nom,\'Équipe TERRAQ\') AS auteur,(SELECT COUNT(*) FROM likes_articles l WHERE l.article_id=a.id) AS likes_count,(SELECT COUNT(*) FROM commentaires_articles c WHERE c.article_id=a.id) AS comments_count FROM articles a INNER JOIN types_articles t ON t.id=a.type_id LEFT JOIN utilisateurs u ON u.id=a.utilisateur_id'.$where.' ORDER BY a.cree_le DESC, a.id DESC LIMIT 200',$params)->fetchAll();
     }
 
+    private static function text(array $data, string $field): string
+    {
+        $value = array_key_exists($field, $data) ? $data[$field] : '';
+        if (!is_string($value)) {
+            throw new \DomainException('Champ texte invalide : '.$field.'.');
+        }
+
+        return trim($value);
+    }
+
     public static function typeSave(array $d, ?int $id): int
     {
-        $name=trim((string)($d['nom']??'')); $description=trim((string)($d['description']??''));
+        $name=self::text($d,'nom'); $description=self::text($d,'description');
         if (mb_strlen($name)<2 || mb_strlen($name)>80 || mb_strlen($description)>255) throw new \DomainException('Nom de type ou description invalide.');
         if ($id) {
             query('UPDATE types_articles SET nom=?,description=? WHERE id=?',[$name,$description,$id]);
@@ -53,7 +63,7 @@ final class Blog
 
     public static function articleSave(array $d, ?int $id, int $actor, bool $admin): int
     {
-        $title=trim((string)($d['titre']??'')); $body=trim((string)($d['contenu']??''));
+        $title=self::text($d,'titre'); $body=self::text($d,'contenu');
         $type=filter_var($d['type_id']??null,FILTER_VALIDATE_INT);
         $published=($d['publie']??false)===true ? 1 : 0;
         $image=self::media($d['image_url']??'','image');
