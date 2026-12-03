@@ -1,46 +1,32 @@
-<?php
-// Page de connexion du BackOffice (sans sidebar : elle n'utilise pas layout.php)
-// Variables reçues de SigninController : $erreurs (tableau), $email (texte), $title
-require_once __DIR__ . '/../partials/head.php';                       // <head> + preloader
-?>
+<?php require_once __DIR__ . '/../partials/head.php'; ?>
 
-<main class="login-page"> <!-- contenu principal de la page -->
-    <div class="login-box"> <!-- bloc « login-box » -->
-        <!-- logo -->
-        <div class="logo"> <!-- bloc « logo » -->
-            <span class="logo-mark"><?php echo icon('leaf', 20); ?></span> <!-- élément « logo-mark » -->
+<main class="login-page">
+    <div class="login-box">
+        <div class="logo">
+            <span class="logo-mark"><?php echo icon('leaf', 20); ?></span>
             <span>TERRAQ <em>Admin</em></span>
         </div>
-        <h1>Connexion</h1> <!-- titre principal -->
-        <p class="muted">Espace réservé aux administrateurs du catalogue.</p> <!-- texte secondaire -->
+        <h1>Connexion</h1>
+        <p class="muted">Gestion des produits et des catégories.</p>
 
-        <!-- message flash (ex : "Vous êtes déconnecté.") -->
-        <?php $f = flash(); if ($f): ?>
-            <div class="alert alert-<?php echo $f['type'] === 'error' ? 'error' : 'ok'; ?>"><?php echo e($f['message']); ?></div> <!-- bloc « alert » -->
-        <?php endif; ?> <!-- fin de la condition -->
+        <?php $f = flash(); if ($f): ?><div class="alert alert-<?php echo $f['type'] === 'error' ? 'error' : 'ok'; ?>"><?php echo e($f['message']); ?></div><?php endif; ?>
+        <?php if ($erreur): ?><div class="alert alert-error" role="alert"><?php echo e($erreur); ?></div><?php endif; ?>
 
-        <!-- erreurs de connexion renvoyées par AuthController::login() -->
-        <?php foreach ($erreurs as $erreur): ?> <!-- boucle : un passage par élément de $erreurs -->
-            <div class="alert alert-error" role="alert"><?php echo e($erreur); ?></div> <!-- bloc « alert » -->
-        <?php endforeach; ?> <!-- fin de la boucle -->
-
-        <!-- novalidate : on laisse notre propre contrôle JS (admin.js) afficher les erreurs -->
-        <form method="post" action="index.php?page=signin" novalidate data-validate> <!-- formulaire envoyé en POST -->
-            <?php echo AuthController::champCsrf(); ?> <!-- jeton CSRF caché -->
-            <div class="form-group"> <!-- bloc « form-group » -->
-                <label for="email">E-mail</label> <!-- étiquette du champ -->
-                <input type="email" id="email" name="email" autocomplete="username" value="<?php echo e($email); ?>" data-rules="required|email"> <!-- champ de saisie (email) -->
+        <form method="post" action="index.php?page=signin" novalidate data-validate>
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" autocomplete="username" value="<?php echo e($email); ?>" data-rules="required|email">
             </div>
-            <div class="form-group"> <!-- bloc « form-group » -->
-                <label for="password">Mot de passe</label> <!-- étiquette du champ -->
-                <input type="password" id="password" name="password" autocomplete="current-password" data-rules="required"> <!-- champ de saisie (password) -->
+            <div class="form-group">
+                <label for="motDePasse">Mot de passe</label>
+                <input type="password" id="motDePasse" name="motDePasse" autocomplete="current-password" data-rules="required">
             </div>
-            <button type="submit" class="btn btn-primary btn-block">Se connecter</button> <!-- bouton d'envoi -->
-        </form> <!-- fin de form -->
+            <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+        </form>
 
-        <p class="hint"><strong>Démo :</strong> admin@terraq.tn / Admin@2026</p> <!-- paragraphe -->
-        <p class="back-site"><a href="<?php echo FO_URL; ?>index.php">← Retour au catalogue</a></p> <!-- paragraphe -->
+        <p class="hint"><strong>Démo :</strong> admin@terraq.tn / admin123</p>
+        <p class="back-site"><a href="<?php echo BASE_URL; ?>/FrontOffice/views/index.php">← Retour au catalogue</a></p>
     </div>
-</main> <!-- fin de main -->
+</main>
 
-<?php require_once __DIR__ . '/../partials/scripts.php'; ?> <!-- bloc commun « scripts » -->
+<?php require_once __DIR__ . '/../partials/scripts.php'; ?>

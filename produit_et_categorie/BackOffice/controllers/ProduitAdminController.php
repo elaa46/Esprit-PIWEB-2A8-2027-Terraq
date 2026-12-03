@@ -1,176 +1,168 @@
 <?php
-// =========================================================
-// ProduitAdminController : CRUD des produits dans l'administration
-// =========================================================
 
-require_once __DIR__ . '/../../FrontOffice/controllers/CategorieController.php'; // pour la liste des catégories (jointure)
-require_once __DIR__ . '/../../FrontOffice/controllers/ProduitController.php';   // requêtes sur les produits
+require_once __DIR__ . '/../../FrontOffice/controllers/CategorieController.php';
+require_once __DIR__ . '/../../FrontOffice/controllers/ProduitController.php';
 
+// Gestion des produits (CRUD) dans le BackOffice
 class ProduitAdminController extends Controller
 {
-    protected $page = 'produits';                                     // lien actif de la sidebar
-    protected $title = 'Produits · TERRAQ Admin';                     // titre de l'onglet
+    protected $page = 'produits';
+    protected $title = 'Produits · TERRAQ Admin';
 
-    private $produitC;                                                // logique des produits
-    private $categorieC;                                              // logique des catégories
+    private $produitC;
+    private $categorieC;
 
     public function __construct()
     {
-        parent::__construct();                                        // contrôle d'accès admin
-        $this->produitC = new ProduitController();                    // on prépare les deux contrôleurs métier
-        $this->categorieC = new CategorieController();  // on prépare le contrôleur CategorieController
+        parent::__construct();
+        $this->produitC = new ProduitController();
+        $this->categorieC = new CategorieController();
     }
 
-    // ---------- READ : liste avec filtres ----------
+    // Liste des produits avec filtres
     public function index()
     {
         $filtres = [
-            'q'          => trim($_GET['q'] ?? ''),                   // recherche texte
-            'categorie'  => (int) ($_GET['categorie'] ?? 0),          // filtre catégorie
-            'tri'        => $_GET['tri'] ?? 'recent',                 // ordre
-            'visibilite' => $_GET['visibilite'] ?? '',                // seulement les masqués ?
-            'visibles'   => false,                                    // l'admin voit aussi les produits masqués
+            'q'          => trim($_GET['q'] ?? ''),
+            'categorie'  => (int) ($_GET['categorie'] ?? 0),
+            'tri'        => $_GET['tri'] ?? 'recent',
+            'visibilite' => $_GET['visibilite'] ?? '',
+            'visibles'   => false,   // l'admin voit aussi les produits masqués
         ];
-        $this->render('produits', [                                   // vue "produits"
-            'produits'   => $this->produitC->listerProduits($filtres), // résultats
-            'categories' => $this->categorieC->listerCategories('', false), // pour la liste déroulante du filtre
-            'filtres'    => $filtres,                                 // pour réafficher les filtres choisis
+        $this->render('produits', [
+            'produits'   => $this->produitC->listerProduits($filtres),
+            'categories' => $this->categorieC->listerCategories('', false),
+            'filtres'    => $filtres,
         ]);
     }
 
-    // ---------- CREATE ----------
     public function ajouter()
     {
-        $produit = [                                                  // valeurs de départ du formulaire
+        $produit = [
             'idCategorie' => (int) ($_GET['categorie'] ?? 0), 'nom' => '', 'description' => '', 'prix' => '',
             'unite' => 'kg', 'stock' => '', 'image' => 'marche.jpg', 'origine' => '',
             'moisDebut' => 1, 'moisFin' => 12, 'bio' => 0, 'visible' => 1,
         ];
-        $erreurs = [];                                                // pas d'erreur au départ
+        $erreurs = [];
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {                  // formulaire envoyé
-            $this->exigerPost('produits');                            // jeton CSRF
-            [$produit, $erreurs] = $this->traiterFormulaire($produit['image']); // lit + vérifie
-            if (!$erreurs) {                                          // tout est bon
-                $this->produitC->ajouterProduit($this->creerObjet($produit)); // INSERT
-                $this->retour('produits', "Produit « " . $produit['nom'] . " » ajouté.");  // retour vers une autre page avec un message
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            [$produit, $erreurs] = $this->traiterFormulaire($produit['image']);
+            if (!$erreurs) {
+                $this->produitC->ajouterProduit($this->creerObjet($produit));
+                $this->retour('produits', "Produit « " . $produit['nom'] . " » ajouté.");
             }
         }
 
-        $this->title = 'Nouveau produit · TERRAQ Admin';              // titre spécifique
-        $this->afficherFormulaire($produit, $erreurs, false);         // affiche le formulaire vide (ou avec les erreurs)
+        $this->title = 'Nouveau produit · TERRAQ Admin';
+        $this->afficherFormulaire($produit, $erreurs, false);
     }
 
-    // ---------- UPDATE ----------
     public function modifier()
     {
-        $id = (int) ($_GET['id'] ?? 0);                               // id du produit
-        $produit = $this->produitC->getProduit($id);                  // lecture en base
-        if (!$produit) {                                              // introuvable
-            $this->retour('produits', "Produit introuvable.", 'error');  // retour vers une autre page avec un message
+        $id = (int) ($_GET['id'] ?? 0);
+        $produit = $this->produitC->getProduit($id);
+        if (!$produit) {
+            $this->retour('produits', "Produit introuvable.", 'error');
         }
-        $erreurs = [];                                                // pas d'erreur au départ
+        $erreurs = [];
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {                  // formulaire envoyé
-            $this->exigerPost('produits');                            // jeton CSRF
-            [$donnees, $erreurs] = $this->traiterFormulaire($produit['image']); // lit + vérifie
-            $produit = array_merge($produit, $donnees);               // on garde ce qui a été saisi
-            if (!$erreurs) {                                          // tout est bon
-                $this->produitC->modifierProduit($this->creerObjet($produit, $id)); // UPDATE
-                $this->retour('produits', "Produit « " . $produit['nom'] . " » modifié.");  // retour vers une autre page avec un message
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            [$donnees, $erreurs] = $this->traiterFormulaire($produit['image']);
+            $produit = array_merge($produit, $donnees);
+            if (!$erreurs) {
+                $this->produitC->modifierProduit($this->creerObjet($produit, $id));
+                $this->retour('produits', "Produit « " . $produit['nom'] . " » modifié.");
             }
         }
 
-        $this->title = 'Modifier un produit · TERRAQ Admin';          // titre spécifique
-        $this->afficherFormulaire($produit, $erreurs, true);          // même formulaire, mode édition
+        $this->title = 'Modifier un produit · TERRAQ Admin';
+        $this->afficherFormulaire($produit, $erreurs, true);
     }
 
-    // ---------- DELETE ----------
     public function supprimer()
     {
-        $this->exigerPost('produits');                                // POST + CSRF obligatoires
-        $produit = $this->produitC->getProduit((int) ($_POST['id'] ?? 0)); // on relit le produit
-        if ($produit) {                                               // il existe
-            $this->produitC->supprimerProduit($produit['idProduit']); // DELETE
-            $this->retour('produits', "Produit « " . $produit['nom'] . " » supprimé.", 'success', $this->filtresRetour()); // on garde les filtres
+        $this->exigerPost('produits');
+        $produit = $this->produitC->getProduit((int) ($_POST['id'] ?? 0));
+        if ($produit) {
+            $this->produitC->supprimerProduit($produit['idProduit']);
+            $this->retour('produits', "Produit « " . $produit['nom'] . " » supprimé.", 'success', $this->filtresRetour());
         }
-        $this->retour('produits', "Produit introuvable.", 'error');   // id inconnu
+        $this->retour('produits', "Produit introuvable.", 'error');
     }
 
-    // ---------- Afficher / masquer dans le catalogue ----------
+    // Afficher / masquer dans le catalogue
     public function visibilite()
     {
-        $this->exigerPost('produits');                                // POST + CSRF
-        $produit = $this->produitC->getProduit((int) ($_POST['id'] ?? 0)); // on relit le produit
-        if (!$produit) {  // rien trouvé ?
-            $this->retour('produits', "Produit introuvable.", 'error');  // retour vers une autre page avec un message
+        $this->exigerPost('produits');
+        $produit = $this->produitC->getProduit((int) ($_POST['id'] ?? 0));
+        if (!$produit) {
+            $this->retour('produits', "Produit introuvable.", 'error');
         }
-        $this->produitC->basculerVisibilite($produit['idProduit']);   // 1 <-> 0
+        $this->produitC->basculerVisibilite($produit['idProduit']);
         $message = $produit['visible'] ? "« " . $produit['nom'] . " » est masqué du site." : "« " . $produit['nom'] . " » est visible sur le site.";
-        $this->retour('produits', $message, 'success', $this->filtresRetour()); // retour à la liste filtrée
+        $this->retour('produits', $message, 'success', $this->filtresRetour());
     }
 
-    // Les filtres de la liste (recherche, catégorie...) reviennent dans un champ caché "retour"
+    // Les filtres de la liste (recherche, catégorie...) sont renvoyés dans un champ caché "retour"
     private function filtresRetour()
     {
-        parse_str($_POST['retour'] ?? '', $params);                   // "q=miel&tri=nom" -> tableau
-        return array_intersect_key($params, array_flip(['q', 'categorie', 'tri', 'visibilite'])); // on ne garde que les filtres connus
+        parse_str($_POST['retour'] ?? '', $params);
+        return array_intersect_key($params, array_flip(['q', 'categorie', 'tri', 'visibilite']));
     }
 
-    // Affiche le formulaire produit (ajout ou modification)
     private function afficherFormulaire($produit, $erreurs, $modeEdition)
     {
         $this->render('produit-form', [
-            'produit'     => $produit,                                // valeurs des champs
-            'erreurs'     => $erreurs,                                // messages sous les champs
-            'modeEdition' => $modeEdition,                            // ajout ou modification ?
-            'categories'  => $this->categorieC->listerCategories('', false), // liste déroulante des catégories (jointure)
-            'galerie'     => ProduitController::galerie(),            // images déjà disponibles
-            'unites'      => ProduitController::unites(),             // unités de vente
+            'produit'     => $produit,
+            'erreurs'     => $erreurs,
+            'modeEdition' => $modeEdition,
+            'categories'  => $this->categorieC->listerCategories('', false),
+            'galerie'     => ProduitController::galerie(),
         ]);
     }
 
-    // Construit un objet Produit à partir du tableau du formulaire
     private function creerObjet($d, $id = null)
     {
+        // le stock reste tel quel ici : c'est valider() qui vérifie que c'est un entier
         return new Produit($d['idCategorie'], $d['nom'], $d['description'], $d['prix'], $d['unite'], $d['stock'],
-                           $d['image'], $d['origine'], $d['moisDebut'], $d['moisFin'], $d['bio'], $d['visible'], $id); // tous les champs, dans l'ordre du constructeur
+                           $d['image'], $d['origine'], $d['moisDebut'], $d['moisFin'], $d['bio'], $d['visible'], $id);
     }
 
-    // Lit le formulaire, gère l'image et vérifie les champs. Renvoie [donnees, erreurs]
+    // Lit le formulaire, gère l'image et vérifie les champs. Retourne [donnees, erreurs]
     private function traiterFormulaire($imageActuelle)
     {
         $d = [
-            'idCategorie' => (int) ($_POST['idCategorie'] ?? 0),      // catégorie choisie
-            'nom'         => trim($_POST['nom'] ?? ''),               // nom
-            'description' => trim($_POST['description'] ?? ''),       // description
-            'prix'        => str_replace(',', '.', trim($_POST['prix'] ?? '')), // on accepte 2,50 comme 2.50
-            'unite'       => $_POST['unite'] ?? '',                   // unité
-            'stock'       => trim($_POST['stock'] ?? ''),             // stock (vérifié plus loin)
-            'origine'     => trim($_POST['origine'] ?? ''),           // région
-            'moisDebut'   => (int) ($_POST['moisDebut'] ?? 0),        // début de saison
-            'moisFin'     => (int) ($_POST['moisFin'] ?? 0),          // fin de saison
-            'bio'         => isset($_POST['bio']) ? 1 : 0,            // case cochée = 1
-            'visible'     => isset($_POST['visible']) ? 1 : 0,        // case cochée = 1
-            'image'       => $imageActuelle,                          // image actuelle par défaut
+            'idCategorie' => (int) ($_POST['idCategorie'] ?? 0),
+            'nom'         => trim($_POST['nom'] ?? ''),
+            'description' => trim($_POST['description'] ?? ''),
+            'prix'        => str_replace(',', '.', trim($_POST['prix'] ?? '')),
+            'unite'       => $_POST['unite'] ?? '',
+            'stock'       => trim($_POST['stock'] ?? ''),
+            'origine'     => trim($_POST['origine'] ?? ''),
+            'moisDebut'   => (int) ($_POST['moisDebut'] ?? 0),
+            'moisFin'     => (int) ($_POST['moisFin'] ?? 0),
+            'bio'         => isset($_POST['bio']) ? 1 : 0,
+            'visible'     => isset($_POST['visible']) ? 1 : 0,
+            'image'       => $imageActuelle,
         ];
 
-        $erreurs = $this->produitC->validerProduit($this->creerObjet($d)); // contrôle de saisie PHP
+        $erreurs = $this->creerObjet($d)->valider();
 
-        if (empty($erreurs['idCategorie']) && !$this->categorieC->getCategorie($d['idCategorie'])) { // la catégorie doit exister (clé étrangère)
-            $erreurs['idCategorie'] = "Cette catégorie n'existe pas.";  // message d'erreur du champ « idCategorie »
+        // la catégorie choisie doit exister
+        if (empty($erreurs['idCategorie']) && !$this->categorieC->getCategorie($d['idCategorie'])) {
+            $erreurs['idCategorie'] = "Cette catégorie n'existe pas.";
         }
 
-        [$fichier, $erreurImage] = $this->produitC->uploadImage($_FILES['imageFichier'] ?? []); // image envoyée ?
-        if ($erreurImage) {                                           // fichier refusé
-            $erreurs['image'] = $erreurImage;  // message d'erreur du champ « image »
-        } elseif ($fichier) {                                         // nouvelle image
+        [$fichier, $erreurImage] = $this->produitC->uploadImage($_FILES['imageFichier'] ?? []);
+        if ($erreurImage) {
+            $erreurs['image'] = $erreurImage;
+        } elseif ($fichier) {
             $d['image'] = $fichier;
-        } elseif (in_array($_POST['imageGalerie'] ?? '', ProduitController::galerie(), true)) { // image de la galerie
+        } elseif (in_array($_POST['imageGalerie'] ?? '', ProduitController::galerie())) {
             $d['image'] = $_POST['imageGalerie'];
         }
 
-        return [$d, $erreurs];                                        // données + erreurs
+        return [$d, $erreurs];
     }
 }
 

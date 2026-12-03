@@ -1,30 +1,28 @@
 <?php
-// =========================================================
-// DashboardController : tableau de bord (chiffres clés du catalogue)
-// =========================================================
 
-require_once __DIR__ . '/../../FrontOffice/controllers/CategorieController.php'; // logique des catégories
-require_once __DIR__ . '/../../FrontOffice/controllers/ProduitController.php';   // logique des produits
+require_once __DIR__ . '/../../FrontOffice/controllers/CategorieController.php';
+require_once __DIR__ . '/../../FrontOffice/controllers/ProduitController.php';
 
+// Tableau de bord : chiffres clés sur les produits et les catégories
 class DashboardController extends Controller
 {
-    protected $page = 'dashboard';                                    // lien actif de la sidebar
-    protected $title = 'Tableau de bord · TERRAQ Admin';              // titre de l'onglet
+    protected $page = 'dashboard';
+    protected $title = 'Tableau de bord · TERRAQ Admin';
 
     public function index()
     {
-        $categorieC = new CategorieController();                      // pour lire les catégories
-        $produitC = new ProduitController();                          // pour lire les produits
+        $categorieC = new CategorieController();
+        $produitC = new ProduitController();
 
-        $categories = $categorieC->listerCategories('', false);       // toutes les catégories (produits masqués compris)
+        $categories = $categorieC->listerCategories('', false);
 
-        $this->render('dashboard', [                                  // on envoie les données à la vue "dashboard"
-            'stats'       => $produitC->statistiques(),               // compteurs (total, bio, ruptures...)
-            'categories'  => $categories,                             // pour le graphique "produits par catégorie"
-            'maxParCat'   => max(1, max(array_column($categories, 'nbProduits') ?: [0])), // barre la plus longue (jamais 0)
-            'stockFaible' => $produitC->stockFaible(10),              // produits à réapprovisionner
-            'derniers'    => $produitC->derniersProduits(5, false),   // 5 derniers ajouts
-            'nbSaison'    => count($produitC->listerProduits(['saison' => 1, 'visibles' => false])), // produits de saison ce mois-ci
+        $this->render('dashboard', [
+            'stats'       => $produitC->statistiques(),
+            'categories'  => $categories,
+            'maxParCat'   => max(1, max(array_column($categories, 'nbProduits') ?: [0])),
+            'stockFaible' => $produitC->stockFaible(10),
+            'derniers'    => $produitC->derniersProduits(5, false),
+            'nbSaison'    => count($produitC->listerProduits(['saison' => 1, 'visibles' => false])),
         ]);
     }
 }

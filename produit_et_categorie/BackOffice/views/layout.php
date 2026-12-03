@@ -8,22 +8,22 @@
  *   $currentPage  clé de la page courante (pour le lien actif de la sidebar)
  *   $content      HTML de la page (déjà généré)
  */
-require_once __DIR__ . '/partials/head.php';  // on charge le fichier head.php
-require_once __DIR__ . '/partials/sidebar.php';  // on charge le fichier sidebar.php
+require_once __DIR__ . '/partials/head.php';
+require_once __DIR__ . '/partials/sidebar.php';
 ?>
-    <div class="overlay" id="overlay"></div> <!-- bloc « overlay » -->
+    <div class="overlay" id="overlay"></div>
     <!-- ======== sidebar-nav end =========== -->
 
     <!-- ======== main-wrapper start =========== -->
-    <main class="main-wrapper"> <!-- contenu principal de la page -->
-        <?php require_once __DIR__ . '/partials/header.php'; ?> <!-- bloc commun « header » -->
+    <main class="main-wrapper">
+        <?php require_once __DIR__ . '/partials/header.php'; ?>
 
-        <section class="content"> <!-- section « content » -->
-            <?php echo $content; ?> <!-- valeur affichée par PHP -->
-        </section> <!-- fin de section -->
+        <section class="content">
+            <?php echo $content; ?>
+        </section>
 
-        <?php require_once __DIR__ . '/partials/footer.php'; ?> <!-- bloc commun « footer » -->
-    </main> <!-- fin de main -->
+        <?php require_once __DIR__ . '/partials/footer.php'; ?>
+    </main>
     <!-- ======== main-wrapper end =========== -->
 
-<?php require_once __DIR__ . '/partials/scripts.php'; ?> <!-- bloc commun « scripts » -->
+<?php require_once __DIR__ . '/partials/scripts.php'; ?>

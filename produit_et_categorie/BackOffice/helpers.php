@@ -1,28 +1,27 @@
 <?php
-// =========================================================
-// helpers.php : petites fonctions utilisées par la sidebar et les vues du BackOffice
-// =========================================================
 
-// Renvoie "active" si le lien correspond à la page courante (lien surligné dans la sidebar)
+// Petites fonctions utilisées par la sidebar et les vues du BackOffice
+
+// Retourne "active" si le lien correspond à la page courante
 function isActive($page, $currentPage)
 {
-    return $page === $currentPage ? 'active' : '';                    // classe CSS ou rien
+    return $page === $currentPage ? 'active' : '';
 }
 
 // Construit un lien vers une page du BackOffice : url('produits', ['q' => 'miel'])
 function url($page, $params = [])
 {
-    $params = array_merge(['page' => $page], $params);                // on met "page" en premier
-    return 'index.php?' . http_build_query($params);                  // -> index.php?page=produits&q=miel
+    $params = array_merge(['page' => $page], $params);
+    return 'index.php?' . http_build_query($params);
 }
 
-// Affiche le message d'erreur d'un champ de formulaire (s'il existe)
+// Affiche l'erreur d'un champ de formulaire (si elle existe)
 function erreurChamp($champ, $erreurs)
 {
-    if (empty($erreurs[$champ])) {                                    // pas d'erreur pour ce champ
-        return '';                                                    // rien à afficher
+    if (empty($erreurs[$champ])) {
+        return '';
     }
-    return '<p class="field-error">' . e($erreurs[$champ]) . '</p>';  // message échappé (XSS)
+    return '<p class="field-error">' . e($erreurs[$champ]) . '</p>';
 }
 
 ?>

@@ -1,23 +1,20 @@
 <?php
-// =========================================================
-// routes.php : table de routage du BackOffice
-// clé de page (?page=...) => [nom du contrôleur, nom de la méthode]
-// =========================================================
 
+// Table de routage : clé de page (?page=...) => [Contrôleur, méthode]
 return [
-    'signin'              => ['SigninController', 'index'],           // formulaire de connexion
-    'logout'              => ['SigninController', 'logout'],          // déconnexion
+    'signin'              => ['SigninController', 'index'],
+    'logout'              => ['SigninController', 'logout'],
 
-    'dashboard'           => ['DashboardController', 'index'],        // tableau de bord
+    'dashboard'           => ['DashboardController', 'index'],
 
-    'categories'          => ['CategorieAdminController', 'index'],   // READ   : liste des catégories
-    'categorie-ajouter'   => ['CategorieAdminController', 'ajouter'], // CREATE : nouvelle catégorie
-    'categorie-modifier'  => ['CategorieAdminController', 'modifier'], // UPDATE : modifier une catégorie
-    'categorie-supprimer' => ['CategorieAdminController', 'supprimer'], // DELETE : supprimer une catégorie
+    'categories'          => ['CategorieAdminController', 'index'],
+    'categorie-ajouter'   => ['CategorieAdminController', 'ajouter'],
+    'categorie-modifier'  => ['CategorieAdminController', 'modifier'],
+    'categorie-supprimer' => ['CategorieAdminController', 'supprimer'],
 
-    'produits'            => ['ProduitAdminController', 'index'],     // READ   : liste des produits
-    'produit-ajouter'     => ['ProduitAdminController', 'ajouter'],   // CREATE : nouveau produit
-    'produit-modifier'    => ['ProduitAdminController', 'modifier'],  // UPDATE : modifier un produit
-    'produit-supprimer'   => ['ProduitAdminController', 'supprimer'], // DELETE : supprimer un produit
-    'produit-visibilite'  => ['ProduitAdminController', 'visibilite'], // afficher / masquer sur le site
+    'produits'            => ['ProduitAdminController', 'index'],
+    'produit-ajouter'     => ['ProduitAdminController', 'ajouter'],
+    'produit-modifier'    => ['ProduitAdminController', 'modifier'],
+    'produit-supprimer'   => ['ProduitAdminController', 'supprimer'],
+    'produit-visibilite'  => ['ProduitAdminController', 'visibilite'],
 ];

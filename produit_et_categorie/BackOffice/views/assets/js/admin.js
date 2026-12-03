@@ -1,201 +1,191 @@
 // =========================================================
-// admin.js : interactions du BackOffice + contrôle de saisie en JavaScript
-// (le contrôle PHP dans les contrôleurs reste la vraie protection)
+// TERRAQ Admin : interactions + contrôle de saisie en JavaScript
 // =========================================================
 
-// ---- Preloader : on le retire quand la page est entièrement chargée ----
+// ---- Preloader : retiré quand la page est chargée ----
 window.addEventListener("load", function () {
-    const preloader = document.getElementById("preloader");                     // le rond de chargement
-    if (preloader) preloader.classList.add("hide");                             // la classe "hide" le fait disparaître (CSS)
+    const preloader = document.getElementById("preloader");
+    if (preloader) preloader.classList.add("hide");
 });
 
-// Le reste attend que le HTML soit prêt
 document.addEventListener("DOMContentLoaded", function () {
 
-    // ---- Menu mobile : sidebar + voile sombre ----
-    const menuBtn = document.getElementById("menuBtn");                         // bouton "hamburger"
-    const sidebar = document.getElementById("sidebar");                         // menu latéral
-    const overlay = document.getElementById("overlay");                         // voile derrière le menu
+    // ---- Menu mobile (sidebar + voile sombre) ----
+    const menuBtn = document.getElementById("menuBtn");
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
 
-    function basculerMenu(ouvrir) {                                             // ouvre (true) ou ferme (false) le menu
-        sidebar.classList.toggle("open", ouvrir);                               // le menu glisse
-        overlay.classList.toggle("show", ouvrir);                               // le voile apparaît
-        menuBtn.setAttribute("aria-expanded", ouvrir);                          // info pour les lecteurs d'écran
+    function basculerMenu(ouvrir) {
+        sidebar.classList.toggle("open", ouvrir);
+        overlay.classList.toggle("show", ouvrir);
+        menuBtn.setAttribute("aria-expanded", ouvrir);
     }
 
-    if (menuBtn && sidebar && overlay) {                                        // seulement si les éléments existent
-        menuBtn.addEventListener("click", function () { basculerMenu(!sidebar.classList.contains("open")); }); // clic = inverse l'état
-        overlay.addEventListener("click", function () { basculerMenu(false); }); // clic sur le voile = fermer
+    if (menuBtn && sidebar) {
+        menuBtn.addEventListener("click", function () { basculerMenu(!sidebar.classList.contains("open")); });
+        overlay.addEventListener("click", function () { basculerMenu(false); });
     }
 
     // ---- Le message (toast) disparaît tout seul ----
     document.querySelectorAll(".toast").forEach(function (t) {
-        setTimeout(function () { t.classList.add("hide"); }, 3500);             // après 3,5 secondes
+        setTimeout(function () { t.classList.add("hide"); }, 3500);
     });
 
-    // ---- Confirmation avant une suppression ----
+    // ---- Confirmation avant suppression ----
     document.querySelectorAll("form[data-confirm]").forEach(function (form) {
         form.addEventListener("submit", function (e) {
-            if (!confirm(form.dataset.confirm)) e.preventDefault();             // "Annuler" = on n'envoie pas
+            if (!confirm(form.dataset.confirm)) e.preventDefault();
         });
     });
 
-    // ---- Listes à envoi automatique (filtres, changement de statut) ----
+    // ---- Filtres : envoi automatique quand on change une liste ----
     document.querySelectorAll("select[data-autosubmit]").forEach(function (sel) {
-        sel.addEventListener("change", function () {
-            const valeurRisquee = sel.dataset.confirmValue;                     // ex : "Annulée" demande une confirmation
-            if (valeurRisquee && sel.value === valeurRisquee && !confirm(sel.dataset.confirmMsg)) { // l'admin refuse ?
-                sel.value = sel.dataset.initial;                                // on remet l'ancienne valeur
-                return;                                                         // et on n'envoie rien
-            }
-            sel.form.submit();                                                  // pas besoin de bouton
-        });
+        sel.addEventListener("change", function () { sel.form.submit(); });
     });
 
     // =====================================================
-    // Contrôle de saisie : chaque champ porte data-rules="required|min:3|..."
+    // Contrôle de saisie : chaque champ a data-rules="required|min:3|..."
     // =====================================================
     document.querySelectorAll("form[data-validate]").forEach(function (form) {
-        const champs = form.querySelectorAll("[data-rules]");                   // champs à vérifier
+        const champs = form.querySelectorAll("[data-rules]");
 
+        // vérification en direct quand on quitte un champ
         champs.forEach(function (champ) {
-            champ.addEventListener("blur", function () { verifierChamp(champ); }); // en quittant le champ
-            champ.addEventListener("input", function () {                      // pendant la frappe...
-                const groupe = champ.closest(".form-group");
-                if (groupe && groupe.classList.contains("has-error")) verifierChamp(champ); // ...seulement s'il était en erreur
+            champ.addEventListener("blur", function () { verifierChamp(champ); });
+            champ.addEventListener("input", function () {
+                if (champ.closest(".form-group").classList.contains("has-error")) verifierChamp(champ);
             });
         });
 
-        form.addEventListener("submit", function (e) {                          // à l'envoi
-            let valide = true;                                                  // on suppose que tout va bien
+        form.addEventListener("submit", function (e) {
+            let valide = true;
             champs.forEach(function (champ) {
-                if (!verifierChamp(champ)) valide = false;                      // une erreur suffit
+                if (!verifierChamp(champ)) valide = false;
             });
             if (!valide) {
-                e.preventDefault();                                             // on bloque l'envoi
+                e.preventDefault();
                 const premier = form.querySelector(".has-error input, .has-error select, .has-error textarea");
-                if (premier) premier.focus();                                   // curseur sur le premier champ faux
+                if (premier) premier.focus();
             } else {
                 const bouton = form.querySelector("button[type=submit]");
-                if (bouton) bouton.classList.add("loading");                    // petit effet "chargement" sur le bouton
+                if (bouton) bouton.classList.add("loading");
             }
         });
     });
 
-    // ---- Aperçu en direct de la photo choisie (galerie ou fichier) ----
-    const previewImg = document.getElementById("previewImg");                   // l'image d'aperçu
+    // ---- Aperçu en direct : photo choisie (galerie ou fichier) ----
+    const previewImg = document.getElementById("previewImg");
     if (previewImg) {
         document.querySelectorAll("input[name=imageGalerie]").forEach(function (radio) {
-            radio.addEventListener("change", function () { previewImg.src = radio.dataset.src; }); // image de la galerie
+            radio.addEventListener("change", function () { previewImg.src = radio.dataset.src; });
         });
-        const fichier = document.getElementById("imageFichier");                // champ "importer une photo"
+        const fichier = document.getElementById("imageFichier");
         if (fichier) {
             fichier.addEventListener("change", function () {
-                if (fichier.files[0] && fichier.files[0].type.startsWith("image/")) { // c'est bien une image
-                    previewImg.src = URL.createObjectURL(fichier.files[0]);     // aperçu local, sans envoyer
-                    document.querySelectorAll("input[name=imageGalerie]").forEach(function (r) { r.checked = false; }); // on décoche la galerie
+                if (fichier.files[0] && fichier.files[0].type.startsWith("image/")) {
+                    previewImg.src = URL.createObjectURL(fichier.files[0]);
+                    document.querySelectorAll("input[name=imageGalerie]").forEach(function (r) { r.checked = false; });
                 }
             });
         }
     }
 
-    // ---- Aperçu en direct de la carte catégorie (formulaire catégorie) ----
-    const catPreview = document.getElementById("catPreview");                   // la carte d'aperçu
+    // ---- Aperçu en direct de la carte catégorie ----
+    const catPreview = document.getElementById("catPreview");
     if (catPreview) {
-        const nom = document.getElementById("nom");                             // champ nom
-        const description = document.getElementById("description");             // champ description
-        const couleur = document.getElementById("couleur");                     // sélecteur de couleur
-        const code = document.getElementById("couleurCode");                    // texte #RRGGBB
+        const nom = document.getElementById("nom");
+        const description = document.getElementById("description");
+        const couleur = document.getElementById("couleur");
+        const code = document.getElementById("couleurCode");
 
         nom.addEventListener("input", function () {
-            document.getElementById("previewNom").textContent = nom.value || "Nom de la catégorie"; // titre de la carte
+            document.getElementById("previewNom").textContent = nom.value || "Nom de la catégorie";
         });
         description.addEventListener("input", function () {
-            document.getElementById("previewDescription").textContent = description.value || "La description apparaîtra ici."; // texte de la carte
+            document.getElementById("previewDescription").textContent = description.value || "La description apparaîtra ici.";
         });
         couleur.addEventListener("input", function () {
-            catPreview.style.setProperty("--cat", couleur.value);               // la variable CSS --cat change la couleur
-            code.textContent = couleur.value.toUpperCase();                     // on affiche le code
+            catPreview.style.setProperty("--cat", couleur.value);
+            code.textContent = couleur.value.toUpperCase();
         });
     }
 
     // ---- Aperçu en direct du calendrier de saison (formulaire produit) ----
-    const seasonPreview = document.getElementById("seasonPreview");             // les 12 cases des mois
+    const seasonPreview = document.getElementById("seasonPreview");
     if (seasonPreview) {
-        const debut = document.getElementById("moisDebut");                     // liste "début de saison"
-        const fin = document.getElementById("moisFin");                         // liste "fin de saison"
-        const categorie = document.getElementById("idCategorie");               // liste des catégories
+        const debut = document.getElementById("moisDebut");
+        const fin = document.getElementById("moisFin");
+        const categorie = document.getElementById("idCategorie");
 
-        function majSaison() {                                                  // recalcule les cases allumées
-            const d = parseInt(debut.value, 10);                                // mois de début
-            const f = parseInt(fin.value, 10);                                  // mois de fin
+        function majSaison() {
+            const d = parseInt(debut.value, 10);
+            const f = parseInt(fin.value, 10);
             seasonPreview.querySelectorAll("span").forEach(function (span, index) {
-                const m = index + 1;                                            // index 0 = janvier
-                const deSaison = d <= f ? (m >= d && m <= f) : (m >= d || m <= f); // même règle que ProduitController::estDeSaison()
-                span.classList.toggle("on", deSaison);                          // case colorée ou non
+                const m = index + 1;
+                // même règle que Produit::estDeSaison() en PHP
+                const deSaison = d <= f ? (m >= d && m <= f) : (m >= d || m <= f);
+                span.classList.toggle("on", deSaison);
             });
         }
 
-        debut.addEventListener("change", majSaison);                            // on recalcule à chaque changement
+        debut.addEventListener("change", majSaison);
         fin.addEventListener("change", majSaison);
-        categorie.addEventListener("change", function () {                      // couleur de la catégorie choisie
+        categorie.addEventListener("change", function () {
             const option = categorie.options[categorie.selectedIndex];
             if (option.dataset.couleur) seasonPreview.style.setProperty("--cat", option.dataset.couleur);
         });
     }
 });
 
-// Vérifie un champ selon ses règles. Renvoie true si le champ est correct.
+// Vérifie un champ selon ses règles. Retourne true si le champ est correct.
 function verifierChamp(champ) {
-    const regles = champ.dataset.rules.split("|");                              // "required|min:3" -> ["required", "min:3"]
-    const valeur = champ.value.trim();                                          // valeur sans espaces autour
-    let erreur = "";                                                            // pas d'erreur au départ
+    const regles = champ.dataset.rules.split("|");
+    const valeur = champ.value.trim();
+    let erreur = "";
 
-    for (const regle of regles) {                                               // on teste chaque règle
-        const [nom, param] = regle.split(":");                                  // "min:3" -> "min" et "3"
+    for (const regle of regles) {
+        const [nom, param] = regle.split(":");
 
-        if (nom === "required" && valeur === "") {                              // obligatoire
+        if (nom === "required" && valeur === "") {
             erreur = "Ce champ est obligatoire.";
-        } else if (nom === "min" && valeur !== "" && valeur.length < parseInt(param, 10)) { // trop court
+        } else if (nom === "min" && valeur !== "" && valeur.length < parseInt(param, 10)) {
             erreur = "Au moins " + param + " caractères.";
-        } else if (nom === "max" && valeur.length > parseInt(param, 10)) {      // trop long
+        } else if (nom === "max" && valeur.length > parseInt(param, 10)) {
             erreur = "Au maximum " + param + " caractères.";
-        } else if (nom === "email" && valeur !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valeur)) { // e-mail
+        } else if (nom === "email" && valeur !== "" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valeur)) {
             erreur = "Adresse e-mail invalide.";
-        } else if (nom === "positive" && valeur !== "" && !(parseFloat(valeur.replace(",", ".")) > 0 && /^\d+([.,]\d{1,2})?$/.test(valeur))) { // prix
+        } else if (nom === "positive" && valeur !== "" && !(parseFloat(valeur.replace(",", ".")) > 0 && /^\d+([.,]\d{1,2})?$/.test(valeur))) {
             erreur = "Entrez un prix supérieur à 0 (ex : 12,50).";
-        } else if (nom === "phone" && valeur !== "" && !/^[0-9 ]{8,12}$/.test(valeur)) { // téléphone tunisien
-            erreur = "Numéro invalide (8 chiffres).";
-        } else if (nom === "integer" && valeur !== "" && !/^\d+$/.test(valeur)) { // entier
+        } else if (nom === "integer" && valeur !== "" && !/^\d+$/.test(valeur)) {
             erreur = "Entrez un nombre entier (0 ou plus).";
-        } else if (nom === "hex" && !/^#[0-9A-Fa-f]{6}$/.test(valeur)) {        // couleur #RRGGBB
+        } else if (nom === "hex" && !/^#[0-9A-Fa-f]{6}$/.test(valeur)) {
             erreur = "Couleur invalide.";
-        } else if (nom === "image" && champ.files && champ.files[0]) {          // fichier image
-            const f = champ.files[0];                                           // le fichier choisi
-            if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) erreur = "Format accepté : JPG, PNG ou WEBP."; // type
-            else if (f.size > 2 * 1024 * 1024) erreur = "L'image ne doit pas dépasser 2 Mo."; // taille
+        } else if (nom === "image" && champ.files && champ.files[0]) {
+            const f = champ.files[0];
+            if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) erreur = "Format accepté : JPG, PNG ou WEBP.";
+            else if (f.size > 2 * 1024 * 1024) erreur = "L'image ne doit pas dépasser 2 Mo.";
         }
-        if (erreur) break;                                                      // on garde la première erreur
+        if (erreur) break;
     }
 
-    afficherErreur(champ, erreur);                                              // on affiche (ou on efface) le message
-    return erreur === "";                                                       // true = champ correct
+    afficherErreur(champ, erreur);
+    return erreur === "";
 }
 
 // Affiche (ou retire) le message d'erreur sous le champ
 function afficherErreur(champ, message) {
-    const groupe = champ.closest(".form-group");                                // bloc du champ
-    if (!groupe) return;                                                        // pas de bloc : rien à faire
-    let p = groupe.querySelector(".field-error");                               // message déjà présent ?
-    groupe.classList.toggle("has-error", message !== "");                       // bordure rouge si erreur
+    const groupe = champ.closest(".form-group");
+    if (!groupe) return;
+    let p = groupe.querySelector(".field-error");
+    groupe.classList.toggle("has-error", message !== "");
     if (message) {
-        if (!p) {                                                               // pas encore de paragraphe : on le crée
+        if (!p) {
             p = document.createElement("p");
             p.className = "field-error";
             groupe.appendChild(p);
         }
-        p.textContent = message;                                                // texte simple (pas de HTML)
+        p.textContent = message;
     } else if (p) {
-        p.remove();                                                             // plus d'erreur : on enlève le message
+        p.remove();
     }
 }
