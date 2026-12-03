@@ -58,7 +58,7 @@ $pageTitle = "Mon espace";                                            // titre d
                 <?php foreach ($commandes as $c): ?> <!-- boucle : un passage par élément de $commandes -->
                     <div class="mini-line"> <!-- bloc « mini-line » -->
                         <span><strong><?php echo e($c['reference']); ?></strong> · <?php echo date('d/m/Y', strtotime($c['dateCommande'])); ?> · <?php echo (int) $c['nbArticles']; ?> article(s)</span>
-                        <span><?php echo badgeStatut($c['statutCommande']); ?> <strong><?php echo prix($c['total']); ?></strong></span>
+                        <span><?php echo badgeStatut($c['statutCommande']); ?> <strong><?php echo prix($c['total']); ?></strong><?php if ($c['statutCommande'] === 'En attente'): ?> · <a href="modifier-commande.php?ref=<?php echo urlencode($c['reference']); ?>">Modifier</a><?php endif; ?></span> <!-- lien Modifier si encore « En attente » -->
                     </div>
                 <?php endforeach; ?> <!-- fin de la boucle -->
                 <?php if ($commandes): ?><a href="ecommerce.php" class="btn btn-primary" style="margin-top:16px"><?php echo icon('package', 16); ?> Suivre mes commandes</a><?php endif; ?> <!-- affiché seulement si la condition est vraie -->

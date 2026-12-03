@@ -114,6 +114,9 @@ $pageTitle = "Mes commandes";  // titre de l'onglet
                 <p class="order-meta" style="margin-top:10px"><?php echo icon('pin', 14); ?> <?php echo e($c['adresseLivraison'] . ', ' . $c['ville']); ?> · Livraison : <?php echo $c['fraisLivraison'] > 0 ? prix($c['fraisLivraison']) : 'gratuite'; ?></p> <!-- paragraphe -->
             </details>
 
+            <?php if ($c['statutCommande'] === 'En attente'): ?> <!-- règle métier : modifiable seulement avant confirmation -->
+                <a href="modifier-commande.php?ref=<?php echo urlencode($c['reference']); ?>" class="btn btn-ghost btn-sm" style="margin-top:14px"><?php echo icon('pin', 16); ?> Modifier la livraison</a> <!-- UPDATE côté client -->
+            <?php endif; ?>
             <?php if (in_array($c['statutCommande'], ['En attente', 'Confirmée'])): ?> <!-- affiché seulement si la condition est vraie -->
                 <form method="post" action="ecommerce.php" style="margin-top:14px" data-confirm="Annuler la commande <?php echo e($c['reference']); ?> ?"> <!-- formulaire envoyé en POST -->
                     <?php echo AuthController::champCsrf(); ?> <!-- jeton CSRF caché -->

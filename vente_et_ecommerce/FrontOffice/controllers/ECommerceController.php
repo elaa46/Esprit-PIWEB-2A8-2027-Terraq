@@ -274,6 +274,43 @@ class ECommerceController
         return true;  // réussite
     }
 
+    // Règle métier : le client peut modifier sa livraison tant que la commande est « En attente »
+    // (une fois confirmée par l'admin, on ne touche plus à l'adresse ni au paiement)
+    public function commandeModifiableParClient($reference, $email)
+    {
+        $c = $this->getCommande($reference);                          // on relit la commande en base
+        if (!$c || strcasecmp($c['emailClient'], $email) !== 0) {     // elle doit appartenir à ce client
+            return false;  // pas sa commande
+        }
+        return $c['statutCommande'] === 'En attente' ? $c : false;   // seulement si elle n'est pas encore confirmée
+    }
+
+    // UPDATE (client) : nouvelles coordonnées de livraison et mode de paiement
+    // Les montants et l'e-mail ne changent pas : ils ne viennent jamais du formulaire
+    public function modifierParClient($reference, $email, array $d)
+    {
+        $c = $this->commandeModifiableParClient($reference, $email);  // contrôle d'accès + règle métier
+        if (!$c) {
+            return [false, ["general" => "Cette commande ne peut plus être modifiée."]];  // trop tard ou pas sa commande
+        }
+        $d['emailClient'] = $c['emailClient'];                        // l'e-mail reste celui de la commande
+        $erreurs = $this->validerFormulaire($d);                      // même contrôle PHP qu'à la création
+        if ($erreurs) {
+            return [false, $erreurs];  // on renvoie les erreurs champ par champ
+        }
+        $req = config::getConnexion()->prepare(
+            "UPDATE commande SET nomClient = :nom, telephoneClient = :tel, adresseLivraison = :adr,
+             ville = :ville, modePaiement = :mode
+             WHERE idCommande = :id AND statutCommande = 'En attente'"
+        );                                                            // requête préparée (anti injection SQL)
+        $req->execute([
+            'nom' => trim($d['nomClient']), 'tel' => trim($d['telephoneClient']),
+            'adr' => trim($d['adresseLivraison']), 'ville' => trim($d['ville']),
+            'mode' => $d['modePaiement'], 'id' => $c['idCommande']
+        ]);                                                           // on exécute avec les valeurs
+        return [true, []];  // réussite
+    }
+
     // ================= ADMINISTRATION =================
 
     // Liste de toutes les commandes (filtre statut + recherche client / référence)
