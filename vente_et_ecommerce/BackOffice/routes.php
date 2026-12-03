@@ -22,6 +22,7 @@ return [
     'commande-modifier'  => ['CommandeAdminController', 'modifier'],  // UPDATE : coordonnées du client
     'commande-statut'    => ['CommandeAdminController', 'statut'],    // UPDATE rapide du statut
     'commande-supprimer' => ['CommandeAdminController', 'supprimer'], // DELETE (ses ventes partent avec)
+    'commande-facture'   => ['CommandeAdminController', 'facture'],   // AVANCÉ : facture PDF de la commande
 
     'produits'           => ['ProduitAdminController', 'index'],      // modération des offres
     'produit-basculer'   => ['ProduitAdminController', 'basculer'],   // publier / retirer

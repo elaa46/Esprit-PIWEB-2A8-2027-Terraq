@@ -114,6 +114,7 @@ $pageTitle = "Mes commandes";  // titre de l'onglet
                 <p class="order-meta" style="margin-top:10px"><?php echo icon('pin', 14); ?> <?php echo e($c['adresseLivraison'] . ', ' . $c['ville']); ?> · Livraison : <?php echo $c['fraisLivraison'] > 0 ? prix($c['fraisLivraison']) : 'gratuite'; ?></p> <!-- paragraphe -->
             </details>
 
+            <a href="facture.php?ref=<?php echo urlencode($c['reference']); ?>" class="btn btn-ghost btn-sm" style="margin-top:14px" target="_blank" rel="noopener"><?php echo icon('receipt', 16); ?> Facture PDF</a> <!-- fonctionnalité avancée -->
             <?php if ($c['statutCommande'] === 'En attente'): ?> <!-- règle métier : modifiable seulement avant confirmation -->
                 <a href="modifier-commande.php?ref=<?php echo urlencode($c['reference']); ?>" class="btn btn-ghost btn-sm" style="margin-top:14px"><?php echo icon('pin', 16); ?> Modifier la livraison</a> <!-- UPDATE côté client -->
             <?php endif; ?>

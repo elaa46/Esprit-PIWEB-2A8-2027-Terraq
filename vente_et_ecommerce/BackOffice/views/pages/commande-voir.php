@@ -9,6 +9,7 @@ $annulee = $commande['statutCommande'] === 'Annulée';                // une com
         <p class="muted"><a href="<?php echo url('commandes'); ?>">Commandes</a> / <?php echo e($commande['reference']); ?> · passée le <?php echo date('d/m/Y à H:i', strtotime($commande['dateCommande'])); ?></p> <!-- texte secondaire -->
     </div>
     <div class="title-actions"> <!-- bloc « title-actions » -->
+        <a href="<?php echo url('commande-facture', ['id' => $commande['idCommande']]); ?>" class="btn btn-ghost" target="_blank" rel="noopener"><?php echo icon('receipt', 16); ?> Facture PDF</a> <!-- fonctionnalité avancée -->
         <a href="<?php echo url('commande-modifier', ['id' => $commande['idCommande']]); ?>" class="btn btn-ghost"><?php echo icon('edit', 16); ?> Modifier</a> <!-- lien -->
         <?php if (!$annulee): ?> <!-- affiché seulement si la condition est vraie -->
             <a href="<?php echo url('vente-ajouter', ['commande' => $commande['idCommande']]); ?>" class="btn btn-primary"><?php echo icon('plus', 16); ?> Ajouter un produit</a> <!-- lien -->
