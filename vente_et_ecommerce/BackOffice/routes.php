@@ -15,6 +15,7 @@ return [
     'vente-modifier'     => ['VenteAdminController', 'modifier'],     // UPDATE : quantité / statut
     'vente-statut'       => ['VenteAdminController', 'statut'],       // UPDATE rapide du statut (liste)
     'vente-supprimer'    => ['VenteAdminController', 'supprimer'],    // DELETE
+    'ventes-export'      => ['VenteAdminController', 'exporter'],     // AVANCÉ : export Excel (CSV) des ventes
 
     'commandes'          => ['CommandeAdminController', 'index'],     // READ   : liste des commandes (E-Commerce)
     'commande-voir'      => ['CommandeAdminController', 'voir'],      // READ   : détail + ses ventes (jointure)
@@ -22,7 +23,6 @@ return [
     'commande-modifier'  => ['CommandeAdminController', 'modifier'],  // UPDATE : coordonnées du client
     'commande-statut'    => ['CommandeAdminController', 'statut'],    // UPDATE rapide du statut
     'commande-supprimer' => ['CommandeAdminController', 'supprimer'], // DELETE (ses ventes partent avec)
-    'commande-facture'   => ['CommandeAdminController', 'facture'],   // AVANCÉ : facture PDF de la commande
 
     'produits'           => ['ProduitAdminController', 'index'],      // modération des offres
     'produit-basculer'   => ['ProduitAdminController', 'basculer'],   // publier / retirer

@@ -48,7 +48,6 @@ $pageTitle = "Commande confirmée";  // titre de l'onglet
 
         <div class="hero-actions fade-in" style="--i:6; justify-content:center; margin-top:28px"> <!-- bloc « hero-actions » -->
             <a href="ecommerce.php" class="btn btn-primary"><?php echo icon('package', 18); ?> Suivre ma commande</a> <!-- lien en forme de bouton -->
-            <a href="facture.php?ref=<?php echo urlencode($commande['reference']); ?>&amp;dl=1" class="btn btn-ghost"><?php echo icon('receipt', 18); ?> Télécharger la facture</a> <!-- fonctionnalité avancée -->
             <a href="boutique.php" class="btn btn-ghost">Continuer mes achats</a> <!-- lien en forme de bouton -->
         </div>
     </div>

@@ -45,12 +45,10 @@ Ce module de la plateforme TERRAQ gère la **boutique en ligne** : deux entités
 - Le client peut **modifier** sa livraison et son paiement tant que la commande est « En attente » (pas l'e-mail ni les montants), et l'**annuler** tant qu'elle n'est pas expédiée ; commande passée dans une **transaction** (tout ou rien).
 - Classement des **meilleures ventes** et des meilleurs vendeurs (GROUP BY).
 
-### Fonctionnalité avancée : facture PDF
-- Chaque commande a sa **facture PDF** générée côté serveur avec la bibliothèque **FPDF** (`lib/fpdf/`, sans Composer).
-- `FrontOffice/controllers/FactureController.php` : la classe `FacturePDF` **hérite de FPDF** et redéfinit `Header()` / `Footer()` ; `FactureController` relit la commande et ses ventes (jointure) puis construit le tableau et les totaux.
-- **Client** : bouton « Facture PDF » dans *Mes commandes* et « Télécharger la facture » après la commande (`facture.php?ref=...`). Règle : seul le propriétaire de la commande peut l'ouvrir.
-- **Admin** : bouton « Facture PDF » sur le détail d'une commande (`index.php?page=commande-facture&id=...`).
-- Une commande **annulée** garde sa facture, marquée « ANNULÉE ».
+### Fonctionnalité avancée : export Excel des ventes
+- Dans l'admin, page **Ventes**, le bouton **« Exporter (Excel) »** télécharge un fichier `ventes-AAAA-MM-JJ.csv` qui s'ouvre dans Excel.
+- Le fichier contient **les ventes affichées** : il respecte les filtres (statut, ferme).
+- Code : `VenteAdminController::exporter()` (environ 20 lignes, avec `fputcsv()` de PHP) + la route `ventes-export`.
 
 ### Sécurité et sessions (atelier « Sessions et Sécurité »)
 

@@ -7,6 +7,7 @@ $retour = http_build_query(['statut' => $statut, 'vendeur' => $idVendeur]); // f
         <h2>Gestion des ventes</h2> <!-- titre de section -->
         <p class="muted">Chaque vente est une ligne d'une commande (jointure vente → commande)</p> <!-- texte secondaire -->
     </div>
+    <a href="<?php echo url('ventes-export', ['statut' => $statut, 'vendeur' => $idVendeur]); ?>" class="btn btn-ghost"><?php echo icon('receipt', 16); ?> Exporter (Excel)</a> <!-- fonctionnalité avancée : télécharge les ventes affichées -->
     <a href="<?php echo url('vente-ajouter'); ?>" class="btn btn-primary"><?php echo icon('plus', 16); ?> Nouvelle vente</a> <!-- lien -->
 </div>
 

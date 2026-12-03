@@ -48,17 +48,6 @@ class CommandeAdminController extends Controller
         ]);
     }
 
-    // ---------- FONCTIONNALITÉ AVANCÉE : facture PDF ----------
-    public function facture()
-    {
-        $commande = $this->ecommerceC->getCommandeParId((int) ($_GET['id'] ?? 0)); // commande demandée
-        if (!$commande) {
-            $this->retour('commandes', "Commande introuvable.", 'error');
-        }
-        require_once __DIR__ . '/../../FrontOffice/controllers/FactureController.php';
-        (new FactureController())->envoyer($commande, isset($_GET['dl'])); // l'admin peut voir toutes les factures
-    }
-
     // ---------- CREATE ----------
     public function ajouter()
     {

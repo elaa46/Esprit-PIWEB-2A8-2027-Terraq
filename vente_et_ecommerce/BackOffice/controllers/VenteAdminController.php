@@ -42,6 +42,29 @@ class VenteAdminController extends Controller
         ]);
     }
 
+    // ---------- FONCTIONNALITÉ AVANCÉE : export Excel (CSV) des ventes ----------
+    public function exporter()
+    {
+        $ventes = $this->venteC->toutesLesVentes($_GET['statut'] ?? '', $_GET['vendeur'] ?? ''); // les mêmes ventes que la liste (mêmes filtres)
+
+        header('Content-Type: text/csv; charset=UTF-8');                         // on dit au navigateur : c'est un fichier CSV
+        header('Content-Disposition: attachment; filename="ventes-' . date('Y-m-d') . '.csv"'); // il le télécharge (ex : ventes-2026-12-03.csv)
+
+        $fichier = fopen('php://output', 'w');                                   // on écrit directement dans la réponse
+        fwrite($fichier, "\xEF\xBB\xBF");                                       // BOM : Excel affiche bien les accents
+        fputcsv($fichier, ['Commande', 'Client', 'Produit', 'Ferme', 'Quantité', 'Prix unitaire', 'Montant', 'Statut', 'Date'], ';'); // ligne des titres
+
+        foreach ($ventes as $v) {                                                // une ligne par vente
+            fputcsv($fichier, [
+                $v['reference'], $v['nomClient'], $v['nom'], $v['ferme'],
+                $v['quantite'], $v['prixUnitaire'], $v['montant'], $v['statutVente'],
+                date('d/m/Y', strtotime($v['dateVente'])),
+            ], ';');                                                             // ; = séparateur d'Excel en français
+        }
+        fclose($fichier);                                                        // on ferme le fichier
+        exit;                                                                    // rien d'autre après le fichier
+    }
+
     // ---------- CREATE ----------
     public function ajouter()
     {
