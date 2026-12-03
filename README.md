@@ -77,7 +77,7 @@ Les diagrammes de **cas d'utilisation** et de **classes** sont dans [`docs/diagr
 | *(à compléter)* | vente_et_ecommerce | `feature/vente-ecommerce` |
 | *(à compléter)* | gestion_utilisateurs | `feature/utilisateurs` |
 
-Les tâches sont suivies dans le **GitHub Project Board** du dépôt (À faire → En cours → Terminé).
+Les tâches sont suivies dans le **GitHub Project Board** : [TERRAQ – Project Board (PIWEB 2A8)](https://github.com/users/elaa46/projects/2) (Todo → In Progress → Done). Chaque tâche est une issue du dépôt.
 
 ## Academic Context
 

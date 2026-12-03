@@ -25,7 +25,7 @@ Ce module de la plateforme TERRAQ gère la **boutique en ligne** : deux entités
 **FrontOffice** (`FrontOffice/views/`)
 - `home.php` : accueil ; `boutique.php` : offres (recherche, tri, bio) ; `produit.php` : fiche produit
 - `panier.php` : panier en session (ajout en AJAX, quantités) ; `commande.php` → `confirmation.php`
-- `ecommerce.php` : *Mes commandes* (frise de statut, annulation) ; `meilleures-ventes.php` : podium et top 10
+- `ecommerce.php` : *Mes commandes* (frise de statut, annulation, modification) ; `modifier-commande.php` : le client modifie la livraison et le paiement d'une commande **En attente** ; `meilleures-ventes.php` : podium et top 10
 - `inscription.php`, `connexion.php`, `mon-espace.php` (commandes du compte), `deconnexion.php`, `403.php`
 
 **BackOffice** (`BackOffice/index.php?page=...`, réservé au rôle `admin`)
@@ -42,7 +42,7 @@ Ce module de la plateforme TERRAQ gère la **boutique en ligne** : deux entités
 - **Stock** : une vente ne peut pas dépasser le stock ; le stock baisse à la commande et revient quand une vente / commande est annulée ou supprimée.
 - **Totaux recalculés** automatiquement à chaque ajout, modification ou suppression de vente ; **livraison gratuite dès 100 DT** (sinon 7 DT).
 - Le statut d'une commande se propage à ses ventes (confirmée, livrée, annulée) ; une commande **annulée est figée**.
-- Le client peut annuler tant que la commande n'est pas expédiée ; commande passée dans une **transaction** (tout ou rien).
+- Le client peut **modifier** sa livraison et son paiement tant que la commande est « En attente » (pas l'e-mail ni les montants), et l'**annuler** tant qu'elle n'est pas expédiée ; commande passée dans une **transaction** (tout ou rien).
 - Classement des **meilleures ventes** et des meilleurs vendeurs (GROUP BY).
 
 ### Sécurité et sessions (atelier « Sessions et Sécurité »)
