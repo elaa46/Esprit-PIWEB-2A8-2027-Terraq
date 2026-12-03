@@ -14,6 +14,7 @@ const regles = {
     },
     min: function (v, n) { return v.trim().length >= n ? "" : n + " caractères minimum."; },                    // longueur minimale
     max: function (v, n) { return v.trim().length <= n ? "" : n + " caractères maximum."; },                    // longueur maximale
+    lettres: function (v) { return /^[\p{L} '\-]+$/u.test(v.trim()) ? "" : "Seulement des lettres, espaces, ' et -."; }, // même règle qu'en PHP (nom)
     phone: function (v) { return /^[0-9 ]{8,12}$/.test(v.trim()) ? "" : "Numéro invalide (8 chiffres)."; },    // téléphone tunisien
     positive: function (v) { return parseFloat(v.replace(",", ".")) > 0 ? "" : "Entrez un nombre supérieur à 0."; }, // prix
     integer: function (v) { return /^[0-9]+$/.test(v.trim()) ? "" : "Entrez un nombre entier."; },             // quantité, stock

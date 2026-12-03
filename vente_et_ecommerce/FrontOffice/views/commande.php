@@ -73,7 +73,7 @@ $pageTitle = "Commande";  // titre de l'onglet
         <h1>Finaliser ma commande</h1> <!-- titre principal -->
     </div>
 
-    <form method="post" action="commande.php" class="cart-layout" novalidate data-loading> <!-- formulaire envoyé en POST -->
+    <form method="post" action="commande.php" class="cart-layout" novalidate data-loading data-validate> <!-- data-validate : contrôle JS (validation.js) + contrôle PHP --> <!-- formulaire envoyé en POST -->
         <?php echo AuthController::champCsrf(); ?> <!-- jeton CSRF caché -->
         <div class="card fade-in"> <!-- bloc « card » -->
             <?php if ($erreurGenerale): ?> <!-- affiché seulement si la condition est vraie -->
@@ -86,19 +86,19 @@ $pageTitle = "Commande";  // titre de l'onglet
 
             <div class="form-group <?php echo isset($erreurs['nomClient']) ? 'has-error' : ''; ?>"> <!-- bloc « form-group » -->
                 <label for="nomClient">Nom complet</label> <!-- étiquette du champ -->
-                <input type="text" id="nomClient" name="nomClient" value="<?php echo e($donnees['nomClient']); ?>" autocomplete="name" placeholder="Ex : Mariem Jlassi"> <!-- champ de saisie (text) -->
+                <input type="text" id="nomClient" name="nomClient" value="<?php echo e($donnees['nomClient']); ?>" autocomplete="name" placeholder="Ex : Mariem Jlassi" data-rules="required|min:3|lettres"> <!-- champ de saisie (text) -->
                 <?php echo erreur('nomClient', $erreurs); ?> <!-- valeur affichée par PHP -->
             </div>
 
             <div class="form-row"> <!-- bloc « form-row » -->
                 <div class="form-group <?php echo isset($erreurs['emailClient']) ? 'has-error' : ''; ?>"> <!-- bloc « form-group » -->
                     <label for="emailClient">E-mail</label> <!-- étiquette du champ -->
-                    <input type="email" id="emailClient" name="emailClient" value="<?php echo e($donnees['emailClient']); ?>" autocomplete="email" placeholder="vous@exemple.tn"> <!-- champ de saisie (email) -->
+                    <input type="email" id="emailClient" name="emailClient" value="<?php echo e($donnees['emailClient']); ?>" autocomplete="email" placeholder="vous@exemple.tn" data-rules="required|email"> <!-- champ de saisie (email) -->
                     <?php echo erreur('emailClient', $erreurs) ?: '<p class="helper">Pour suivre votre commande.</p>'; ?> <!-- valeur affichée par PHP -->
                 </div>
                 <div class="form-group <?php echo isset($erreurs['telephoneClient']) ? 'has-error' : ''; ?>"> <!-- bloc « form-group » -->
                     <label for="telephoneClient">Téléphone</label> <!-- étiquette du champ -->
-                    <input type="tel" id="telephoneClient" name="telephoneClient" value="<?php echo e($donnees['telephoneClient']); ?>" autocomplete="tel" placeholder="20 123 456" inputmode="numeric"> <!-- champ de saisie (tel) -->
+                    <input type="tel" id="telephoneClient" name="telephoneClient" value="<?php echo e($donnees['telephoneClient']); ?>" autocomplete="tel" placeholder="20 123 456" inputmode="numeric" data-rules="required|phone"> <!-- champ de saisie (tel) -->
                     <?php echo erreur('telephoneClient', $erreurs); ?> <!-- valeur affichée par PHP -->
                 </div>
             </div>
@@ -108,12 +108,12 @@ $pageTitle = "Commande";  // titre de l'onglet
             <div class="form-row"> <!-- bloc « form-row » -->
                 <div class="form-group <?php echo isset($erreurs['adresseLivraison']) ? 'has-error' : ''; ?>"> <!-- bloc « form-group » -->
                     <label for="adresseLivraison">Adresse</label> <!-- étiquette du champ -->
-                    <input type="text" id="adresseLivraison" name="adresseLivraison" value="<?php echo e($donnees['adresseLivraison']); ?>" autocomplete="street-address" placeholder="N°, rue, quartier"> <!-- champ de saisie (text) -->
+                    <input type="text" id="adresseLivraison" name="adresseLivraison" value="<?php echo e($donnees['adresseLivraison']); ?>" autocomplete="street-address" placeholder="N°, rue, quartier" data-rules="required|min:5"> <!-- champ de saisie (text) -->
                     <?php echo erreur('adresseLivraison', $erreurs); ?> <!-- valeur affichée par PHP -->
                 </div>
                 <div class="form-group <?php echo isset($erreurs['ville']) ? 'has-error' : ''; ?>"> <!-- bloc « form-group » -->
                     <label for="ville">Ville</label> <!-- étiquette du champ -->
-                    <select id="ville" name="ville"> <!-- liste déroulante -->
+                    <select id="ville" name="ville" data-rules="required"> <!-- liste déroulante -->
                         <option value="">-- Choisir --</option> <!-- choix de la liste -->
                         <?php foreach (VendeurController::villes() as $v): ?>
                             <option <?php echo $donnees['ville'] === $v ? 'selected' : ''; ?>><?php echo $v; ?></option> <!-- choix de la liste -->
