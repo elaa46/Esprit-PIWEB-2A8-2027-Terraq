@@ -1,17 +1,180 @@
 -- =========================================================
 -- TERRAQ : script d'INTÉGRATION de toutes les bases de données
 -- phpMyAdmin → Importer → ce fichier (une seule fois suffit).
--- Il enchaîne les scripts de chaque module, sans les modifier :
+-- Les comptes et les rôles de TOUS les modules sont dans terraq_utilisateurs (module Utilisateurs).
+-- Mot de passe de tous les comptes de démonstration : Terraq@2026
+-- Ce script enchaîne les scripts de chaque module, sans les modifier :
+--   • Utilisateurs (gestion_utilisateurs) — LES COMPTES COMMUNS ← gestion_utilisateurs/database/terraq_utilisateurs.sql
 --   • Catalogue (produit_et_categorie) ← produit_et_categorie/database/terraq_catalogue.sql
 --   • Boutique (vente_et_ecommerce) ← vente_et_ecommerce/database/terraq_market.sql
---   • Utilisateurs (gestion_utilisateurs) ← gestion_utilisateurs/database/terraq_utilisateurs.sql
 --   • Pratiques durables (agriculture_durable) ← agriculture_durable/database/agriculture_durable.sql
 --   • Gestion des exploitations (gestion_agricole) ← gestion_agricole/database.sql
---   • Blog (blog) : tables ← blog (article-type)/Config/schema.sql
---   • Blog (blog) : 5 articles d'exemple ← blog (article-type)/Config/blog-exemples.sql
--- Registre des récoltes : ses tables sont créées toutes seules au premier lancement (base terraq).
--- Location de matériel : les données sont gardées dans le navigateur (localStorage), pas en base.
+--   • Registre des récoltes (registre_recoltes) ← registre_recoltes/database/terraq_recoltes.sql
+--   • Location de matériel (location_materiel) ← location_materiel/database/terraq_location.sql
+--   • Blog : tables ← blog (article-type)/Config/schema.sql
+--   • Blog : 5 articles d'exemple ← blog (article-type)/Config/blog-exemples.sql
 -- =========================================================
+
+
+-- #########################################################
+-- Utilisateurs (gestion_utilisateurs) — LES COMPTES COMMUNS
+-- (copie de gestion_utilisateurs/database/terraq_utilisateurs.sql)
+-- #########################################################
+-- =========================================================
+--  TERRAQ - Module Gestion des utilisateurs
+--  Base de données : terraq_utilisateurs
+--  Import : phpMyAdmin > Importer > ce fichier
+--  Mot de passe de TOUS les comptes de démo : Terraq@2026
+-- =========================================================
+
+SET NAMES utf8mb4; -- les accents sont lus correctement à l'import
+
+DROP DATABASE IF EXISTS terraq_utilisateurs;
+CREATE DATABASE terraq_utilisateurs CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE terraq_utilisateurs;
+
+-- ---------------------------------------------------------
+-- Rôle : groupe d'utilisateurs avec les mêmes droits
+-- systeme = 1 : rôle de base, ne peut pas être supprimé
+-- accesBackOffice = 1 : peut entrer dans l'administration
+-- ---------------------------------------------------------
+CREATE TABLE role (
+    idRole           INT AUTO_INCREMENT PRIMARY KEY,
+    code             VARCHAR(30)  NOT NULL UNIQUE,
+    nom              VARCHAR(50)  NOT NULL UNIQUE,
+    description      VARCHAR(255) NOT NULL,
+    couleur          CHAR(7)      NOT NULL DEFAULT '#15803D',
+    accesBackOffice  TINYINT(1)   NOT NULL DEFAULT 0,
+    systeme          TINYINT(1)   NOT NULL DEFAULT 0,
+    dateCreation     DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------
+-- Permission : une action précise de l'application
+-- ---------------------------------------------------------
+CREATE TABLE permission (
+    idPermission  INT AUTO_INCREMENT PRIMARY KEY,
+    code          VARCHAR(50)  NOT NULL UNIQUE,
+    libelle       VARCHAR(120) NOT NULL,
+    groupe        VARCHAR(40)  NOT NULL
+) ENGINE=InnoDB;
+
+-- Table d'association : quelles permissions a chaque rôle (N-N)
+CREATE TABLE role_permission (
+    idRole        INT NOT NULL,
+    idPermission  INT NOT NULL,
+    PRIMARY KEY (idRole, idPermission),
+    CONSTRAINT fk_rp_role FOREIGN KEY (idRole) REFERENCES role(idRole) ON DELETE CASCADE,
+    CONSTRAINT fk_rp_permission FOREIGN KEY (idPermission) REFERENCES permission(idPermission) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------
+-- Utilisateur : appartient à UN rôle (jointure utilisateur.idRole -> role.idRole)
+-- statut : actif / en_attente (compte agriculteur à valider) / bloque
+-- ---------------------------------------------------------
+CREATE TABLE utilisateur (
+    idUtilisateur      INT AUTO_INCREMENT PRIMARY KEY,
+    idRole             INT NOT NULL,
+    nom                VARCHAR(50)  NOT NULL,
+    prenom             VARCHAR(50)  NOT NULL,
+    email              VARCHAR(120) NOT NULL UNIQUE,
+    motDePasse         VARCHAR(255) NOT NULL,
+    telephone          VARCHAR(20)  DEFAULT NULL,
+    ville              VARCHAR(60)  DEFAULT NULL,
+    bio                VARCHAR(255) DEFAULT NULL,
+    avatar             VARCHAR(255) DEFAULT NULL,
+    statut             ENUM('actif','en_attente','bloque') NOT NULL DEFAULT 'actif',
+    tentativesEchouees INT NOT NULL DEFAULT 0,
+    bloqueJusqua       DATETIME DEFAULT NULL,
+    resetToken         VARCHAR(64)  DEFAULT NULL,
+    resetExpire        DATETIME DEFAULT NULL,
+    derniereConnexion  DATETIME DEFAULT NULL,
+    dateInscription    DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_utilisateur_role FOREIGN KEY (idRole) REFERENCES role(idRole) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------
+-- Journal des connexions (réussies et échouées)
+-- ---------------------------------------------------------
+CREATE TABLE journal_connexion (
+    idJournal      INT AUTO_INCREMENT PRIMARY KEY,
+    idUtilisateur  INT DEFAULT NULL,
+    email          VARCHAR(120) NOT NULL,
+    succes         TINYINT(1)   NOT NULL,
+    motif          VARCHAR(80)  NOT NULL,
+    ip             VARCHAR(45)  NOT NULL,
+    navigateur     VARCHAR(120) NOT NULL,
+    dateConnexion  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_journal_utilisateur FOREIGN KEY (idUtilisateur) REFERENCES utilisateur(idUtilisateur) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- =========================================================
+--  Données de démonstration
+-- =========================================================
+INSERT INTO role (code, nom, description, couleur, accesBackOffice, systeme) VALUES
+('ADMIN',       'Administrateur', 'Gère toute la plateforme : utilisateurs, rôles et sécurité.',          '#14532D', 1, 1),
+('MODERATEUR',  'Modérateur',     'Valide les comptes, bloque les abus et suit les connexions.',           '#1D4ED8', 1, 1),
+('AGRICULTEUR', 'Agriculteur',    'Vend sa récolte sur TERRAQ et reçoit de l''aide pour son exploitation.', '#A16207', 0, 1),
+('CLIENT',      'Client',         'Achète les produits des agriculteurs tunisiens.',                       '#0E7490', 0, 1),
+('CONSEILLER',  'Conseiller agricole', 'Accompagne les agriculteurs avec des conseils.',                   '#7C3AED', 0, 0);
+
+INSERT INTO permission (code, libelle, groupe) VALUES
+('dashboard.voir',      'Voir le tableau de bord',                 'Administration'),
+('utilisateurs.voir',   'Voir la liste des utilisateurs',          'Administration'),
+('utilisateurs.gerer',  'Ajouter, modifier, bloquer, supprimer',   'Administration'),
+('roles.gerer',         'Gérer les rôles et les permissions',      'Administration'),
+('journal.voir',        'Voir le journal des connexions',          'Administration'),
+('profil.modifier',     'Modifier son profil',                     'Espace personnel'),
+('boutique.acheter',    'Acheter sur la boutique TERRAQ',          'Plateforme'),
+('boutique.vendre',     'Vendre sa récolte',                       'Plateforme'),
+('conseils.demander',   'Demander un conseil agricole',            'Plateforme'),
+('conseils.repondre',   'Répondre aux demandes de conseil',        'Plateforme');
+
+-- ADMIN : toutes les permissions
+INSERT INTO role_permission (idRole, idPermission) SELECT 1, idPermission FROM permission;
+-- MODERATEUR
+INSERT INTO role_permission (idRole, idPermission) SELECT 2, idPermission FROM permission
+    WHERE code IN ('dashboard.voir','utilisateurs.voir','utilisateurs.gerer','journal.voir','profil.modifier');
+-- AGRICULTEUR
+INSERT INTO role_permission (idRole, idPermission) SELECT 3, idPermission FROM permission
+    WHERE code IN ('profil.modifier','boutique.acheter','boutique.vendre','conseils.demander');
+-- CLIENT
+INSERT INTO role_permission (idRole, idPermission) SELECT 4, idPermission FROM permission
+    WHERE code IN ('profil.modifier','boutique.acheter');
+-- CONSEILLER
+INSERT INTO role_permission (idRole, idPermission) SELECT 5, idPermission FROM permission
+    WHERE code IN ('profil.modifier','conseils.repondre');
+
+-- Mot de passe de tous les comptes : Terraq@2026
+SET @mdp = '$2y$10$mdshDDyb8pM1kGw8icTWqeRyTIIitNbV0i0FcAYeKbyF4ZdJoabOS';
+
+INSERT INTO utilisateur (idRole, nom, prenom, email, motDePasse, telephone, ville, bio, statut, derniereConnexion, dateInscription) VALUES
+(1, 'Ben Salah',  'Ala',      'admin@terraq.tn',       @mdp, '22 100 200', 'Tunis',   'Administrateur de la plateforme TERRAQ.',      'actif',      DATE_SUB(NOW(), INTERVAL 2 HOUR),  DATE_SUB(NOW(), INTERVAL 60 DAY)),
+(2, 'Rabie',      'Rayen',    'moderateur@terraq.tn',  @mdp, '55 300 400', 'Ariana',  'Je valide les nouveaux comptes agriculteurs.', 'actif',      DATE_SUB(NOW(), INTERVAL 1 DAY),   DATE_SUB(NOW(), INTERVAL 45 DAY)),
+(3, 'Ben Ali',    'Ahmed',    'ahmed@terraq.tn',       @mdp, '98 111 222', 'Sfax',    'Oléiculteur, ferme Zitouna depuis 1998.',      'actif',      DATE_SUB(NOW(), INTERVAL 3 DAY),   DATE_SUB(NOW(), INTERVAL 40 DAY)),
+(3, 'Trabelsi',   'Salma',    'salma@terraq.tn',       @mdp, '50 222 333', 'Nabeul',  'Maraîchère bio au Cap Bon.',                   'actif',      DATE_SUB(NOW(), INTERVAL 5 HOUR),  DATE_SUB(NOW(), INTERVAL 30 DAY)),
+(3, 'Gharbi',     'Youssef',  'youssef@terraq.tn',     @mdp, '97 444 555', 'Tozeur',  NULL,                                           'en_attente', NULL,                              DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(3, 'Hamdi',      'Nour',     'nour@terraq.tn',        @mdp, '23 666 777', 'Béja',    NULL,                                           'en_attente', NULL,                              DATE_SUB(NOW(), INTERVAL 3 HOUR)),
+(4, 'Jlassi',     'Mariem',   'mariem@mail.tn',        @mdp, '20 123 456', 'Tunis',   'J''achète local pour toute la famille.',       'actif',      DATE_SUB(NOW(), INTERVAL 6 HOUR),  DATE_SUB(NOW(), INTERVAL 20 DAY)),
+(4, 'Saidi',      'Karim',    'karim@mail.tn',         @mdp, '50 987 654', 'Sousse',  NULL,                                           'actif',      DATE_SUB(NOW(), INTERVAL 2 DAY),   DATE_SUB(NOW(), INTERVAL 12 DAY)),
+(4, 'Mansour',    'Ines',     'ines@mail.tn',          @mdp, '97 222 333', 'Sfax',    NULL,                                           'actif',      DATE_SUB(NOW(), INTERVAL 4 DAY),   DATE_SUB(NOW(), INTERVAL 6 DAY)),
+(4, 'Kefi',       'Sami',     'sami@mail.tn',          @mdp, '21 555 444', 'Monastir',NULL,                                           'bloque',     DATE_SUB(NOW(), INTERVAL 9 DAY),   DATE_SUB(NOW(), INTERVAL 15 DAY)),
+(5, 'Boubakri',   'Bacem',    'bacem@terraq.tn',       @mdp, '58 777 888', 'Kairouan','Ingénieur agronome, conseils en irrigation.',  'actif',      DATE_SUB(NOW(), INTERVAL 1 DAY),   DATE_SUB(NOW(), INTERVAL 25 DAY)),
+(4, 'Selmi',      'Amira',    'amira@mail.tn',         @mdp, '29 888 999', 'Bizerte', NULL,                                           'actif',      NULL,                              DATE_SUB(NOW(), INTERVAL 2 DAY));
+
+INSERT INTO journal_connexion (idUtilisateur, email, succes, motif, ip, navigateur, dateConnexion) VALUES
+(1,    'admin@terraq.tn',      1, 'Connexion réussie',      '127.0.0.1', 'Chrome',  DATE_SUB(NOW(), INTERVAL 2 HOUR)),
+(4,    'salma@terraq.tn',      1, 'Connexion réussie',      '127.0.0.1', 'Firefox', DATE_SUB(NOW(), INTERVAL 5 HOUR)),
+(7,    'mariem@mail.tn',       1, 'Connexion réussie',      '127.0.0.1', 'Chrome',  DATE_SUB(NOW(), INTERVAL 6 HOUR)),
+(10,   'sami@mail.tn',         0, 'Compte bloqué',          '127.0.0.1', 'Edge',    DATE_SUB(NOW(), INTERVAL 8 HOUR)),
+(NULL, 'inconnu@mail.tn',      0, 'E-mail inconnu',         '127.0.0.1', 'Chrome',  DATE_SUB(NOW(), INTERVAL 20 HOUR)),
+(2,    'moderateur@terraq.tn', 1, 'Connexion réussie',      '127.0.0.1', 'Chrome',  DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(11,   'bacem@terraq.tn',      1, 'Connexion réussie',      '127.0.0.1', 'Safari',  DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(8,    'karim@mail.tn',        0, 'Mot de passe incorrect', '127.0.0.1', 'Chrome',  DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(8,    'karim@mail.tn',        1, 'Connexion réussie',      '127.0.0.1', 'Chrome',  DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(3,    'ahmed@terraq.tn',      1, 'Connexion réussie',      '127.0.0.1', 'Firefox', DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(9,    'ines@mail.tn',         1, 'Connexion réussie',      '127.0.0.1', 'Chrome',  DATE_SUB(NOW(), INTERVAL 4 DAY)),
+(10,   'sami@mail.tn',         1, 'Connexion réussie',      '127.0.0.1', 'Edge',    DATE_SUB(NOW(), INTERVAL 9 DAY));
 
 
 -- #########################################################
@@ -272,167 +435,6 @@ INSERT INTO vente (idCommande, idProduit, idVendeur, quantite, prixUnitaire, mon
 
 
 -- #########################################################
--- Utilisateurs (gestion_utilisateurs)
--- (copie de gestion_utilisateurs/database/terraq_utilisateurs.sql)
--- #########################################################
--- =========================================================
---  TERRAQ - Module Gestion des utilisateurs
---  Base de données : terraq_utilisateurs
---  Import : phpMyAdmin > Importer > ce fichier
---  Mot de passe de TOUS les comptes de démo : Terraq@2026
--- =========================================================
-
-SET NAMES utf8mb4; -- les accents sont lus correctement à l'import
-
-DROP DATABASE IF EXISTS terraq_utilisateurs;
-CREATE DATABASE terraq_utilisateurs CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE terraq_utilisateurs;
-
--- ---------------------------------------------------------
--- Rôle : groupe d'utilisateurs avec les mêmes droits
--- systeme = 1 : rôle de base, ne peut pas être supprimé
--- accesBackOffice = 1 : peut entrer dans l'administration
--- ---------------------------------------------------------
-CREATE TABLE role (
-    idRole           INT AUTO_INCREMENT PRIMARY KEY,
-    code             VARCHAR(30)  NOT NULL UNIQUE,
-    nom              VARCHAR(50)  NOT NULL UNIQUE,
-    description      VARCHAR(255) NOT NULL,
-    couleur          CHAR(7)      NOT NULL DEFAULT '#15803D',
-    accesBackOffice  TINYINT(1)   NOT NULL DEFAULT 0,
-    systeme          TINYINT(1)   NOT NULL DEFAULT 0,
-    dateCreation     DATETIME DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
-
--- ---------------------------------------------------------
--- Permission : une action précise de l'application
--- ---------------------------------------------------------
-CREATE TABLE permission (
-    idPermission  INT AUTO_INCREMENT PRIMARY KEY,
-    code          VARCHAR(50)  NOT NULL UNIQUE,
-    libelle       VARCHAR(120) NOT NULL,
-    groupe        VARCHAR(40)  NOT NULL
-) ENGINE=InnoDB;
-
--- Table d'association : quelles permissions a chaque rôle (N-N)
-CREATE TABLE role_permission (
-    idRole        INT NOT NULL,
-    idPermission  INT NOT NULL,
-    PRIMARY KEY (idRole, idPermission),
-    CONSTRAINT fk_rp_role FOREIGN KEY (idRole) REFERENCES role(idRole) ON DELETE CASCADE,
-    CONSTRAINT fk_rp_permission FOREIGN KEY (idPermission) REFERENCES permission(idPermission) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
--- ---------------------------------------------------------
--- Utilisateur : appartient à UN rôle (jointure utilisateur.idRole -> role.idRole)
--- statut : actif / en_attente (compte agriculteur à valider) / bloque
--- ---------------------------------------------------------
-CREATE TABLE utilisateur (
-    idUtilisateur      INT AUTO_INCREMENT PRIMARY KEY,
-    idRole             INT NOT NULL,
-    nom                VARCHAR(50)  NOT NULL,
-    prenom             VARCHAR(50)  NOT NULL,
-    email              VARCHAR(120) NOT NULL UNIQUE,
-    motDePasse         VARCHAR(255) NOT NULL,
-    telephone          VARCHAR(20)  DEFAULT NULL,
-    ville              VARCHAR(60)  DEFAULT NULL,
-    bio                VARCHAR(255) DEFAULT NULL,
-    avatar             VARCHAR(255) DEFAULT NULL,
-    statut             ENUM('actif','en_attente','bloque') NOT NULL DEFAULT 'actif',
-    tentativesEchouees INT NOT NULL DEFAULT 0,
-    bloqueJusqua       DATETIME DEFAULT NULL,
-    resetToken         VARCHAR(64)  DEFAULT NULL,
-    resetExpire        DATETIME DEFAULT NULL,
-    derniereConnexion  DATETIME DEFAULT NULL,
-    dateInscription    DATETIME DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_utilisateur_role FOREIGN KEY (idRole) REFERENCES role(idRole) ON DELETE RESTRICT
-) ENGINE=InnoDB;
-
--- ---------------------------------------------------------
--- Journal des connexions (réussies et échouées)
--- ---------------------------------------------------------
-CREATE TABLE journal_connexion (
-    idJournal      INT AUTO_INCREMENT PRIMARY KEY,
-    idUtilisateur  INT DEFAULT NULL,
-    email          VARCHAR(120) NOT NULL,
-    succes         TINYINT(1)   NOT NULL,
-    motif          VARCHAR(80)  NOT NULL,
-    ip             VARCHAR(45)  NOT NULL,
-    navigateur     VARCHAR(120) NOT NULL,
-    dateConnexion  DATETIME DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_journal_utilisateur FOREIGN KEY (idUtilisateur) REFERENCES utilisateur(idUtilisateur) ON DELETE SET NULL
-) ENGINE=InnoDB;
-
--- =========================================================
---  Données de démonstration
--- =========================================================
-INSERT INTO role (code, nom, description, couleur, accesBackOffice, systeme) VALUES
-('ADMIN',       'Administrateur', 'Gère toute la plateforme : utilisateurs, rôles et sécurité.',          '#14532D', 1, 1),
-('MODERATEUR',  'Modérateur',     'Valide les comptes, bloque les abus et suit les connexions.',           '#1D4ED8', 1, 1),
-('AGRICULTEUR', 'Agriculteur',    'Vend sa récolte sur TERRAQ et reçoit de l''aide pour son exploitation.', '#A16207', 0, 1),
-('CLIENT',      'Client',         'Achète les produits des agriculteurs tunisiens.',                       '#0E7490', 0, 1),
-('CONSEILLER',  'Conseiller agricole', 'Accompagne les agriculteurs avec des conseils.',                   '#7C3AED', 0, 0);
-
-INSERT INTO permission (code, libelle, groupe) VALUES
-('dashboard.voir',      'Voir le tableau de bord',                 'Administration'),
-('utilisateurs.voir',   'Voir la liste des utilisateurs',          'Administration'),
-('utilisateurs.gerer',  'Ajouter, modifier, bloquer, supprimer',   'Administration'),
-('roles.gerer',         'Gérer les rôles et les permissions',      'Administration'),
-('journal.voir',        'Voir le journal des connexions',          'Administration'),
-('profil.modifier',     'Modifier son profil',                     'Espace personnel'),
-('boutique.acheter',    'Acheter sur la boutique TERRAQ',          'Plateforme'),
-('boutique.vendre',     'Vendre sa récolte',                       'Plateforme'),
-('conseils.demander',   'Demander un conseil agricole',            'Plateforme'),
-('conseils.repondre',   'Répondre aux demandes de conseil',        'Plateforme');
-
--- ADMIN : toutes les permissions
-INSERT INTO role_permission (idRole, idPermission) SELECT 1, idPermission FROM permission;
--- MODERATEUR
-INSERT INTO role_permission (idRole, idPermission) SELECT 2, idPermission FROM permission
-    WHERE code IN ('dashboard.voir','utilisateurs.voir','utilisateurs.gerer','journal.voir','profil.modifier');
--- AGRICULTEUR
-INSERT INTO role_permission (idRole, idPermission) SELECT 3, idPermission FROM permission
-    WHERE code IN ('profil.modifier','boutique.acheter','boutique.vendre','conseils.demander');
--- CLIENT
-INSERT INTO role_permission (idRole, idPermission) SELECT 4, idPermission FROM permission
-    WHERE code IN ('profil.modifier','boutique.acheter');
--- CONSEILLER
-INSERT INTO role_permission (idRole, idPermission) SELECT 5, idPermission FROM permission
-    WHERE code IN ('profil.modifier','conseils.repondre');
-
--- Mot de passe de tous les comptes : Terraq@2026
-SET @mdp = '$2y$10$mdshDDyb8pM1kGw8icTWqeRyTIIitNbV0i0FcAYeKbyF4ZdJoabOS';
-
-INSERT INTO utilisateur (idRole, nom, prenom, email, motDePasse, telephone, ville, bio, statut, derniereConnexion, dateInscription) VALUES
-(1, 'Ben Salah',  'Ala',      'admin@terraq.tn',       @mdp, '22 100 200', 'Tunis',   'Administrateur de la plateforme TERRAQ.',      'actif',      DATE_SUB(NOW(), INTERVAL 2 HOUR),  DATE_SUB(NOW(), INTERVAL 60 DAY)),
-(2, 'Rabie',      'Rayen',    'moderateur@terraq.tn',  @mdp, '55 300 400', 'Ariana',  'Je valide les nouveaux comptes agriculteurs.', 'actif',      DATE_SUB(NOW(), INTERVAL 1 DAY),   DATE_SUB(NOW(), INTERVAL 45 DAY)),
-(3, 'Ben Ali',    'Ahmed',    'ahmed@terraq.tn',       @mdp, '98 111 222', 'Sfax',    'Oléiculteur, ferme Zitouna depuis 1998.',      'actif',      DATE_SUB(NOW(), INTERVAL 3 DAY),   DATE_SUB(NOW(), INTERVAL 40 DAY)),
-(3, 'Trabelsi',   'Salma',    'salma@terraq.tn',       @mdp, '50 222 333', 'Nabeul',  'Maraîchère bio au Cap Bon.',                   'actif',      DATE_SUB(NOW(), INTERVAL 5 HOUR),  DATE_SUB(NOW(), INTERVAL 30 DAY)),
-(3, 'Gharbi',     'Youssef',  'youssef@terraq.tn',     @mdp, '97 444 555', 'Tozeur',  NULL,                                           'en_attente', NULL,                              DATE_SUB(NOW(), INTERVAL 1 DAY)),
-(3, 'Hamdi',      'Nour',     'nour@terraq.tn',        @mdp, '23 666 777', 'Béja',    NULL,                                           'en_attente', NULL,                              DATE_SUB(NOW(), INTERVAL 3 HOUR)),
-(4, 'Jlassi',     'Mariem',   'mariem@mail.tn',        @mdp, '20 123 456', 'Tunis',   'J''achète local pour toute la famille.',       'actif',      DATE_SUB(NOW(), INTERVAL 6 HOUR),  DATE_SUB(NOW(), INTERVAL 20 DAY)),
-(4, 'Saidi',      'Karim',    'karim@mail.tn',         @mdp, '50 987 654', 'Sousse',  NULL,                                           'actif',      DATE_SUB(NOW(), INTERVAL 2 DAY),   DATE_SUB(NOW(), INTERVAL 12 DAY)),
-(4, 'Mansour',    'Ines',     'ines@mail.tn',          @mdp, '97 222 333', 'Sfax',    NULL,                                           'actif',      DATE_SUB(NOW(), INTERVAL 4 DAY),   DATE_SUB(NOW(), INTERVAL 6 DAY)),
-(4, 'Kefi',       'Sami',     'sami@mail.tn',          @mdp, '21 555 444', 'Monastir',NULL,                                           'bloque',     DATE_SUB(NOW(), INTERVAL 9 DAY),   DATE_SUB(NOW(), INTERVAL 15 DAY)),
-(5, 'Boubakri',   'Bacem',    'bacem@terraq.tn',       @mdp, '58 777 888', 'Kairouan','Ingénieur agronome, conseils en irrigation.',  'actif',      DATE_SUB(NOW(), INTERVAL 1 DAY),   DATE_SUB(NOW(), INTERVAL 25 DAY)),
-(4, 'Selmi',      'Amira',    'amira@mail.tn',         @mdp, '29 888 999', 'Bizerte', NULL,                                           'actif',      NULL,                              DATE_SUB(NOW(), INTERVAL 2 DAY));
-
-INSERT INTO journal_connexion (idUtilisateur, email, succes, motif, ip, navigateur, dateConnexion) VALUES
-(1,    'admin@terraq.tn',      1, 'Connexion réussie',      '127.0.0.1', 'Chrome',  DATE_SUB(NOW(), INTERVAL 2 HOUR)),
-(4,    'salma@terraq.tn',      1, 'Connexion réussie',      '127.0.0.1', 'Firefox', DATE_SUB(NOW(), INTERVAL 5 HOUR)),
-(7,    'mariem@mail.tn',       1, 'Connexion réussie',      '127.0.0.1', 'Chrome',  DATE_SUB(NOW(), INTERVAL 6 HOUR)),
-(10,   'sami@mail.tn',         0, 'Compte bloqué',          '127.0.0.1', 'Edge',    DATE_SUB(NOW(), INTERVAL 8 HOUR)),
-(NULL, 'inconnu@mail.tn',      0, 'E-mail inconnu',         '127.0.0.1', 'Chrome',  DATE_SUB(NOW(), INTERVAL 20 HOUR)),
-(2,    'moderateur@terraq.tn', 1, 'Connexion réussie',      '127.0.0.1', 'Chrome',  DATE_SUB(NOW(), INTERVAL 1 DAY)),
-(11,   'bacem@terraq.tn',      1, 'Connexion réussie',      '127.0.0.1', 'Safari',  DATE_SUB(NOW(), INTERVAL 1 DAY)),
-(8,    'karim@mail.tn',        0, 'Mot de passe incorrect', '127.0.0.1', 'Chrome',  DATE_SUB(NOW(), INTERVAL 2 DAY)),
-(8,    'karim@mail.tn',        1, 'Connexion réussie',      '127.0.0.1', 'Chrome',  DATE_SUB(NOW(), INTERVAL 2 DAY)),
-(3,    'ahmed@terraq.tn',      1, 'Connexion réussie',      '127.0.0.1', 'Firefox', DATE_SUB(NOW(), INTERVAL 3 DAY)),
-(9,    'ines@mail.tn',         1, 'Connexion réussie',      '127.0.0.1', 'Chrome',  DATE_SUB(NOW(), INTERVAL 4 DAY)),
-(10,   'sami@mail.tn',         1, 'Connexion réussie',      '127.0.0.1', 'Edge',    DATE_SUB(NOW(), INTERVAL 9 DAY));
-
-
--- #########################################################
 -- Pratiques durables (agriculture_durable)
 -- (copie de agriculture_durable/database/agriculture_durable.sql)
 -- #########################################################
@@ -490,22 +492,8 @@ INSERT INTO pratique (titre, categorie, statut, date_application, description, e
  ('Réduction des pesticides',   'Biodiversité', 'Planifiée', '2027-01-15', 'Passage progressif vers la lutte biologique.', 3),
  ('Pompe solaire d''irrigation','Énergie',      'Planifiée', '2027-01-20', 'Installation d''une pompe solaire pour le forage.', 1);
 
--- ------------------------------------------------------------
---  Utilisateurs (connexion)  -  mots de passe hachés (bcrypt)
---  admin@terraq.tn / Admin@123   |   user@terraq.tn / User@1234
--- ------------------------------------------------------------
-CREATE TABLE utilisateur (
-  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  nom           VARCHAR(100) NOT NULL,
-  email         VARCHAR(150) NOT NULL UNIQUE,
-  mot_de_passe  VARCHAR(255) NOT NULL,
-  role          ENUM('admin','user') NOT NULL DEFAULT 'user',
-  created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
-
-INSERT INTO utilisateur (nom, email, mot_de_passe, role) VALUES
- ('Administrateur', 'admin@terraq.tn', '$2y$10$77L8APIbop8qdaWgaMkdRuwxPQlMLST8hqrfvYvA042xEEnSJr1c.', 'admin'),
- ('Agriculteur',    'user@terraq.tn',  '$2y$10$uwm20LSsw8f.43FE3nqeyuD8ib/wEaDEqCO/tC/TeA2HRnr2bGCOu', 'user');
+-- Intégration : plus de table « utilisateur » dans ce module.
+-- Les comptes et les rôles viennent du module Utilisateurs (base terraq_utilisateurs).
 
 
 -- #########################################################
@@ -585,7 +573,110 @@ CREATE TABLE parcelle (
 
 
 -- #########################################################
--- Blog (blog) : tables
+-- Registre des récoltes (registre_recoltes)
+-- (copie de registre_recoltes/database/terraq_recoltes.sql)
+-- #########################################################
+-- =========================================================
+-- TERRAQ · Module Registre des récoltes
+-- Base terraq_recoltes : Catégorie (1) → Récolte (N)
+-- Les comptes viennent du module Utilisateurs (base terraq_utilisateurs) :
+-- utilisateur_id = idUtilisateur du compte (Ahmed = 3, Salma = 4 dans les données de démonstration).
+-- =========================================================
+SET NAMES utf8mb4;
+DROP DATABASE IF EXISTS terraq_recoltes;
+CREATE DATABASE terraq_recoltes CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE terraq_recoltes;
+
+CREATE TABLE categorie_recolte (
+    id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    utilisateur_id  INT UNSIGNED NOT NULL,              -- propriétaire du registre
+    nom             VARCHAR(60)  NOT NULL,
+    UNIQUE KEY uq_categorie (utilisateur_id, nom)        -- règle métier : pas deux fois le même nom
+) ENGINE=InnoDB;
+
+CREATE TABLE recolte (
+    id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    utilisateur_id  INT UNSIGNED NOT NULL,
+    categorie_id    INT UNSIGNED NOT NULL,              -- clé étrangère vers la catégorie (jointure)
+    culture         VARCHAR(100) NOT NULL,
+    parcelle        VARCHAR(100) NOT NULL,
+    date_recolte    DATE NOT NULL,
+    poids           DECIMAL(10,2) NOT NULL CHECK (poids > 0),
+    notes           VARCHAR(1000) NOT NULL DEFAULT '',
+    CONSTRAINT fk_recolte_categorie FOREIGN KEY (categorie_id) REFERENCES categorie_recolte(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- Données de démonstration : registres d'Ahmed (3) et de Salma (4)
+INSERT INTO categorie_recolte (id, utilisateur_id, nom) VALUES
+(1, 3, 'Olives'), (2, 3, 'Céréales'), (3, 4, 'Légumes'), (4, 4, 'Fruits');
+
+INSERT INTO recolte (utilisateur_id, categorie_id, culture, parcelle, date_recolte, poids, notes) VALUES
+(3, 1, 'Olives Chemlali', 'Oliveraie sud',  DATE_SUB(CURDATE(), INTERVAL 12 DAY), 820.50, 'Bonne maturité, cueillette manuelle.'),
+(3, 1, 'Olives Chétoui',  'Oliveraie nord', DATE_SUB(CURDATE(), INTERVAL 5 DAY),  410.00, ''),
+(3, 2, 'Blé dur',         'Champ nord',     DATE_SUB(CURDATE(), INTERVAL 160 DAY), 2350.00, 'Rendement correct malgré la sécheresse.'),
+(4, 3, 'Tomates',         'Serre 1',        DATE_SUB(CURDATE(), INTERVAL 3 DAY),  145.75, 'Variété cerise bio.'),
+(4, 3, 'Piments',         'Serre 2',        DATE_SUB(CURDATE(), INTERVAL 8 DAY),  62.20, ''),
+(4, 4, 'Fraises',         'Parcelle est',   DATE_SUB(CURDATE(), INTERVAL 20 DAY), 38.40, 'Première récolte de la saison.');
+
+
+-- #########################################################
+-- Location de matériel (location_materiel)
+-- (copie de location_materiel/database/terraq_location.sql)
+-- #########################################################
+-- =========================================================
+-- TERRAQ · Module Location de matériel
+-- Base terraq_location : Matériel (1) → Location (N)
+-- Les comptes viennent du module Utilisateurs (idUtilisateur = compte TERRAQ).
+-- =========================================================
+SET NAMES utf8mb4;
+DROP DATABASE IF EXISTS terraq_location;
+CREATE DATABASE terraq_location CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE terraq_location;
+
+CREATE TABLE materiel (
+    idMateriel      INT AUTO_INCREMENT PRIMARY KEY,
+    nom             VARCHAR(100) NOT NULL UNIQUE,
+    categorie       ENUM('Tracteur','Drone','Irrigation','Récolte','Outil') NOT NULL,
+    description     VARCHAR(500) NOT NULL DEFAULT '',
+    prixJour        DECIMAL(8,2) NOT NULL CHECK (prixJour > 0),       -- prix de location par jour (DT)
+    quantiteTotale  INT NOT NULL CHECK (quantiteTotale >= 1),           -- nombre d'exemplaires
+    disponible      TINYINT(1) NOT NULL DEFAULT 1,                      -- visible à la location ou non
+    dateAjout       DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE location (
+    idLocation      INT AUTO_INCREMENT PRIMARY KEY,
+    idMateriel      INT NOT NULL,                                       -- clé étrangère (jointure)
+    idUtilisateur   INT NOT NULL,                                       -- compte du module Utilisateurs
+    nomClient       VARCHAR(100) NOT NULL,
+    quantite        INT NOT NULL CHECK (quantite > 0),
+    dateDebut       DATE NOT NULL,
+    dateFin         DATE NOT NULL,
+    montant         DECIMAL(10,2) NOT NULL,                             -- calculé par le contrôleur
+    statut          ENUM('En attente','Confirmée','Annulée') NOT NULL DEFAULT 'En attente',
+    dateCreation    DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CHECK (dateFin >= dateDebut),
+    CONSTRAINT fk_location_materiel FOREIGN KEY (idMateriel) REFERENCES materiel(idMateriel) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+INSERT INTO materiel (nom, categorie, description, prixJour, quantiteTotale) VALUES
+('Tracteur John Deere 5075E', 'Tracteur',   'Tracteur 75 ch, idéal pour le labour et le transport.', 180.00, 2),
+('Tracteur Massey Ferguson',  'Tracteur',   'Tracteur polyvalent 65 ch avec relevage avant.',        150.00, 1),
+('Drone DJI Agras T40',       'Drone',      'Drone de pulvérisation, 40 L, cartographie des parcelles.', 250.00, 1),
+('Kit goutte-à-goutte 1 ha',  'Irrigation', 'Kit complet : tuyaux, goutteurs, filtre et vannes.',     35.00, 5),
+('Moissonneuse compacte',     'Récolte',    'Moissonneuse-batteuse pour petites parcelles de céréales.', 400.00, 1),
+('Motoculteur',               'Outil',      'Motoculteur 7 ch pour le jardin et le maraîchage.',     40.00, 3);
+
+-- Ahmed (3) et Salma (4) sont des agriculteurs, Mariem (7) une cliente (comptes du module Utilisateurs)
+INSERT INTO location (idMateriel, idUtilisateur, nomClient, quantite, dateDebut, dateFin, montant, statut) VALUES
+(1, 3, 'Ahmed Ben Ali',  1, DATE_SUB(CURDATE(), INTERVAL 2 DAY),  DATE_ADD(CURDATE(), INTERVAL 3 DAY),  1080.00, 'Confirmée'),
+(3, 4, 'Salma Trabelsi', 1, DATE_ADD(CURDATE(), INTERVAL 5 DAY),  DATE_ADD(CURDATE(), INTERVAL 6 DAY),  500.00,  'En attente'),
+(4, 4, 'Salma Trabelsi', 2, DATE_SUB(CURDATE(), INTERVAL 30 DAY), DATE_SUB(CURDATE(), INTERVAL 20 DAY), 693.00,  'Confirmée'),
+(6, 7, 'Mariem Jlassi',  1, DATE_ADD(CURDATE(), INTERVAL 1 DAY),  DATE_ADD(CURDATE(), INTERVAL 2 DAY),  80.00,   'En attente');
+
+
+-- #########################################################
+-- Blog : tables
 -- (copie de blog (article-type)/Config/schema.sql)
 -- #########################################################
 -- TERRAQ | Base MySQL 8 / MariaDB 10.4+ (phpMyAdmin / XAMPP)
@@ -794,7 +885,7 @@ CREATE TABLE IF NOT EXISTS commentaires_articles (
 
 
 -- #########################################################
--- Blog (blog) : 5 articles d'exemple
+-- Blog : 5 articles d'exemple
 -- (copie de blog (article-type)/Config/blog-exemples.sql)
 -- #########################################################
 -- TERRAQ : 5 articles d'exemple (importer après les tables Blog)
