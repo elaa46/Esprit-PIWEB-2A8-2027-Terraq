@@ -1,0 +1,18 @@
+/* Adaptation du module « Blog » au design commun TERRAQ (fichier servi par le routeur du blog). */
+:root {
+  --forest: var(--t-vert-700);
+  --deep: var(--t-vert-900);
+  --green: var(--t-vert-700);
+  --lime: var(--t-or-clair);
+  --sage: var(--t-vert-100);
+  --cream: var(--t-creme);
+  --paper: var(--t-creme);
+  --ink: var(--t-texte);
+  --text: var(--t-texte);
+  --muted: var(--t-gris);
+  --border: var(--t-bordure);
+  --stroke: var(--t-bordure);
+  --line: var(--t-bordure);
+}
+body { font-family: var(--t-font-texte); }
+body h1, body h2, body h3, body .brand { font-family: var(--t-font-titre) !important; }

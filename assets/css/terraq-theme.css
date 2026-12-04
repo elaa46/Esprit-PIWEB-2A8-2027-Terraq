@@ -1,0 +1,215 @@
+/* =========================================================
+   terraq-theme.css : DESIGN COMMUN de tous les modules TERRAQ
+   - 1. Couleurs, polices, arrondis (les mêmes partout)
+   - 2. Barre commune en haut des pages (terraqBarre)
+   - 3. Lien « Portail TERRAQ » des BackOffices
+   - 4. Page d'accueil du portail (index.php à la racine)
+   Les petits réglages propres à chaque module sont dans css/modules/<module>.css
+   ========================================================= */
+
+/* ---------- 1. Palette « Agriculture » commune ---------- */
+:root {
+    --t-vert-900: #1E3A2B;   /* vert foncé : titres, boutons, barres */
+    --t-vert-700: #2F5D45;   /* vert principal */
+    --t-vert-600: #3E7C59;   /* vert de survol */
+    --t-vert-100: #E2ECE4;   /* vert très clair : fonds, badges */
+    --t-vert-50:  #F1F5F0;   /* vert presque blanc */
+    --t-or:       #B5763A;   /* caramel : accent chaud */
+    --t-or-clair: #F6E7D3;   /* caramel clair */
+    --t-creme:    #F6F2EC;   /* fond crème des pages */
+    --t-sable:    #ECE5D9;   /* fond sable des sections */
+    --t-blanc:    #FFFFFF;   /* cartes */
+    --t-texte:    #1C1F1C;   /* texte */
+    --t-gris:     #686D66;   /* texte secondaire */
+    --t-bordure:  #E6DFD3;   /* bordures */
+    --t-rouge:    #B91C1C;   /* erreurs */
+    --t-rouge-clair: #FEE2E2;
+
+    --t-font-titre: 'Plus Jakarta Sans', system-ui, sans-serif; /* police des titres */
+    --t-font-texte: 'DM Sans', system-ui, sans-serif;           /* police du texte */
+
+    --t-rayon-s: 14px;       /* champs de formulaire */
+    --t-rayon:   24px;       /* cartes */
+    --t-pilule:  999px;      /* boutons « pilule » */
+    --t-ombre:   0 10px 30px rgba(28, 31, 28, 0.06);
+}
+
+/* ---------- 2. Barre commune ---------- */
+.terraq-bar {
+    position: relative;
+    z-index: 60;
+    background: var(--t-vert-900);
+    color: #fff;
+    font-family: var(--t-font-texte);
+    font-size: 13px;
+    line-height: 1.2;
+}
+.terraq-bar__inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 8px 24px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+.terraq-bar__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    font-family: var(--t-font-titre);
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.terraq-bar__mark {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: var(--t-or);
+    color: #fff;
+    font-size: 13px;
+    letter-spacing: 0;
+}
+.terraq-bar__links {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;           /* sur téléphone : on fait défiler les liens */
+    scrollbar-width: none;
+}
+.terraq-bar__link {
+    padding: 6px 12px;
+    border-radius: var(--t-pilule);
+    color: rgba(255, 255, 255, .78);
+    text-decoration: none;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background .18s, color .18s;
+}
+.terraq-bar__link:hover { background: rgba(255, 255, 255, .1); color: #fff; text-decoration: none; }
+.terraq-bar__link.is-active { background: var(--t-creme); color: var(--t-vert-900); font-weight: 700; }
+
+/* ---------- 3. Lien « Portail TERRAQ » (menus des BackOffices) ---------- */
+.terraq-portal-link {
+    display: block;
+    margin: 10px 0;
+    padding: 9px 14px;
+    border-radius: var(--t-pilule);
+    background: var(--t-or);
+    color: #fff !important;
+    font-family: var(--t-font-texte);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none !important;
+}
+.terraq-portal-link:hover { background: #9c6430; }
+
+/* ---------- 4. Portail (index.php à la racine) ---------- */
+.portail {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--t-creme);
+    color: var(--t-texte);
+    font-family: var(--t-font-texte);
+}
+.portail * { box-sizing: border-box; }
+.portail a { color: inherit; }
+.portail-hero {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 64px 24px 32px;
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap: 40px;
+    align-items: center;
+}
+.portail-eyebrow {
+    color: var(--t-or);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+.portail h1 {
+    margin: 14px 0 16px;
+    font-family: var(--t-font-titre);
+    font-size: clamp(36px, 5vw, 58px);
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    color: var(--t-vert-900);
+}
+.portail h1 em { font-style: normal; color: var(--t-vert-600); }
+.portail-intro { max-width: 560px; color: var(--t-gris); font-size: 17px; line-height: 1.6; }
+.portail-chiffres { display: flex; gap: 14px; flex-wrap: wrap; }
+.portail-chiffre {
+    flex: 1;
+    min-width: 140px;
+    padding: 22px;
+    border-radius: var(--t-rayon);
+    background: var(--t-blanc);
+    border: 1px solid var(--t-bordure);
+    box-shadow: var(--t-ombre);
+}
+.portail-chiffre b { display: block; font-family: var(--t-font-titre); font-size: 34px; color: var(--t-vert-900); }
+.portail-chiffre span { color: var(--t-gris); font-size: 14px; }
+.portail-section { max-width: 1280px; margin: 0 auto; padding: 16px 24px 64px; }
+.portail-section h2 { font-family: var(--t-font-titre); font-size: 26px; color: var(--t-vert-900); margin: 0 0 18px; }
+.portail-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
+.portail-carte {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+    border-radius: var(--t-rayon);
+    background: var(--t-blanc);
+    border: 1px solid var(--t-bordure);
+    box-shadow: var(--t-ombre);
+    transition: transform .2s, box-shadow .2s;
+}
+.portail-carte:hover { transform: translateY(-4px); box-shadow: 0 22px 50px rgba(28, 31, 28, .12); }
+.portail-icone {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    background: var(--t-vert-100);
+    font-size: 24px;
+}
+.portail-carte h3 { margin: 4px 0 0; font-family: var(--t-font-titre); font-size: 19px; color: var(--t-vert-900); }
+.portail-carte p { margin: 0; color: var(--t-gris); font-size: 14px; line-height: 1.55; flex: 1; }
+.portail-entites { font-size: 12px; font-weight: 700; color: var(--t-or); }
+.portail-auteur { font-size: 12px; color: var(--t-gris); }
+.portail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.portail-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 16px;
+    border-radius: var(--t-pilule);
+    background: var(--t-vert-900);
+    color: #fff !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+.portail-btn:hover { background: var(--t-vert-700); }
+.portail-btn--clair { background: var(--t-vert-100); color: var(--t-vert-900) !important; }
+.portail-btn--clair:hover { background: #d3e2d6; }
+.portail-note {
+    margin-top: 22px;
+    padding: 16px 20px;
+    border-radius: var(--t-rayon-s);
+    background: var(--t-or-clair);
+    color: #6b4520;
+    font-size: 14px;
+}
+.portail-note code { background: rgba(255, 255, 255, .7); padding: 1px 6px; border-radius: 6px; }
+.portail-footer { text-align: center; padding: 26px; color: var(--t-gris); font-size: 13px; border-top: 1px solid var(--t-bordure); }
+
+@media (max-width: 860px) {
+    .portail-hero { grid-template-columns: 1fr; padding-top: 40px; }
+}

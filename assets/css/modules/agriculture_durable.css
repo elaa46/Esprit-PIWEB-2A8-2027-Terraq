@@ -1,0 +1,26 @@
+/* Adaptation du module « Pratiques durables » au design commun TERRAQ.
+   Ce module utilise déjà des variables CSS : on leur donne les couleurs et polices communes. */
+:root {
+  --color-primary: var(--t-vert-700);
+  --color-primary-dark: var(--t-vert-900);
+  --color-primary-light: var(--t-vert-100);
+  --color-bg: var(--t-creme);
+  --color-surface: var(--t-blanc);
+  --color-text: var(--t-texte);
+  --color-muted: var(--t-gris);
+  --color-border: var(--t-bordure);
+  --color-danger: var(--t-rouge);
+  --color-danger-light: var(--t-rouge-clair);
+  --font-body: var(--t-font-texte);
+  --font-title: var(--t-font-titre);
+  --radius: var(--t-rayon);
+  --shadow: var(--t-ombre);
+}
+body .btn, body .btn-logout { border-radius: var(--t-pilule); font-weight: 700; }
+body input[type=text], body input[type=search], body input[type=date], body input[type=email],
+body input[type=password], body input[type=number], body select, body textarea { border-radius: var(--t-rayon-s); }
+body .navbar-front, body .admin-sidebar { background: var(--t-vert-900); }
+body .navbar-brand { font-family: var(--t-font-titre); letter-spacing: .06em; }
+body table th { background: var(--t-vert-50); }
+/* Page de connexion : le <body> centre la boîte en flex → on remet la barre commune tout en haut */
+body:has(> .login-box) > .terraq-bar { position: absolute; top: 0; left: 0; right: 0; }

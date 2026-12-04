@@ -1,0 +1,23 @@
+/* Adaptation du module « Gestion des exploitations » au design commun TERRAQ. */
+:root {
+  --green: var(--t-vert-900);
+  --green2: var(--t-vert-600);
+  --pale: var(--t-vert-100);
+  --ink: var(--t-texte);
+  --muted: var(--t-gris);
+  --line: var(--t-bordure);
+  --red: var(--t-rouge);
+  --amber: var(--t-or);
+  --shadow: var(--t-ombre);
+}
+body { background: var(--t-creme); font-family: var(--t-font-texte); }
+body h1, body h2, body h3, body .brand { font-family: var(--t-font-titre); }
+body .btn { border-radius: var(--t-pilule); }
+body .btn-light { background: var(--t-vert-100); color: var(--t-vert-900); }
+body .stat-card, body .panel, body .quick-card, body .form-card, body .auth-card, body .table-wrap { border-radius: var(--t-rayon); }
+body .form-card input, body .form-card select, body .form-card textarea,
+body .auth-card input, body .filter-bar select { border-radius: var(--t-rayon-s); border-color: var(--t-bordure); }
+body .admin-sidebar { background: var(--t-vert-900); }
+body .admin-sidebar nav a:hover { background: var(--t-vert-700); }
+body th { background: var(--t-vert-50); }
+body .eyebrow { color: var(--t-or); }
