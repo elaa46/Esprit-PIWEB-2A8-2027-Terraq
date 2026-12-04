@@ -1,0 +1,21 @@
+<?php $navUser = currentUser(); $navFlash = takeFlash(); ?>
+<header class="site-header">
+    <a class="brand" href="<?= e(url('dashboard')) ?>"><span class="brand-mark">🌱</span> Gestion Agricole</a>
+    <?php if ($navUser): ?>
+    <?php if (!isAdmin()): ?>
+    <nav class="main-nav" aria-label="Navigation principale">
+        <a href="<?= e(url('dashboard')) ?>">Tableau de bord</a>
+        <a href="<?= e(url('exploitations')) ?>">Mes exploitations</a>
+        <a href="<?= e(url('parcelles')) ?>">Mes parcelles</a>
+        <a href="<?= e(url('reports','statistics')) ?>">Statistiques</a>
+        <a href="<?= e(url('reports','recommendations')) ?>">Conseils cultures</a>
+    </nav>
+    <?php endif; ?>
+    <div class="nav-user"><span><?= e($navUser['name']) ?> · <?= e($navUser['role']==='admin'?'Admin':'Agriculteur') ?></span>
+        <form method="post" action="<?= e(url('auth','logout')) ?>" class="inline-form"><?= csrfField() ?><button class="btn btn-small btn-light" type="submit">Déconnexion</button></form>
+    </div>
+    <?php else: ?>
+    <nav class="main-nav"><a href="<?= e(url('auth','login')) ?>">Connexion</a><a href="<?= e(url('auth','register')) ?>">Inscription</a></nav>
+    <?php endif; ?>
+</header>
+<?php if ($navFlash): ?><div class="container"><div class="alert <?= e($navFlash['type']) ?>" role="status"><?= e($navFlash['message']) ?></div></div><?php endif; ?>

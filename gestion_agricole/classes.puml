@@ -1,0 +1,47 @@
+@startuml
+class User {
+  - id: int
+  - name: string
+  - email: string
+  - passwordHash: string
+  - role: string
+  + getId(): ?int
+  + getName(): string
+  + setName(name: string): void
+  + getEmail(): string
+  + setEmail(email: string): void
+  + getRole(): string
+  + setRole(role: string): void
+}
+class Exploitation {
+  - id: int
+  - userId: int
+  - nom: string
+  - localisation: string
+  - surfaceTotale: float
+  - description: string
+  + getId(): ?int
+  + getUserId(): int
+  + getNom(): string
+  + setNom(nom: string): void
+  + getSurfaceTotale(): float
+  + setSurfaceTotale(surface: float): void
+}
+class Parcelle {
+  - id: int
+  - exploitationId: int
+  - nom: string
+  - culture: string
+  - surface: float
+  - perimetre: float
+  - typeSol: string
+  + getId(): ?int
+  + getExploitationId(): int
+  + getNom(): string
+  + setNom(nom: string): void
+  + getSurface(): float
+  + setSurface(surface: float): void
+}
+User "1" -- "0..*" Exploitation : possède
+Exploitation "1" -- "0..*" Parcelle : contient
+@enduml

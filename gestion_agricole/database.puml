@@ -1,0 +1,31 @@
+@startuml
+hide circle
+entity users {
+  * id : INT <<PK>>
+  --
+  name : VARCHAR
+  email : VARCHAR <<UNIQUE>>
+  password_hash : VARCHAR
+  role : ENUM
+}
+entity exploitation {
+  * id : INT <<PK>>
+  --
+  user_id : INT <<FK>>
+  nom : VARCHAR
+  localisation : VARCHAR
+  surface_totale : DECIMAL
+}
+entity parcelle {
+  * id : INT <<PK>>
+  --
+  exploitation_id : INT <<FK>>
+  nom : VARCHAR
+  culture : VARCHAR
+  surface : DECIMAL
+  perimetre : DECIMAL
+  type_sol : VARCHAR
+}
+users ||--o{ exploitation
+exploitation ||--o{ parcelle
+@enduml

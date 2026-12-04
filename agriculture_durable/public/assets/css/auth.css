@@ -1,0 +1,8 @@
+body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 1rem; }
+.login-box { width: min(400px, 100%); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 2rem; }
+.login-brand { font: 600 1.4rem var(--font-title); letter-spacing: .06em; color: var(--color-primary-dark); margin-bottom: .5rem; }
+.login-brand small { font-size: .7rem; background: var(--color-primary-light); padding: .1rem .45rem; border-radius: 99px; vertical-align: middle; }
+.login-box input[type=text], .login-box input[type=password] { width: 100%; padding: .55rem .75rem; border: 1px solid var(--color-border); border-radius: 8px; font: inherit; }
+.login-box input:focus { outline: 2px solid var(--color-primary-light); border-color: var(--color-primary); }
+.has-error input { border-color: var(--color-danger); }
+.btn-block { width: 100%; }

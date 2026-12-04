@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TERRAQ · Location</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img class="logo" src="logo.svg" alt=""> TERRAQ</div>
+  <a href="#" class="logout">Déconnexion</a>
+</header>
+<nav class="menu">
+  <a href="#">Tableau de bord</a>
+  <a href="#">Exploitations</a>
+  <a href="#">Eau</a>
+  <a href="#">Assistant IA</a>
+  <a href="#">Pratiques</a>
+  <a href="#" class="active">Location</a>
+</nav>
+
+<main>
+  <h1>Location de matériel</h1>
+  <p class="sub">Tracteurs, drones et équipements loués · période, quantité et contrats.</p>
+
+  <section class="stats">
+    <div class="card"><span>Produits</span><b id="stProduits">–</b></div>
+    <div class="card"><span>Locations en cours</span><b id="stEnCours">–</b></div>
+    <div class="card"><span>Quantité louée</span><b id="stQte">–</b></div>
+    <div class="card"><span>À venir</span><b id="stAvenir">–</b></div>
+  </section>
+
+  <section class="card">
+    <div class="row-head">
+      <h2>Produits loués</h2>
+      <select id="filtre">
+        <option value="">Toutes</option>
+        <option value="en cours">En cours</option>
+        <option value="à venir">À venir</option>
+        <option value="terminée">Terminées</option>
+      </select>
+    </div>
+    <div id="liste" class="grid"></div>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>Nouvelle location</h2>
+      <form id="formLoc">
+        <label>Produit<select id="locProduit" required></select></label>
+        <label>Quantité<input type="number" id="locQte" min="1" value="1" required></label>
+        <label>Début<input type="date" id="locDebut" required></label>
+        <label>Fin<input type="date" id="locFin" required></label>
+        <button class="btn">Ajouter la location</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Ajouter un nouveau produit</h2>
+      <form id="formProd">
+        <label>Nom du produit<input type="text" id="prodNom" placeholder="Ex : Tracteur John Deere" required></label>
+        <label>Photo<input type="file" id="prodPhoto" accept="image/*" required></label>
+        <img id="prodPreview" class="preview" alt="" hidden>
+        <button class="btn">Ajouter le produit</button>
+      </form>
+    </section>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+@startuml
+left to right direction
+actor Administrateur as Admin
+actor Agriculteur as Farmer
+rectangle "Gestion Agricole" {
+  usecase "Se connecter" as UC1
+  usecase "Créer un compte" as UC2
+  usecase "Gérer les utilisateurs" as UC3
+  usecase "Gérer toutes les exploitations" as UC4
+  usecase "Gérer ses exploitations" as UC5
+  usecase "Gérer les parcelles" as UC6
+  usecase "Consulter les statistiques" as UC7
+  usecase "Consulter les suggestions de cultures" as UC8
+}
+Admin --> UC1
+Admin --> UC3
+Admin --> UC4
+Admin --> UC6
+Admin --> UC7
+Admin --> UC8
+Farmer --> UC1
+Farmer --> UC2
+Farmer --> UC5
+Farmer --> UC6
+Farmer --> UC7
+Farmer --> UC8
+@enduml

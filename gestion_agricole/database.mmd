@@ -1,0 +1,26 @@
+erDiagram
+ USERS ||--o{ EXPLOITATION : owns
+ EXPLOITATION ||--o{ PARCELLE : contains
+ USERS {
+  int id PK
+  varchar name
+  varchar email UK
+  varchar password_hash
+  enum role
+ }
+ EXPLOITATION {
+  int id PK
+  int user_id FK
+  varchar nom
+  varchar localisation
+  decimal surface_totale
+ }
+ PARCELLE {
+  int id PK
+  int exploitation_id FK
+  varchar nom
+  varchar culture
+  decimal surface
+  decimal perimetre
+  varchar type_sol
+ }
