@@ -8,8 +8,10 @@
   <link rel="stylesheet" href="<?= asset('css/variables.css') ?>">
   <link rel="stylesheet" href="<?= asset('css/base.css') ?>">
   <link rel="stylesheet" href="<?= asset('css/auth.css') ?>">
+  <?php require_once __DIR__ . '/../../../assets/terraq.php'; terraqHead('agriculture_durable'); ?> <!-- intégration : design commun TERRAQ -->
 </head>
 <body>
+  <?php terraqBarre('agriculture_durable'); ?> <!-- intégration : barre commune -->
   <div class="login-box">
     <div class="login-brand">TERRAQ<?= $area === 'back' ? ' <small>Admin</small>' : '' ?></div>
     <h1>Connexion</h1>

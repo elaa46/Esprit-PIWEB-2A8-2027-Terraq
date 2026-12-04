@@ -16,6 +16,7 @@ $liens = [                                                            // page =>
 ];
 ?>
 <a class="skip-link" href="#contenu">Aller au contenu</a> <!-- accessibilité clavier -->
+<?php require_once __DIR__ . '/../../../../assets/terraq.php'; terraqBarre('vente_et_ecommerce'); ?> <!-- intégration : barre commune vers tous les modules -->
 
 <!-- Navbar Start -->
 <header class="navbar" id="navbar"> <!-- en-tête -->

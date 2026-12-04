@@ -247,8 +247,10 @@ tbody tr:last-child > td { border-bottom: 0; }
     main#contenu { padding: 0; } .panel { break-inside: avoid; } a { color: inherit; }
 }
 </style>
+<?php require_once __DIR__ . '/../../assets/terraq.php'; terraqHead('registre_recoltes'); ?> <!-- intégration : design commun TERRAQ -->
 </head>
 <body>
+<?php terraqBarre('registre_recoltes'); ?> <!-- intégration : barre commune -->
 <a class="skip" href="#contenu">Aller au contenu</a>
 <?php if ($user): ?>
 <div class="app-shell">

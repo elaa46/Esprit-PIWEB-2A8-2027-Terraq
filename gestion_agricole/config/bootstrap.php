@@ -12,6 +12,7 @@ session_set_cookie_params([
     'samesite' => 'Lax',
 ]);
 if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_name('TERRAQ_EXPLOITATIONS'); // intégration : cookie propre à ce module (évite le mélange des sessions)
     session_start();
 }
 require_once __DIR__ . '/Database.php';

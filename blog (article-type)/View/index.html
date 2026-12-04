@@ -6,6 +6,9 @@
   <meta name="description" content="Espace agricole et gestion des utilisateurs de TERRAQ.">
   <title>TERRAQ · Espace agricole</title>
   <link rel="stylesheet" href="/portal.css">
+  <!-- Intégration : polices + design commun TERRAQ -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="/terraq-theme.css"><link rel="stylesheet" href="/terraq-blog.css">
   <script src="/validation.js" defer></script>
   <script src="/portal.js" defer></script>
   <script src="/users.js" defer></script>
@@ -13,6 +16,20 @@
   <script src="/agriculture-admin.js" defer></script>
 </head>
 <body>
+<!-- Intégration : barre commune TERRAQ (le blog tourne sur son propre serveur, les autres modules sont sous XAMPP) -->
+<nav class="terraq-bar" aria-label="Modules TERRAQ"><div class="terraq-bar__inner">
+  <a class="terraq-bar__logo" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/index.php"><span class="terraq-bar__mark">T</span>TERRAQ</a>
+  <div class="terraq-bar__links">
+    <a class="terraq-bar__link" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/gestion_agricole/">Exploitations</a>
+    <a class="terraq-bar__link" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/agriculture_durable/">Pratiques</a>
+    <a class="terraq-bar__link" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/registre_recoltes/">Récoltes</a>
+    <a class="terraq-bar__link" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/location_materiel/">Location</a>
+    <a class="terraq-bar__link" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/produit_et_categorie/">Catalogue</a>
+    <a class="terraq-bar__link" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/vente_et_ecommerce/">Boutique</a>
+    <a class="terraq-bar__link" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/gestion_utilisateurs/">Utilisateurs</a>
+    <a class="terraq-bar__link is-active" href="/blog.html">Blog</a>
+  </div>
+</div></nav>
   <header class="bar">
     <a href="#tableau" class="brand"><span aria-hidden="true">T</span>TERRAQ</a>
     <nav aria-label="Navigation principale">

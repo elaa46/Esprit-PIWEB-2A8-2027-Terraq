@@ -14,3 +14,6 @@
 
 <!-- Feuille de style (?v= : le navigateur recharge le fichier quand il change) -->
 <link rel="stylesheet" href="<?php echo ASSETS_URL; ?>css/style.css?v=<?php echo filemtime(__DIR__ . '/../assets/css/style.css'); ?>"> <!-- élément de liste -->
+
+<!-- Intégration : polices + design commun de tous les modules TERRAQ -->
+<?php require_once __DIR__ . '/../../../../assets/terraq.php'; terraqHead('gestion_utilisateurs'); ?> <!-- intégration : design commun TERRAQ -->

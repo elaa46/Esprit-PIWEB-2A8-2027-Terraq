@@ -12,6 +12,7 @@ define('DB_PASS', '');
 
 date_default_timezone_set('Africa/Tunis');
 session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
+session_name('TERRAQ_PRATIQUES'); // intégration : cookie propre à ce module (sinon $_SESSION['user'] serait partagé avec les autres modules)
 session_start();
 
 define('BASE_PATH', dirname(__DIR__));

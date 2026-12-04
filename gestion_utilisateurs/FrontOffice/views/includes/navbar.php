@@ -11,6 +11,7 @@ function navActive($page, $currentPage)
 }
 ?>
 <a class="skip-link" href="#contenu">Aller au contenu</a> <!-- lien -->
+<?php require_once __DIR__ . '/../../../../assets/terraq.php'; terraqBarre('gestion_utilisateurs'); ?> <!-- intégration : barre commune vers tous les modules -->
 
 <!-- Navbar Start -->
 <header class="navbar" id="navbar"> <!-- en-tête -->

@@ -19,6 +19,7 @@ if (!function_exists('navActive')) {                                  // évite 
 }
 ?>
 <a class="skip-link" href="#contenu">Aller au contenu</a> <!-- lien d'accessibilité (clavier) -->
+<?php require_once __DIR__ . '/../../../../assets/terraq.php'; terraqBarre('produit_et_categorie'); ?> <!-- intégration : barre commune vers tous les modules -->
 
 <!-- Navbar Start -->
 <header class="navbar" id="navbar"> <!-- en-tête -->

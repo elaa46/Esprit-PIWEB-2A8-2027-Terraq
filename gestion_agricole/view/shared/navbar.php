@@ -1,4 +1,5 @@
 <?php $navUser = currentUser(); $navFlash = takeFlash(); ?>
+<?php require_once __DIR__ . '/../../../assets/terraq.php'; terraqBarre('gestion_agricole'); ?> <!-- intégration : barre commune -->
 <header class="site-header">
     <a class="brand" href="<?= e(url('dashboard')) ?>"><span class="brand-mark">🌱</span> Gestion Agricole</a>
     <?php if ($navUser): ?>

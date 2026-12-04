@@ -17,3 +17,6 @@
 
 <!-- Feuille de style du site (?v= = date du fichier : force le rechargement après une modification) -->
 <link rel="stylesheet" href="<?php echo ASSETS_URL; ?>css/style.css?v=<?php echo filemtime(__DIR__ . '/../assets/css/style.css'); ?>"> <!-- élément de liste -->
+
+<!-- Intégration : polices + design commun de tous les modules TERRAQ -->
+<?php require_once __DIR__ . '/../../../../assets/terraq.php'; terraqHead('produit_et_categorie'); ?> <!-- intégration : design commun TERRAQ -->

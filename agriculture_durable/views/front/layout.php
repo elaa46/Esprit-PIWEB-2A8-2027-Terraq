@@ -10,17 +10,19 @@
   <link rel="stylesheet" href="<?= asset('css/variables.css') ?>">
   <link rel="stylesheet" href="<?= asset('css/base.css') ?>">
   <link rel="stylesheet" href="<?= asset('css/front.css') ?>">
+  <?php require_once __DIR__ . '/../../../assets/terraq.php'; terraqHead('agriculture_durable'); ?> <!-- intégration : design commun TERRAQ -->
 </head>
 <body>
+  <?php terraqBarre('agriculture_durable'); ?> <!-- intégration : barre commune -->
   <header>
     <nav class="navbar-front">
       <div class="navbar-container">
         <div class="navbar-brand">TERRAQ</div>
         <ul class="navbar-nav">
-          <li><a href="#">Tableau de bord</a></li>
+          <li><a href="<?= e(terraqUrl('index.php')) ?>">Tableau de bord</a></li>
           <li><a href="<?= e(url('front', 'exploitation')) ?>" class="<?= $active === 'exploitation' ? 'active' : '' ?>">Exploitations</a></li>
-          <li><a href="#">Eau</a></li>
-          <li><a href="#">Assistant IA</a></li>
+          <li><a href="http://127.0.0.1:3081/index.html#eau">Eau</a></li>
+          <li><a href="http://127.0.0.1:3081/assistant.html">Assistant IA</a></li>
           <li><a href="<?= e(url('front', 'pratique')) ?>" class="<?= $active === 'pratique' ? 'active' : '' ?>">Pratiques</a></li>
           <li><a href="<?= e(entry('back')) ?>" class="nav-admin">Back Office</a></li>
           <li>

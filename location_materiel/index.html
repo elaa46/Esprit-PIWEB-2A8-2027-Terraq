@@ -5,19 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TERRAQ · Location</title>
 <link rel="stylesheet" href="style.css">
+<!-- Intégration : polices + design commun TERRAQ -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/css/terraq-theme.css">
+<link rel="stylesheet" href="../assets/css/modules/location_materiel.css">
 </head>
 <body>
+<!-- Intégration : barre commune (même contenu que terraqBarre() dans assets/terraq.php) -->
+<nav class="terraq-bar" aria-label="Modules TERRAQ"><div class="terraq-bar__inner">
+  <a class="terraq-bar__logo" href="../index.php"><span class="terraq-bar__mark">T</span>TERRAQ</a>
+  <div class="terraq-bar__links">
+    <a class="terraq-bar__link" href="../gestion_agricole/">Exploitations</a>
+    <a class="terraq-bar__link" href="../agriculture_durable/">Pratiques</a>
+    <a class="terraq-bar__link" href="../registre_recoltes/">Récoltes</a>
+    <a class="terraq-bar__link is-active" href="../location_materiel/">Location</a>
+    <a class="terraq-bar__link" href="../produit_et_categorie/">Catalogue</a>
+    <a class="terraq-bar__link" href="../vente_et_ecommerce/">Boutique</a>
+    <a class="terraq-bar__link" href="../gestion_utilisateurs/">Utilisateurs</a>
+    <a class="terraq-bar__link" href="http://127.0.0.1:3081/">Blog</a>
+  </div>
+</div></nav>
 <header class="top">
   <div class="brand"><img class="logo" src="logo.svg" alt=""> TERRAQ</div>
   <a href="#" class="logout">Déconnexion</a>
 </header>
 <nav class="menu">
-  <a href="#">Tableau de bord</a>
-  <a href="#">Exploitations</a>
-  <a href="#">Eau</a>
-  <a href="#">Assistant IA</a>
-  <a href="#">Pratiques</a>
-  <a href="#" class="active">Location</a>
+  <a href="../index.php">Tableau de bord</a>
+  <a href="../gestion_agricole/">Exploitations</a>
+  <a href="http://127.0.0.1:3081/index.html#eau">Eau</a>
+  <a href="http://127.0.0.1:3081/assistant.html">Assistant IA</a>
+  <a href="../agriculture_durable/">Pratiques</a>
+  <a href="./" class="active">Location</a>
 </nav>
 
 <main>
