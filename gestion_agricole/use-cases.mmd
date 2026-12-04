@@ -1,0 +1,13 @@
+flowchart LR
+  Admin[Administrateur] --> Login((Se connecter))
+  Farmer[Agriculteur] --> Register((Créer un compte))
+  Farmer --> Login
+  Admin --> UserCRUD((Gérer utilisateurs))
+  Admin --> AllFarms((Gérer toutes les exploitations))
+  Admin --> Plots((Gérer les parcelles))
+  Farmer --> OwnFarms((Gérer ses exploitations))
+  Farmer --> Plots
+  Admin --> Stats((Statistiques))
+  Farmer --> Stats
+  Admin --> Reco((Suggestions de cultures))
+  Farmer --> Reco

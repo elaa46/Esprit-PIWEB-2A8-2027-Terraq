@@ -1,0 +1,11 @@
+﻿Task;Description;Suggested owner;Status
+CRUD Exploitation Back Office;Create read update delete pour le rôle administrateur.;Développeur module;À tester
+CRUD Exploitation Front Office;Create read update delete pour le rôle agriculteur et filtrage par propriétaire.;Développeur module;À tester
+CRUD Parcelle Back Office;Create read update delete pour le rôle administrateur.;Développeur module;À tester
+CRUD Parcelle Front Office;Create read update delete pour le rôle agriculteur et filtrage par propriétaire.;Développeur module;À tester
+Jointure Exploitation Parcelle;Afficher le nom de l exploitation avec chaque parcelle grâce à INNER JOIN.;Développeur module;À tester
+Validation HTML JavaScript PHP;Vérifier les champs obligatoires, longueurs, choix autorisés et nombres positifs.;Développeur module;À tester
+Règles métier;Contrôler la capacité, la propriété et la suppression des exploitations liées.;Développeur module;À tester
+Tests intégration XAMPP;Tester les deux rôles, les deux CRUD, les règles métier et la base de données.;Équipe;À faire
+Commits et Pull Request;Pousser des commits significatifs et faire relire la branche.;Tous les membres;À faire
+GitHub Project Board;Créer ou mettre à jour les tâches dans les colonnes Todo In Progress Review Done.;Chef de groupe;À faire

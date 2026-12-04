@@ -1,0 +1,44 @@
+classDiagram
+ class User {
+  -int id
+  -string name
+  -string email
+  -string passwordHash
+  -string role
+  +getId() int
+  +getName() string
+  +setName(string) void
+  +getEmail() string
+  +setEmail(string) void
+  +getRole() string
+  +setRole(string) void
+ }
+ class Exploitation {
+  -int id
+  -int userId
+  -string nom
+  -string localisation
+  -float surfaceTotale
+  -string description
+  +getId() int
+  +getNom() string
+  +setNom(string) void
+  +getSurfaceTotale() float
+  +setSurfaceTotale(float) void
+ }
+ class Parcelle {
+  -int id
+  -int exploitationId
+  -string nom
+  -string culture
+  -float surface
+  -float perimetre
+  -string typeSol
+  +getId() int
+  +getNom() string
+  +setNom(string) void
+  +getSurface() float
+  +setSurface(float) void
+ }
+ User "1" --> "0..*" Exploitation
+ Exploitation "1" --> "0..*" Parcelle

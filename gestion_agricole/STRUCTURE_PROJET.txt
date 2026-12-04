@@ -1,0 +1,22 @@
+GESTION AGRICOLE - ARBORESCENCE MVC SIMPLIFIEE
+
+view/             Pages et ressources visuelles
+  admin/          Back Office : pages de l'administrateur
+  farmer/         Front Office : pages de l'agriculteur
+  shared/         Eléments communs (head, navbar, footer, scripts)
+  assets/         CSS et JavaScript
+config/           Connexion PDO, sessions, helpers et validation commune
+controller/       Actions CRUD, contrôles d'accès, validations et règles métier
+model/            Classes métier POO : User, Exploitation, Parcelle
+
+index.php         Point d'entrée et routeur de l'application
+setup.php         Création du premier administrateur
+repair_database.php Mise à niveau sûre d'une base existante
+check_installation.php Vérification locale des tables et clés étrangères
+database.sql      Schéma d'une nouvelle installation
+README.md         Documentation principale
+VALIDATION_SEANCE_CRUD.md Explication de la séance notée, démonstration et tests
+DIAGRAMMES.md     Présentation des diagrammes
+GITHUB_WORKFLOW.md Workflow Git et GitHub Projects
+GITHUB_PROJECT_TASKS.csv Liste des tâches de suivi
+*.mmd / *.puml    Sources des diagrammes Mermaid et PlantUML
