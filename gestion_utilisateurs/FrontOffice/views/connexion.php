@@ -3,7 +3,8 @@ require_once __DIR__ . '/includes/init.php';  // on inclut le bloc commun « ini
 
 // Page où revenir après la connexion : seulement une adresse de ce site (évite les redirections vers un site pirate)
 $retour = $_POST['retour'] ?? $_GET['retour'] ?? '';  // valeur lue dans l'adresse (?...=)
-if (!is_string($retour) || strpos($retour, BASE_URL . '/') !== 0 || strpos($retour, '//') !== false) {
+// Intégration : on accepte le retour vers N'IMPORTE QUEL module du projet (connexion commune)
+if (!is_string($retour) || strpos($retour, terraqUrl('')) !== 0 || strpos($retour, '//') !== false) {
     $retour = 'profil.php';
 }
 
