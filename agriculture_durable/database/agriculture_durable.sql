@@ -52,19 +52,5 @@ INSERT INTO pratique (titre, categorie, statut, date_application, description, e
  ('Réduction des pesticides',   'Biodiversité', 'Planifiée', '2027-01-15', 'Passage progressif vers la lutte biologique.', 3),
  ('Pompe solaire d''irrigation','Énergie',      'Planifiée', '2027-01-20', 'Installation d''une pompe solaire pour le forage.', 1);
 
--- ------------------------------------------------------------
---  Utilisateurs (connexion)  -  mots de passe hachés (bcrypt)
---  admin@terraq.tn / Admin@123   |   user@terraq.tn / User@1234
--- ------------------------------------------------------------
-CREATE TABLE utilisateur (
-  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  nom           VARCHAR(100) NOT NULL,
-  email         VARCHAR(150) NOT NULL UNIQUE,
-  mot_de_passe  VARCHAR(255) NOT NULL,
-  role          ENUM('admin','user') NOT NULL DEFAULT 'user',
-  created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB;
-
-INSERT INTO utilisateur (nom, email, mot_de_passe, role) VALUES
- ('Administrateur', 'admin@terraq.tn', '$2y$10$77L8APIbop8qdaWgaMkdRuwxPQlMLST8hqrfvYvA042xEEnSJr1c.', 'admin'),
- ('Agriculteur',    'user@terraq.tn',  '$2y$10$uwm20LSsw8f.43FE3nqeyuD8ib/wEaDEqCO/tC/TeA2HRnr2bGCOu', 'user');
+-- Intégration : plus de table « utilisateur » dans ce module.
+-- Les comptes et les rôles viennent du module Utilisateurs (base terraq_utilisateurs).

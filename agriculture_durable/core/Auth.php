@@ -1,19 +1,53 @@
 <?php
-/** Gestion simple de la session utilisateur */
+/**
+ * Auth : le compte connecté + la protection CSRF.
+ * Intégration : le compte vient du module Utilisateurs (connexion commune à tout TERRAQ,
+ * voir assets/terraq_compte.php). Ce module n'a plus sa propre table « utilisateur ».
+ *   - FrontOffice : rôles ADMIN, AGRICULTEUR, CONSEILLER
+ *   - BackOffice  : rôle ADMIN seulement
+ */
 class Auth
 {
-    public static function check(): bool   { return isset($_SESSION['user']); }
-    public static function user(): ?array  { return $_SESSION['user'] ?? null; }
+    public const ROLES_FRONT = ['ADMIN', 'AGRICULTEUR', 'CONSEILLER'];
+    public const ROLES_BACK  = ['ADMIN'];
 
-    public static function login(array $u): void
+    public static function check(): bool { return terraqCompte() !== null; }
+
+    /** ['id', 'nom', 'email', 'role'] du compte connecté, ou null */
+    public static function user(): ?array
     {
-        session_regenerate_id(true);
-        $_SESSION['user'] = ['id' => (int)$u['id'], 'nom' => $u['nom'], 'email' => $u['email']];
+        $c = terraqCompte();
+        return $c ? ['id' => $c['id'], 'nom' => terraqNomComplet(), 'email' => $c['email'], 'role' => $c['role']] : null;
     }
 
-    public static function logout(): void
+    public static function isAdmin(): bool { return terraqARole(self::ROLES_BACK); }
+
+    /** Contrôle d'accès vérifié à CHAQUE page (pas seulement à la connexion) */
+    public static function requireArea(string $area): void
     {
-        unset($_SESSION['user']);
-        session_regenerate_id(true);
+        terraqExigerRole($area === 'back' ? self::ROLES_BACK : self::ROLES_FRONT);
+    }
+
+    // ---------- Protection CSRF (atelier Sécurité) ----------
+    // Un jeton secret est gardé en session et ajouté à chaque formulaire POST.
+
+    public static function csrfToken(): string
+    {
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32)); // 64 caractères impossibles à deviner
+        }
+        return $_SESSION['csrf_token'];
+    }
+
+    /** Champ caché à mettre dans chaque <form method="post"> */
+    public static function csrfField(): string
+    {
+        return '<input type="hidden" name="csrf_token" value="' . e(self::csrfToken()) . '">';
+    }
+
+    public static function verifyCsrf(): bool
+    {
+        $t = $_POST['csrf_token'] ?? '';
+        return is_string($t) && !empty($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $t);
     }
 }

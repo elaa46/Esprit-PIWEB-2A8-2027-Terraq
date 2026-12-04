@@ -8,6 +8,7 @@ $action = $isEdit ? url($area, 'pratique', 'update', ['id' => $pratique['id']]) 
 
 <div class="detail-card">
   <form method="post" action="<?= e($action) ?>" data-validate="pratique" novalidate>
+    <?= Auth::csrfField() ?>
 
     <div class="form-group <?= $err('titre') ? 'has-error' : '' ?>">
       <label for="titre">Titre <span class="required">*</span></label>

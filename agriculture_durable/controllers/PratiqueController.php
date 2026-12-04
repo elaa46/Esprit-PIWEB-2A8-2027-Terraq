@@ -55,7 +55,7 @@ class PratiqueController extends Controller
         $data = $this->model->sanitize($_POST);
         $errors = $this->model->validate($data, $this->expl);
         if ($errors) { $this->form('create', $data, $errors); return; }
-        $this->model->create($data);
+        $this->model->create(PratiqueEntite::fromArray($data)); // POO : on passe un objet au modèle
         $this->flash('success', 'Action durable ajoutée avec succès.');
         $this->redirect(url($this->area, 'pratique'));
     }
@@ -75,7 +75,7 @@ class PratiqueController extends Controller
         $data = $this->model->sanitize($_POST);
         $errors = $this->model->validate($data, $this->expl);
         if ($errors) { $this->form('edit', $data + ['id' => $id], $errors); return; }
-        $this->model->update($id, $data);
+        $this->model->update(PratiqueEntite::fromArray($data + ['id' => $id]));
         $this->flash('success', 'Action durable modifiée avec succès.');
         $this->redirect(url($this->area, 'pratique'));
     }
