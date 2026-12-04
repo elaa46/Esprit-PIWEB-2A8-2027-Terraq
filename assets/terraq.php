@@ -36,7 +36,7 @@ if (!function_exists('terraqModules')) {
             'produit_et_categorie' => ['Catalogue', terraqUrl('produit_et_categorie/')],
             'vente_et_ecommerce'   => ['Boutique', terraqUrl('vente_et_ecommerce/')],
             'gestion_utilisateurs' => ['Utilisateurs', terraqUrl('gestion_utilisateurs/')],
-            'blog'                 => ['Blog', 'http://127.0.0.1:3081/'], // le blog tourne sur son propre serveur PHP
+            'blog'                 => ['Blog', terraqUrl('blog%20%28article-type%29/')],
         ];
     }
 }
@@ -64,6 +64,18 @@ if (!function_exists('terraqBarre')) {
         foreach (terraqModules() as $cle => $infos) {
             $actif = $cle === $module ? ' is-active' : '';
             echo '<a class="terraq-bar__link' . $actif . '" href="' . htmlspecialchars($infos[1], ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars($infos[0], ENT_QUOTES, 'UTF-8') . '</a>';
+        }
+        echo '</div>';
+        // Partie droite : le compte commun (connecté partout ou pas du tout)
+        require_once __DIR__ . '/terraq_compte.php';
+        $compte = (session_status() === PHP_SESSION_ACTIVE || !headers_sent()) ? terraqCompte() : null;
+        echo '<div class="terraq-bar__compte">';
+        if ($compte) {
+            echo '<a class="terraq-bar__user" href="' . terraqUrlProfil() . '">' . htmlspecialchars(terraqNomComplet(), ENT_QUOTES, 'UTF-8')
+                . ' <span class="terraq-bar__role">' . htmlspecialchars($compte['nomRole'], ENT_QUOTES, 'UTF-8') . '</span></a>';
+            echo terraqFormDeconnexion('terraq-bar__btn', 'Déconnexion');
+        } else {
+            echo '<a class="terraq-bar__btn" href="' . htmlspecialchars(terraqUrlConnexion(), ENT_QUOTES, 'UTF-8') . '">Connexion</a>';
         }
         echo '</div></div></nav>' . "\n";
     }

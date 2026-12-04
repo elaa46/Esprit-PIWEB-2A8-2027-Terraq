@@ -12,3 +12,7 @@ body .item { border-radius: var(--t-rayon-s); border-color: var(--t-bordure); }
 body .btn, body button { border-radius: var(--t-pilule); }
 body .btn { background: var(--t-vert-900); }
 body input, body select { border-radius: var(--t-rayon-s); }
+body .back-side { background: var(--t-vert-900); }
+body .back-side a.lien.active, body .back-side a.lien:hover { background: var(--t-vert-700); }
+body .flash { border-radius: var(--t-rayon-s); }
+body th { background: var(--t-vert-50); }

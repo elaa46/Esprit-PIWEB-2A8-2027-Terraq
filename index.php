@@ -4,18 +4,19 @@
 // Page d'accueil commune qui relie les 8 modules de l'équipe.
 // Chaque module garde son propre MVC ; ce portail ne fait qu'afficher les liens.
 // =========================================================
-require_once __DIR__ . '/assets/terraq.php';
+require_once __DIR__ . '/assets/terraq_compte.php';
+terraqDemarrerSession(); // session commune (pour afficher le compte connecté dans la barre)
 
 // icône, nom, description, entités liées par jointure, auteur, lien FrontOffice, lien BackOffice
 $modules = [
-    ['🌾', 'Gestion des exploitations', 'Les exploitations d\'un agriculteur et leurs parcelles : surface, culture, type de sol, statistiques et conseils.', 'Exploitation (1) → Parcelle (N)', 'rayenchihaoui7', 'gestion_agricole/', 'gestion_agricole/'],
-    ['🌱', 'Pratiques durables', 'Les actions écologiques de chaque exploitation, avec un score de durabilité et les actions en retard.', 'Exploitation (1) → Pratique (N)', 'mohamedaliselmi959', 'agriculture_durable/', 'agriculture_durable/admin.php'],
-    ['🧺', 'Registre des récoltes', 'Le carnet de récoltes de l\'agriculteur : culture, parcelle, date et poids, classés par catégorie.', 'Catégorie (1) → Récolte (N)', 'à compléter', 'registre_recoltes/', 'registre_recoltes/controllers/index.php?page=admin'],
-    ['🚜', 'Location de matériel', 'Tracteurs, drones et équipements loués : période, quantité et statut de chaque location.', 'Produit (1) → Location (N)', 'à compléter', 'location_materiel/', ''],
-    ['🥕', 'Catalogue', 'Les produits agricoles tunisiens classés par catégorie, avec leur saison et leur origine. Favoris.', 'Catégorie (1) → Produit (N)', 'rayen20007', 'produit_et_categorie/', 'produit_et_categorie/BackOffice/index.php'],
-    ['🛒', 'Boutique', 'Panier, commandes et ventes des fermes, avec suivi de livraison et export Excel des ventes.', 'Commande (1) → Vente (N)', 'elaa46 (Ala Ben Salah)', 'vente_et_ecommerce/', 'vente_et_ecommerce/BackOffice/index.php'],
-    ['👤', 'Utilisateurs', 'Comptes, rôles et permissions de la plateforme, avec journal de sécurité.', 'Rôle (1) → Utilisateur (N)', 'à compléter', 'gestion_utilisateurs/', 'gestion_utilisateurs/BackOffice/index.php'],
-    ['📰', 'Blog', 'Articles agricoles avec images et vidéos, likes et commentaires, assistant IA.', 'Type (1) → Article (N)', 'Narto7', 'http://127.0.0.1:3081/', 'http://127.0.0.1:3081/index.html#compte'],
+    ['🌾', 'Gestion des exploitations', 'Les exploitations d\'un agriculteur et leurs parcelles : surface, culture, type de sol, statistiques et conseils.', 'Exploitation (1) → Parcelle (N)', 'rayenchihaoui7', 'gestion_agricole/', 'gestion_agricole/', 'Agriculteur · Admin'],
+    ['🌱', 'Pratiques durables', 'Les actions écologiques de chaque exploitation, avec un score de durabilité et les actions en retard.', 'Exploitation (1) → Pratique (N)', 'mohamedaliselmi959', 'agriculture_durable/', 'agriculture_durable/admin.php', 'Agriculteur · Conseiller · Admin'],
+    ['🧺', 'Registre des récoltes', 'Le carnet de récoltes de l\'agriculteur : culture, parcelle, date et poids, avec le bilan par catégorie.', 'Catégorie (1) → Récolte (N)', 'à compléter', 'registre_recoltes/', 'registre_recoltes/index.php?page=admin', 'Agriculteur · Admin'],
+    ['🚜', 'Location de matériel', 'Tracteurs, drones et équipements à louer : disponibilité sur la période et montant calculé automatiquement.', 'Matériel (1) → Location (N)', 'à compléter', 'location_materiel/', 'location_materiel/admin.php', 'Agriculteur · Client · Admin'],
+    ['🥕', 'Catalogue', 'Les produits agricoles tunisiens classés par catégorie, avec leur saison et leur origine. Favoris.', 'Catégorie (1) → Produit (N)', 'rayen20007', 'produit_et_categorie/', 'produit_et_categorie/BackOffice/index.php', 'Tous · Admin'],
+    ['🛒', 'Boutique', 'Panier, commandes et ventes des fermes, avec suivi de livraison et export Excel des ventes.', 'Commande (1) → Vente (N)', 'elaa46 (Ala Ben Salah)', 'vente_et_ecommerce/', 'vente_et_ecommerce/BackOffice/index.php', 'Tous · Admin'],
+    ['👤', 'Utilisateurs', 'LE compte commun de TERRAQ : inscription, connexion, rôles et permissions, journal de sécurité.', 'Rôle (1) → Utilisateur (N)', 'à compléter', 'gestion_utilisateurs/', 'gestion_utilisateurs/BackOffice/index.php', 'Tous · Admin · Modérateur'],
+    ['📰', 'Blog', 'Articles agricoles avec images et vidéos, likes et commentaires.', 'Type (1) → Article (N)', 'Narto7', 'blog%20%28article-type%29/', 'blog%20%28article-type%29/index.html#compte', 'Tous · Admin'],
 ];
 
 // adresse complète d'un lien (le blog a déjà une adresse complète)
@@ -56,7 +57,7 @@ function lien($chemin)
                 <h3><?php echo htmlspecialchars($m[1]); ?></h3>
                 <p><?php echo htmlspecialchars($m[2]); ?></p>
                 <span class="portail-entites"><?php echo htmlspecialchars($m[3]); ?></span>
-                <span class="portail-auteur">Réalisé par : <?php echo htmlspecialchars($m[4]); ?></span>
+                <span class="portail-auteur">Réalisé par : <?php echo htmlspecialchars($m[4]); ?> · Accès : <?php echo htmlspecialchars($m[7]); ?></span>
                 <div class="portail-actions">
                     <a class="portail-btn" href="<?php echo htmlspecialchars(lien($m[5])); ?>">FrontOffice</a>
                     <?php if ($m[6] !== ''): ?>
@@ -68,8 +69,10 @@ function lien($chemin)
     </div>
 
     <p class="portail-note">
-        <strong>Blog :</strong> il tourne sur son propre petit serveur PHP. Avant de l'ouvrir, double-cliquez sur
-        <code>blog (article-type)/Demarrer-TERRAQ-PHP.cmd</code> et laissez la fenêtre ouverte.
+        <strong>Un seul compte pour tout TERRAQ :</strong> connectez-vous une fois (bouton « Connexion » en haut) et vous êtes connecté dans tous les modules.
+        Chaque BackOffice est réservé au rôle <strong>Administrateur</strong>.
+        Comptes de démonstration (mot de passe <code>Terraq@2026</code>) : <code>admin@terraq.tn</code> (Administrateur),
+        <code>salma@terraq.tn</code> (Agriculteur), <code>mariem@mail.tn</code> (Client), <code>bacem@terraq.tn</code> (Conseiller).
         <strong>Bases de données :</strong> importez une seule fois <code>database/terraq_integration.sql</code> dans phpMyAdmin.
     </p>
 </main>

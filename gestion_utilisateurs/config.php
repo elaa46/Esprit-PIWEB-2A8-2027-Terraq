@@ -58,22 +58,10 @@ class config
 // ---------- Session sécurisée ----------
 function demarrerSession()
 {
-    if (session_status() !== PHP_SESSION_NONE) {
-        return;
-    }
-    ini_set('session.use_strict_mode', '1');      // refuse les identifiants de session inventés
-    ini_set('session.use_only_cookies', '1');     // jamais d'identifiant dans l'URL
-    ini_set('session.cookie_httponly', '1');      // cookie invisible pour JavaScript (atelier Sessions, partie 5.5)
-    ini_set('session.cookie_samesite', 'Strict'); // cookie jamais envoyé depuis un autre site (anti CSRF)
-    session_name('TERRAQ_USERS');
-    session_set_cookie_params([
-        'lifetime' => 0,          // le cookie disparaît à la fermeture du navigateur
-        'path'     => '/',        // le nom TERRAQ_USERS suffit à séparer ce module des autres
-        'httponly' => true,       // JavaScript ne peut pas lire le cookie (protection XSS)
-        'samesite' => 'Strict',   // le cookie n'est pas envoyé depuis un autre site (protection CSRF)
-        'secure'   => !empty($_SERVER['HTTPS']),
-    ]);
-    session_start();  // on démarre la session
+    // Intégration : une seule session (TERRAQ) pour tous les modules → se connecter ici = connecté partout.
+    // Les réglages de sécurité (HttpOnly, SameSite, mode strict) sont dans assets/terraq_compte.php
+    require_once __DIR__ . '/../assets/terraq_compte.php';
+    terraqDemarrerSession();
 }
 
 // En-têtes de sécurité envoyés avec chaque page

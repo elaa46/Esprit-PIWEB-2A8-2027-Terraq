@@ -92,6 +92,18 @@
 .terraq-bar__link:hover { background: rgba(255, 255, 255, .1); color: #fff; text-decoration: none; }
 .terraq-bar__link.is-active { background: var(--t-creme); color: var(--t-vert-900); font-weight: 700; }
 
+/* Compte connecté (à droite de la barre) */
+.terraq-bar__compte { margin-left: auto; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.terraq-bar__user { color: #fff; text-decoration: none; font-weight: 600; }
+.terraq-bar__user:hover { text-decoration: underline; }
+.terraq-bar__role { margin-left: 4px; padding: 2px 8px; border-radius: var(--t-pilule); background: rgba(255,255,255,.14); font-size: 11px; font-weight: 500; }
+.terraq-logout { display: inline; margin: 0; }
+.terraq-bar__btn {
+    display: inline-block; padding: 6px 14px; border: 0; border-radius: var(--t-pilule);
+    background: var(--t-or); color: #fff; font: 700 12px var(--t-font-texte); text-decoration: none; cursor: pointer;
+}
+.terraq-bar__btn:hover { background: #9c6430; color: #fff; text-decoration: none; }
+
 /* ---------- 3. Lien « Portail TERRAQ » (menus des BackOffices) ---------- */
 .terraq-portal-link {
     display: block;
