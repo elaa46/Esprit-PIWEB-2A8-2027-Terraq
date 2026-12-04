@@ -44,6 +44,7 @@
     <div class="modal-content">
       <div class="modal-header"><h3>Confirmer la suppression</h3></div>
       <form method="post" action="<?= e(url($area, 'pratique', 'delete', ['id' => $p['id']])) ?>">
+        <?= Auth::csrfField() ?>
         <div class="modal-body">
           <p>Êtes-vous sûr de vouloir supprimer l'action <strong>« <?= e($p['titre']) ?> »</strong> ?</p>
           <p>Cette action est irréversible.</p>

@@ -1,7 +1,7 @@
 # TERRAQ – Module « Pratiques durables » (agriculture durable)
 
 CRUD de 2 entités liées par une jointure : **exploitation (1) — (N) pratique**.
-Architecture MVC · POO · PDO · Front Office + Back Office · connexion par email + mot de passe (sessions PHP, `password_hash`).
+Architecture MVC · POO · PDO · Front Office + Back Office · connexion commune TERRAQ (module Utilisateurs) avec rôles.
 
 ## Installation (XAMPP)
 1. Copier le dossier `agriculture_durable` dans `C:\xampp\htdocs\`.
@@ -11,17 +11,21 @@ Architecture MVC · POO · PDO · Front Office + Back Office · connexion par em
    - Front Office : http://localhost/agriculture_durable/
    - Back Office  : http://localhost/agriculture_durable/admin.php
 
-## Comptes de test
-- `admin@terraq.tn` / `Admin@123`
-- `user@terraq.tn` / `User@1234`
-Une seule page de connexion (email + mot de passe) : une fois connecté, on accède au Front Office **et** au Back Office.
-Page de connexion : `index.php?c=auth&a=login` (ou `admin.php?c=auth&a=login`). Réimporter le SQL pour créer la table `utilisateur`.
+## Comptes et rôles (intégration TERRAQ)
+- La connexion est **commune à tout TERRAQ** (module Utilisateurs) : ce module n'a plus sa propre table `utilisateur`.
+- **FrontOffice** : rôles Agriculteur, Conseiller agricole, Administrateur. **BackOffice** (`admin.php`) : rôle **Administrateur** seulement (vérifié à chaque page par `Auth::requireArea()`).
+- Comptes de démonstration (mot de passe `Terraq@2026`) : `salma@terraq.tn` (Agriculteur), `admin@terraq.tn` (Administrateur).
+
+## Sécurité
+- Jeton **CSRF** dans chaque formulaire POST (`Auth::csrfField()`), vérifié par le routeur avant toute écriture.
+- Requêtes préparées PDO, échappement `e()`, session commune HttpOnly/SameSite avec expiration après 30 minutes.
 
 ## Structure
 - `index.php` / `admin.php` : points d'entrée Front / Back
 - `core/` : Router, Controller de base, Database (PDO singleton), helpers
-- `models/` : Exploitation, Pratique (requêtes PDO préparées, jointures, validation)
+- `models/` : ExploitationEntite, PratiqueEntite (POO : attributs privés + getters/setters) ; Exploitation, Pratique (requêtes PDO préparées, jointures, validation)
 - `controllers/` : PratiqueController, ExploitationController, DashboardController
+- `views/includes/` : parties communes (head, navbar, sidebar, flash, scripts) — atelier Intégration Template
 - `views/` : layouts front/back + pages (pratiques, exploitations, dashboard)
 - `public/assets/` : CSS (template TERRAQ) + `js/app.js` (AJAX + validation)
 - `database/agriculture_durable.sql` : schéma + données de test

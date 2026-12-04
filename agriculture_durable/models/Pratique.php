@@ -49,19 +49,21 @@ class Pratique
         return $st->fetchAll();
     }
 
-    public function create(array $d): int
+    /** Ajout : reçoit un objet PratiqueEntite */
+    public function create(PratiqueEntite $p): int
     {
         $st = $this->db->prepare('INSERT INTO pratique (titre, categorie, statut, date_application, description, exploitation_id)
                                   VALUES (:titre, :cat, :statut, :date, :descr, :exp)');
-        $st->execute($this->bind($d));
+        $st->execute($this->bind($p));
         return (int)$this->db->lastInsertId();
     }
 
-    public function update(int $id, array $d): bool
+    /** Modification : reçoit un objet PratiqueEntite */
+    public function update(PratiqueEntite $p): bool
     {
         $st = $this->db->prepare('UPDATE pratique SET titre=:titre, categorie=:cat, statut=:statut, date_application=:date,
                                   description=:descr, exploitation_id=:exp WHERE id=:id');
-        return $st->execute($this->bind($d) + [':id' => $id]);
+        return $st->execute($this->bind($p) + [':id' => $p->getId()]);
     }
 
     public function delete(int $id): bool
@@ -70,10 +72,11 @@ class Pratique
         return $st->execute([':id' => $id]);
     }
 
-    private function bind(array $d): array
+    /** Valeurs de la requête préparée, lues avec les getters de l'objet */
+    private function bind(PratiqueEntite $p): array
     {
-        return [':titre' => $d['titre'], ':cat' => $d['categorie'], ':statut' => $d['statut'],
-                ':date' => $d['date_application'], ':descr' => $d['description'], ':exp' => $d['exploitation_id']];
+        return [':titre' => $p->getTitre(), ':cat' => $p->getCategorie(), ':statut' => $p->getStatut(),
+                ':date' => $p->getDateApplication(), ':descr' => $p->getDescription(), ':exp' => $p->getIdExploitation()];
     }
 
     // ---------- Statistiques ----------

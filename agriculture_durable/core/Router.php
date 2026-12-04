@@ -15,9 +15,16 @@ class Router
 
         if (!$class || !preg_match('/^[a-z]+$/', $a)) { self::notFound(); return; }
 
-        // Accès protégé : il faut être connecté (Front Office et Back Office)
-        if ($c !== 'auth' && !Auth::check()) {
-            header('Location: ' . url($area, 'auth', 'login'));
+        // Accès protégé : connexion commune + rôle (FrontOffice : ADMIN, AGRICULTEUR, CONSEILLER ; BackOffice : ADMIN)
+        if ($c !== 'auth') {
+            Auth::requireArea($area);
+        }
+
+        // Protection CSRF : tout formulaire POST doit renvoyer le jeton de la session
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && $c !== 'auth' && !Auth::verifyCsrf()) {
+            http_response_code(403);
+            $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Formulaire expiré (jeton de sécurité invalide). Réessayez.'];
+            header('Location: ' . url($area, $c));
             exit;
         }
 

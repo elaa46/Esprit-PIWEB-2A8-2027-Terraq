@@ -11,9 +11,9 @@ define('DB_USER', 'root');
 define('DB_PASS', '');
 
 date_default_timezone_set('Africa/Tunis');
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax']);
-session_name('TERRAQ_PRATIQUES'); // intégration : cookie propre à ce module (sinon $_SESSION['user'] serait partagé avec les autres modules)
-session_start();
+// Intégration : une seule session et un seul compte pour tout TERRAQ (réglages de sécurité dans assets/terraq_compte.php)
+require_once dirname(__DIR__) . '/../assets/terraq_compte.php';
+terraqDemarrerSession();
 
 define('BASE_PATH', dirname(__DIR__));
 // URL de base détectée automatiquement (ex : /agriculture_durable)
