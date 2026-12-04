@@ -9,7 +9,9 @@ final class BlogController
     public static function listing(array $ctx): void
     {
         $type=filter_var($ctx['query']['type_id']??null,FILTER_VALIDATE_INT);
-        $search=trim((string)($ctx['query']['q']??''));
+        $search=$ctx['query']['q']??'';
+        if (!is_string($search)) send(422,['error'=>'Recherche invalide.']);
+        $search=trim($search);
         if (mb_strlen($search)>100) send(422,['error'=>'Recherche trop longue.']);
         send(200,['types'=>Blog::types(),'articles'=>Blog::articles(false,$type?:null,$search)]);
     }
@@ -26,7 +28,7 @@ final class BlogController
         try {
             $d=$ctx['data']; $entity=$d['entity']??''; $action=$d['action']??'';
             if (!in_array($entity,['article','type'],true) || !in_array($action,['create','update','delete'],true)) throw new \DomainException('Opération invalide.');
-            $id=filter_var($d['id']??null,FILTER_VALIDATE_INT);
+            $id=filter_var($d['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
             if ($action!=='create' && !$id) throw new \DomainException('Identifiant invalide.');
             $user=$ctx['user']; $admin=$user['role']==='administrateur';
             if ($entity==='type') {

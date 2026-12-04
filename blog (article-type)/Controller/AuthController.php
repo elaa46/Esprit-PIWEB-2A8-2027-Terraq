@@ -104,7 +104,7 @@ final class AuthController
             query('INSERT INTO recuperations_mdp(utilisateur_id,empreinte,expire_le,cree_le) VALUES(?,?,?,?)', [$id, $digest, time()+1800, time()]);
             $from = setting('MAIL_FROM');
             if (filter_var($from, FILTER_VALIDATE_EMAIL)) {
-                $link = origin() . '/#compte?reset=' . $token;
+                $link = origin() . '/index.html#compte?reset=' . $token;
                 $message = "Bonjour,\n\nPour modifier votre mot de passe TERRAQ, ouvrez ce lien (valide 30 minutes et une seule fois) :\n" . $link . "\n\nSi vous n'avez pas fait cette demande, ignorez cet e-mail.\n";
                 $sent = @mail($email, 'TERRAQ - Recuperation du mot de passe', $message,
                     ['From' => $from, 'Content-Type' => 'text/plain; charset=UTF-8']);
