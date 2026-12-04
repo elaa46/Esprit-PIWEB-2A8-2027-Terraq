@@ -103,7 +103,7 @@ function editForm(entity,item,section) {
     }
     submit.disabled=true;
     try {
-      await api('/api/workspace',payload);
+      await api('api/workspace',payload);
       await loadWorkspace();
       notify('Enregistrement effectué.');
     } catch(error) {notify(error.message,true);}
@@ -130,7 +130,7 @@ function recordList(section,records,describe,entity) {
         if(!window.confirm('Supprimer « '+name+' » ?'))return;
         remove.disabled=true;
         try {
-          await api('/api/workspace',{entity,operation:'delete',id:item.id});
+          await api('api/workspace',{entity,operation:'delete',id:item.id});
           await loadWorkspace();
           notify('Élément supprimé.');
         } catch(error) {notify(error.message,true);}
@@ -196,11 +196,11 @@ function recommendations() {
     form.append(label,make('button','Ouvrir l’assistant pour cette parcelle','primary'));
     form.onsubmit=event=>{
       event.preventDefault();
-      location.href='/assistant.html?plot='+encodeURIComponent(picker.value)+'#assistant';
+      location.href='assistant.html?plot='+encodeURIComponent(picker.value)+'#assistant';
     };
     section.append(form);
   }
-  section.append(link('Ouvrir le chat agricole','/assistant.html#assistant','text-button'));
+  section.append(link('Ouvrir le chat agricole','assistant.html#assistant','text-button'));
   recordList(panel('Historique des recommandations'),data.recommendations,
     row=>[row.question,[row.parcelle,row.source==='ia'?'Service IA':'Règles locales',row.conseil].filter(Boolean).join(' · ')]);
 }
@@ -244,7 +244,7 @@ function render() {
 async function loadWorkspace() {
   const current=++revision;
   try {
-    const result=member?await api('/api/workspace'):null;
+    const result=member?await api('api/workspace'):null;
     if(current===revision){data=result;render();}
   } catch(error) {
     if(current===revision){render();notify(error.message,true);}

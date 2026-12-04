@@ -32,10 +32,10 @@ async function api(path,data,method='POST',retry=true) {
   try { result=await response.json(); } catch { /* corps vide */ }
   if (!response.ok) {
     if (response.status===403 && result.code==='csrf' && retry && data!==undefined) {
-      await api('/api/account');                 // récupère un jeton valide puis rejoue une fois
+      await api('api/account');                 // récupère un jeton valide puis rejoue une fois
       return api(path,data,method,false);
     }
-    if (response.status===401 && signedIn && path!=='/api/login') {
+    if (response.status===401 && signedIn && path!=='api/login') {
       signedIn=false;
       refresh().then(()=>notice('Votre session a expiré. Reconnectez-vous.',true)).catch(()=>{});
     }
@@ -114,7 +114,7 @@ V.bind(el('password-form'),{
 });
 V.meter(el('password-form').elements.new_password);
 bindForm('forgot-form',async form=>{
-  const result=await api('/api/forgot-password',{email:form.elements.email.value.trim()});
+  const result=await api('api/forgot-password',{email:form.elements.email.value.trim()});
   form.reset();forgotMode(false);notice(result.message);
 });
 bindForm('reset-form',async form=>{
@@ -123,41 +123,41 @@ bindForm('reset-form',async form=>{
   const password=form.elements.password.value;
   if(V.rules.password(password)) throw Error(V.rules.password(password));
   if(form.elements.password_confirm.value!==password) throw Error('La confirmation ne correspond pas.');
-  const result=await api('/api/reset-password',{token,password,password_confirm:form.elements.password_confirm.value});
+  const result=await api('api/reset-password',{token,password,password_confirm:form.elements.password_confirm.value});
   form.reset();history.replaceState(null,'','#compte');forgotMode(false);page();notice(result.message);
 });
 bindForm('credentials',async form=>{
   const data=Object.fromEntries(new FormData(form));
   if(registering) {
-    await api('/api/register',data);
+    await api('api/register',data);
     formMode(false);
     form.elements.password.value='';form.elements.password_confirm.value='';
     notice('Compte créé. Connectez-vous avec votre adresse e-mail.');
     form.elements.password.focus();
   } else {
-    await api('/api/login',{email:data.email,password:data.password});
+    await api('api/login',{email:data.email,password:data.password});
     form.reset();
     await refresh();
     notice('Vous êtes connecté.');
   }
 });
 bindForm('profile-form',async form=>{
-  await api('/api/profile',Object.fromEntries(new FormData(form)));
+  await api('api/profile',Object.fromEntries(new FormData(form)));
   await refresh();
   notice('Profil enregistré.');
 });
 bindForm('password-form',async form=>{
-  await api('/api/password',Object.fromEntries(new FormData(form)));
+  await api('api/password',Object.fromEntries(new FormData(form)));
   form.reset();V.reset(form);
   await refresh();
   notice('Mot de passe modifié. Vos autres sessions ont été fermées.');
 });
 el('logout').onclick=async()=>{
-  try { await api('/api/logout',{});signedIn=false;await refresh();notice('Vous êtes déconnecté.'); }
+  try { await api('api/logout',{});signedIn=false;await refresh();notice('Vous êtes déconnecté.'); }
   catch(error) { notice(error.message,true); }
 };
 async function refresh() {
-  const state=await api('/api/account');
+  const state=await api('api/account');
   const user=state.user;
   signedIn=Boolean(user);
   el('admin-nav').hidden=!(user?.permissions?.includes('users.manage') && !user.must_change_password);
@@ -184,7 +184,7 @@ async function refresh() {
       detail.textContent=value||'Non renseigné';
       el('profile-details').append(term,detail);
     }
-    el('password-box').hidden=user.provider!=='local';
+    el('password-box').hidden=true; // intégration : le mot de passe se change dans le module Utilisateurs
     if(user.must_change_password) {
       el('password-box').open=true;
       notice('Votre mot de passe est temporaire : changez-le pour accéder au reste de l’application.',true);

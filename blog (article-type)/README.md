@@ -38,5 +38,11 @@ Les points d'entrée PHP à la racine sont indispensables au démarrage de l'app
 
 Lire `Config/INSTALLATION.md` pour installer sur XAMPP.
 
+## Intégration TERRAQ
+
+- Le blog tourne maintenant **dans XAMPP** comme les autres modules : `.htaccess` envoie toutes les requêtes vers `router.php`, et les chemins des pages et du JavaScript sont relatifs (plus besoin du port 3081, qui reste possible avec `Demarrer-TERRAQ-PHP.cmd`).
+- **Connexion commune** : le compte vient du module Utilisateurs ; le blog le relie à sa table `utilisateurs` par l'e-mail (`currentUser()` dans `Config/bootstrap.php`). La connexion, l'inscription, le mot de passe et la gestion des comptes se font dans le module Utilisateurs.
+- Rôles : Administrateur → administrateur, Modérateur et Conseiller → conseiller, Agriculteur et Client → membre.
+
 ## Coaching Suivi 2
 Voir `SUIVI-2.md` pour le CRUD de deux entités liées, le front/back-office, les règles métiers, les validations et la préparation GitHub Projects.

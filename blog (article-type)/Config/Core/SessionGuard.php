@@ -34,22 +34,10 @@ final class SessionGuard
 
     public static function start(): void
     {
-        session_name('TERRAQPHP');
-        session_start(self::options());
-        if (!isset($_SESSION['uid'])) return;
-
-        $now = time();
-        $idle = $now - (int)($_SESSION['last'] ?? 0) > self::IDLE_TIMEOUT;
-        $old = $now - (int)($_SESSION['born'] ?? 0) > self::ABSOLUTE_LIFETIME;
-        $stolen = !hash_equals((string)($_SESSION['ua'] ?? ''), self::fingerprint());
-        if ($idle || $old || $stolen) {
-            self::$expired = $idle || $old;
-            Audit::log($stolen ? 'session_rejected' : 'session_expired', '', (int)$_SESSION['uid']);
-            self::destroy();
-            session_start(self::options());
-            return;
-        }
-        $_SESSION['last'] = $now;
+        // Intégration : une seule session (TERRAQ) pour tous les modules.
+        // L'expiration après 30 min d'inactivité et la détection du vol de session (User-Agent)
+        // sont faites par terraqCompte() dans assets/terraq_compte.php.
+        terraqDemarrerSession();
     }
 
     public static function destroy(): void

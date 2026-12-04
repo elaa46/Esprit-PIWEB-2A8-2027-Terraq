@@ -85,11 +85,11 @@
       if (state.editing) {
         body.active = form.elements.active.checked;
         if (state.editing.id === state.me.id) { body.role = state.editing.role; body.active = true; }
-        await api('/api/users/' + state.editing.id, body, 'PUT');
+        await api('api/users/' + state.editing.id, body, 'PUT');
         say('Utilisateur modifié.');
       } else {
         if (form.elements.password.value) body.password = form.elements.password.value;
-        const result = await api('/api/users', body);
+        const result = await api('api/users', body);
         if (result.temporary_password) showTemporaryPassword(result.user.email, result.temporary_password);
         say('Utilisateur créé.');
       }
@@ -127,7 +127,7 @@
     if (!self && user.provider === 'local') {
       box.append(actionButton('Mot de passe', async () => {
         if (!window.confirm('Générer un nouveau mot de passe temporaire pour « ' + user.name + ' » ? Ses sessions seront fermées.')) return;
-        const result = await api('/api/users/' + user.id + '/reset-password', {});
+        const result = await api('api/users/' + user.id + '/reset-password', {});
         showTemporaryPassword(user.email, result.temporary_password);
         say('Mot de passe réinitialisé.');
         await loadAudit();
@@ -136,7 +136,7 @@
     if (!self) {
       box.append(actionButton('Supprimer', async () => {
         if (!window.confirm('Supprimer définitivement « ' + user.name + ' » ?\nSes exploitations, parcelles, relevés et demandes seront aussi supprimés. Pour conserver les données, désactivez plutôt le compte.')) return;
-        await api('/api/users/' + user.id, {}, 'DELETE');
+        await api('api/users/' + user.id, {}, 'DELETE');
         say('Utilisateur supprimé.');
         await loadUsers();
         await loadAudit();
@@ -147,7 +147,7 @@
 
   async function loadUsers() {
     const params = new URLSearchParams({ page: state.page, q: $('filter').value.trim(), role: $('filter-role').value, active: $('filter-active').value });
-    const result = await api('/api/users?' + params);
+    const result = await api('api/users?' + params);
     if (result.roles && form.elements.role.options.length !== result.roles.length) fillRoles(result.roles);
     state.pages = Math.max(1, Math.ceil(result.total / result.per));
     if (state.page > state.pages) { state.page = state.pages; return loadUsers(); }
@@ -171,7 +171,7 @@
   /* ---------- Journal de sécurité ---------- */
   async function loadAudit() {
     if (!state.me?.permissions.includes('users.audit')) return;
-    const result = await api('/api/audit?page=' + state.auditPage);
+    const result = await api('api/audit?page=' + state.auditPage);
     state.auditPages = Math.max(1, Math.ceil(result.total / result.per));
     $('audit-rows').replaceChildren();
     for (const entry of result.items) {

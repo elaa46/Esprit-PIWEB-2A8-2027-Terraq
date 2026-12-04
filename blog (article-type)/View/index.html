@@ -5,35 +5,35 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Espace agricole et gestion des utilisateurs de TERRAQ.">
   <title>TERRAQ · Espace agricole</title>
-  <link rel="stylesheet" href="/portal.css">
+  <link rel="stylesheet" href="portal.css">
   <!-- Intégration : polices + design commun TERRAQ -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="/terraq-theme.css"><link rel="stylesheet" href="/terraq-blog.css">
-  <script src="/validation.js" defer></script>
-  <script src="/portal.js" defer></script>
-  <script src="/users.js" defer></script>
-  <script src="/workspace.js" defer></script>
-  <script src="/agriculture-admin.js" defer></script>
+<link rel="stylesheet" href="terraq-theme.css"><link rel="stylesheet" href="terraq-blog.css">
+  <script src="validation.js" defer></script>
+  <script src="portal.js" defer></script>
+  <!-- Intégration : users.js (gestion des comptes du blog) n'est plus chargé : les comptes sont gérés par le module Utilisateurs -->
+  <script src="workspace.js" defer></script>
+  <script src="agriculture-admin.js" defer></script>
 </head>
 <body>
-<!-- Intégration : barre commune TERRAQ (le blog tourne sur son propre serveur, les autres modules sont sous XAMPP) -->
+<!-- Intégration : barre commune TERRAQ (même liens que terraqBarre() dans assets/terraq.php) -->
 <nav class="terraq-bar" aria-label="Modules TERRAQ"><div class="terraq-bar__inner">
-  <a class="terraq-bar__logo" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/index.php"><span class="terraq-bar__mark">T</span>TERRAQ</a>
+  <a class="terraq-bar__logo" href="../index.php"><span class="terraq-bar__mark">T</span>TERRAQ</a>
   <div class="terraq-bar__links">
-    <a class="terraq-bar__link" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/gestion_agricole/">Exploitations</a>
-    <a class="terraq-bar__link" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/agriculture_durable/">Pratiques</a>
-    <a class="terraq-bar__link" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/registre_recoltes/">Récoltes</a>
-    <a class="terraq-bar__link" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/location_materiel/">Location</a>
-    <a class="terraq-bar__link" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/produit_et_categorie/">Catalogue</a>
-    <a class="terraq-bar__link" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/vente_et_ecommerce/">Boutique</a>
-    <a class="terraq-bar__link" href="http://localhost/les%20taches/Esprit-PIWEB-2A8-2027-Terraq/gestion_utilisateurs/">Utilisateurs</a>
-    <a class="terraq-bar__link is-active" href="/blog.html">Blog</a>
+    <a class="terraq-bar__link" href="../gestion_agricole/">Exploitations</a>
+    <a class="terraq-bar__link" href="../agriculture_durable/">Pratiques</a>
+    <a class="terraq-bar__link" href="../registre_recoltes/">Récoltes</a>
+    <a class="terraq-bar__link" href="../location_materiel/">Location</a>
+    <a class="terraq-bar__link" href="../produit_et_categorie/">Catalogue</a>
+    <a class="terraq-bar__link" href="../vente_et_ecommerce/">Boutique</a>
+    <a class="terraq-bar__link" href="../gestion_utilisateurs/">Utilisateurs</a>
+    <a class="terraq-bar__link is-active" href="blog.html">Blog</a>
   </div>
 </div></nav>
   <header class="bar">
     <a href="#tableau" class="brand"><span aria-hidden="true">T</span>TERRAQ</a>
     <nav aria-label="Navigation principale">
-      <a href="#tableau">Tableau de bord</a><a href="#exploitations">Exploitations</a><a href="#eau">Suivi de l’eau</a><a href="#durabilite">Pratiques durables</a><a href="#assistant-ia">Assistant IA</a><a href="/blog.html">Blog</a><a href="#compte">Profil</a><a href="#compte" id="admin-nav" hidden>Back-office admin</a>
+      <a href="#tableau">Tableau de bord</a><a href="#exploitations">Exploitations</a><a href="#eau">Suivi de l’eau</a><a href="#durabilite">Pratiques durables</a><a href="#assistant-ia">Assistant IA</a><a href="blog.html">Blog</a><a href="#compte">Profil</a><a href="#compte" id="admin-nav" hidden>Back-office admin</a>
     </nav>
     <a class="account-link" href="#compte" id="account-label">Connexion</a>
   </header>
@@ -44,9 +44,17 @@
       <div id="workspace-content"></div>
     </section>
     <section id="compte" hidden aria-labelledby="account-title">
-      <div class="hero"><p class="kicker">ESPACE PERSONNEL</p><h1 id="account-title">Gestion des utilisateurs</h1><p>Créez votre compte, connectez-vous ou modifiez votre profil TERRAQ.</p></div>
+      <div class="hero"><p class="kicker">ESPACE PERSONNEL</p><h1 id="account-title">Mon compte TERRAQ</h1><p>Un seul compte pour tous les modules TERRAQ : connectez-vous ou modifiez votre profil.</p></div>
       <p id="notice" class="notice" role="status" hidden></p>
       <div id="guest" class="account-grid">
+        <!-- Intégration : un seul compte pour tout TERRAQ → la connexion et l'inscription se font dans le module Utilisateurs -->
+        <article class="panel">
+          <h2>Connexion TERRAQ</h2>
+          <p>Votre compte TERRAQ sert dans tous les modules : exploitations, pratiques, récoltes, location, boutique et blog.</p>
+          <a class="primary" href="../gestion_utilisateurs/FrontOffice/views/connexion.php">Se connecter</a>
+          <a class="text-button" href="../gestion_utilisateurs/FrontOffice/views/inscription.php">Créer un compte</a>
+        </article>
+        <div hidden><!-- ancien formulaire du blog, gardé pour le script portal.js mais jamais affiché -->
         <article class="panel">
           <h2 id="form-title">Connexion</h2>
           <form id="credentials">
@@ -80,13 +88,15 @@
         </article>
         <article class="panel providers">
           <h2>Connexion externe</h2>
-          <a class="provider" href="/auth/google" id="google"><b class="google-mark" aria-hidden="true">G</b> Continuer avec Google</a>
-          <a class="provider" href="/auth/microsoft" id="microsoft"><span class="ms-mark" aria-hidden="true"></span> Continuer avec Microsoft</a>
+          <a class="provider" href="auth/google" id="google"><b class="google-mark" aria-hidden="true">G</b> Continuer avec Google</a>
+          <a class="provider" href="auth/microsoft" id="microsoft"><span class="ms-mark" aria-hidden="true"></span> Continuer avec Microsoft</a>
           <p id="provider-note">Utilisez votre compte Gmail ou Outlook.</p>
         </article>
+        </div>
       </div>
       <article class="panel" id="profile" hidden>
         <div class="panel-heading"><h2>Mon profil</h2><button class="outline" id="logout">Se déconnecter</button></div>
+        <p class="hint">Compte commun TERRAQ : le mot de passe, les rôles et les comptes se gèrent dans le <a href="../gestion_utilisateurs/FrontOffice/views/profil.php">module Utilisateurs</a>.</p>
         <dl class="profile-details" id="profile-details"></dl>
         <details><summary>Modifier mon profil</summary><form id="profile-form"><label>Nom complet<input name="name" required minlength="2" maxlength="80"></label><label>Téléphone<input name="telephone" type="tel" maxlength="25" autocomplete="tel" inputmode="tel"></label><label>Région<input name="region" maxlength="80"></label><label>Langue préférée<select name="langue"><option>Français</option><option>العربية</option><option>English</option></select></label><button class="primary">Enregistrer le profil</button></form></details>
         <details id="password-box"><summary>Changer mon mot de passe</summary>

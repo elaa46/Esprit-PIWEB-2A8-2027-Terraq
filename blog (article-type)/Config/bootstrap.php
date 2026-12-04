@@ -52,8 +52,11 @@ function query(string $sql, array $params = []): PDOStatement {
     return $query;
 }
 
+// Intégration : le blog tourne dans XAMPP comme les autres modules → l'origine est celle de la requête
+// (http://localhost, ou http://127.0.0.1:3081 avec Demarrer-TERRAQ-PHP.cmd)
 function origin(): string {
-    return rtrim(setting('APP_ORIGIN', 'http://127.0.0.1:3081'), '/');
+    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1');
 }
 
 function clean(mixed $value): string {
@@ -68,10 +71,30 @@ function userById(int $id): ?array {
     return query('SELECT ' . USER_FIELDS . ' FROM utilisateurs WHERE id=?', [$id])->fetch() ?: null;
 }
 
+/**
+ * Intégration : le compte connecté vient du module Utilisateurs (connexion commune à tout TERRAQ).
+ * On le relie à la table « utilisateurs » du blog PAR L'E-MAIL (ligne créée au premier passage),
+ * pour garder les articles, likes et commentaires liés à leur auteur.
+ * Rôles : ADMIN → administrateur, MODERATEUR et CONSEILLER → conseiller, AGRICULTEUR et CLIENT → agriculteur (membre).
+ */
 function currentUser(): ?array {
-    if (!isset($_SESSION['uid'], $_SESSION['version'])) return null;
-    return query('SELECT ' . USER_FIELDS . ' FROM utilisateurs WHERE id=? AND version_session=? AND actif=1',
-        [$_SESSION['uid'], $_SESSION['version']])->fetch() ?: null;
+    static $cache = false;
+    if ($cache !== false) return $cache;
+    $compte = terraqCompte();
+    if ($compte === null) return $cache = null;
+    $role = ['ADMIN' => 'administrateur', 'MODERATEUR' => 'conseiller', 'CONSEILLER' => 'conseiller'][$compte['role']] ?? 'agriculteur';
+    $nom = mb_substr(terraqNomComplet(), 0, 100);
+    $identite = 'terraq:' . $compte['id'];
+    $id = query('SELECT id FROM utilisateurs WHERE identite=? OR (fournisseur=\'local\' AND LOWER(email)=LOWER(?)) ORDER BY identite=? DESC LIMIT 1',
+        [$identite, $compte['email'], $identite])->fetchColumn();
+    if ($id === false) {
+        query("INSERT INTO utilisateurs(identite,nom,email,mot_de_passe,fournisseur,role,doit_changer_mdp) VALUES (?,?,?,NULL,'local',?,0)",
+            [$identite, $nom, $compte['email'], $role]);
+        $id = db()->lastInsertId();
+    } else {
+        query('UPDATE utilisateurs SET nom=?, role=?, actif=1, doit_changer_mdp=0 WHERE id=?', [$nom, $role, $id]);
+    }
+    return $cache = (query('SELECT ' . USER_FIELDS . ' FROM utilisateurs WHERE id=?', [$id])->fetch() ?: null);
 }
 
 function profile(int $id): array {

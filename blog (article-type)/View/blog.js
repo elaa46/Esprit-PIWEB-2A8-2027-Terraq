@@ -24,8 +24,8 @@
     if(Array.from(select.options).some(o=>o.value===previous))select.value=previous;
   }
   function media(parent,a){
-    if(a.image_url){const img=element('img');img.src=a.image_url;img.alt='Image de l’article';img.loading='lazy';parent.append(img)}
-    if(a.video_url){const v=element('video');v.src=a.video_url;v.controls=true;v.preload='metadata';parent.append(v)}
+    if(a.image_url){const img=element('img');img.src=String(a.image_url).replace(/^\/(?=media\/)/,'');img.alt='Image de l’article';img.loading='lazy';parent.append(img)}
+    if(a.video_url){const v=element('video');v.src=String(a.video_url).replace(/^\/(?=media\/)/,'');v.controls=true;v.preload='metadata';parent.append(v)}
   }
   function displayPosts() {
     const list=$('blog-posts');list.replaceChildren();
@@ -88,17 +88,17 @@
     const params=new URLSearchParams();
     if($('blog-filter').value)params.set('type_id',$('blog-filter').value);
     if($('blog-search').value.trim())params.set('q',$('blog-search').value.trim());
-    const info=await request('/api/blog?'+params.toString());
+    const info=await request('api/blog?'+params.toString());
     state.types=info.types;state.articles=info.articles;
     fillTypes($('blog-filter'),true);fillTypes(form.elements.type_id);
     displayPosts();renderCategories();
   }
   async function reloadPrivate(){
     if(!state.user)return;
-    const mine=await request('/api/blog/mine');state.mine=mine.articles;renderMine();
-    const likes=await request('/api/blog/likes');window.TerraqBlogCards.setLikes(likes.liked_ids);displayPosts();
+    const mine=await request('api/blog/mine');state.mine=mine.articles;renderMine();
+    const likes=await request('api/blog/likes');window.TerraqBlogCards.setLikes(likes.liked_ids);displayPosts();
     if(state.admin){
-      const all=await request('/api/admin/blog');state.all=all.articles;renderAdmin();
+      const all=await request('api/admin/blog');state.all=all.articles;renderAdmin();
     }
   }
   async function refresh(){
@@ -107,7 +107,7 @@
   async function mutate(entity,operation,values,confirmText=''){
     if(confirmText&&!confirm(confirmText))return false;
     try{
-      await request('/api/blog/manage','POST',{entity,action:operation,...values});
+      await request('api/blog/manage','POST',{entity,action:operation,...values});
       message('Modification enregistrée.');await refresh();return true;
     }catch(e){message(e.message,true);return false}
   }
@@ -117,7 +117,7 @@
     if(!((image?['image/jpeg','image/png','image/webp']:['video/mp4','video/webm']).includes(file.type)))throw Error('Format '+kind+' non autorisé.');
     if(file.size>(image?5:25)*1024*1024)throw Error((image?'Image : 5 Mo':'Vidéo : 25 Mo')+' maximum.');
     const fd=new FormData();fd.append('media',file);
-    const data=await request('/api/blog/upload','POST',fd);
+    const data=await request('api/blog/upload','POST',fd);
     if(data.kind!==kind)throw Error('Mauvais type de fichier reçu.');
     return data.url;
   }
@@ -154,10 +154,10 @@
   async function init(){
     try{
       // GET /api/account provides the CSRF token as a response header.
-      const account=await request('/api/account');state.user=account.user;
+      const account=await request('api/account');state.user=account.user;
       state.admin=account.user?.role==='administrateur';
       $('blog-guest').hidden=Boolean(account.user);
-      $('sidebar-write').href=account.user?'#blog-editor':'/index.html#compte';
+      $('sidebar-write').href=account.user?'#blog-editor':'index.html#compte';
       $('blog-editor').hidden=!(account.user&&['agriculteur','administrateur'].includes(account.user.role));
       $('blog-admin').hidden=!state.admin;
       await refresh();

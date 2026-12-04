@@ -1,0 +1,7 @@
+# Intégration XAMPP : toutes les requêtes du blog passent par router.php
+# (pages, CSS/JS du dossier View, médias, API). Les dossiers Config/, Model/, Controller/
+# ne sont donc jamais servis directement (config.ini reste privé).
+Options -Indexes
+RewriteEngine On
+RewriteRule ^router\.php$ - [L]
+RewriteRule ^ router.php [L,QSA]
