@@ -1,77 +1,72 @@
 # Vérification de conformité des modules (mails du 16/11, 23/11 et 30/11/2026)
 
-Vérification faite au moment de l'intégration (04/12/2026), module par module, à partir du code.
-✅ = fait · ⚠️ = partiel · ❌ = absent
+Première vérification le 04/12/2026, puis **corrections faites pendant l'intégration** (même jour).
+✅ = conforme · ⚠️ = à compléter par le membre · ❌ = absent
 
 ## Ce que demandent les mails
 
 | Mail | Exigences |
 |------|-----------|
-| 16/11 | Diagramme de cas d'utilisation corrigé, diagramme de classes, dépôt GitHub (nomenclature + README), pages intégrées dans le template **avec `includes/`** (head, spinner, navbar, footer, scripts) en **MVC**, tâches dans le Project Board |
-| 23/11 | Gestion des utilisateurs (CRUD, rôles, contrôle d'accès), **sécurité et sessions** (workshop), **validation de tous les formulaires** (PHP et/ou JS), travail suivi dans le Project Board, **intégration avec Git** (branches, commits, fusion), tout doit marcher **sur une seule machine**, README complet |
+| 16/11 | Diagrammes (cas d'utilisation, classes), dépôt GitHub (nomenclature + README), pages intégrées dans le template **avec `includes/`** en **MVC**, tâches dans le Project Board |
+| 23/11 | **Gestion des utilisateurs** (CRUD, rôles, contrôle d'accès), **sécurité et sessions**, **validation de tous les formulaires** (PHP et/ou JS), suivi dans le Project Board, **intégration avec Git**, tout doit marcher **sur une seule machine**, README complet |
 | 30/11 | **CRUD de 2 entités liées par une jointure**, **FrontOffice + BackOffice**, validation JS/PHP, **règles métier simples et avancées**, **MVC + POO + PDO**, commits Git réguliers, Project Board |
 | Prof (oral) | Une **fonctionnalité avancée propre à chaque tâche** |
 
-## Tableau récapitulatif
+## Tableau récapitulatif (après corrections)
 
-| Exigence | Exploitations<br>`gestion_agricole` | Pratiques<br>`agriculture_durable` | Récoltes<br>`registre_recoltes` | Location<br>`location_materiel` | Blog<br>`blog (article-type)` | Catalogue<br>`produit_et_categorie` | Boutique<br>`vente_et_ecommerce` | Utilisateurs<br>`gestion_utilisateurs` |
+| Exigence | Exploitations | Pratiques | Récoltes | Location | Blog | Catalogue | Boutique | Utilisateurs |
 |---|---|---|---|---|---|---|---|---|
-| 2 entités + jointure (SQL `JOIN`) | ✅ Exploitation → Parcelle | ✅ Exploitation → Pratique | ✅ Catégorie → Récolte | ❌ (jointure seulement dans `schema.sql`, jamais utilisée) | ✅ Type → Article | ✅ Catégorie → Produit | ✅ Commande → Vente | ✅ Rôle → Utilisateur |
-| CRUD complet | ✅ | ✅ | ✅ | ⚠️ ajout + suppression, pas de modification | ✅ | ✅ | ✅ | ✅ |
-| FrontOffice + BackOffice | ✅ | ✅ | ⚠️ admin seulement par variable d'environnement | ❌ une seule page, pas de BackOffice | ✅ | ✅ | ✅ | ✅ |
-| MVC | ✅ | ✅ | ⚠️ 3 fichiers, une seule vue pour tout | ❌ HTML + JavaScript seulement | ✅ (Model / View / Controller) | ✅ | ✅ | ✅ |
-| POO (classes, attributs privés, getters/setters) | ✅ | ⚠️ classes sans getters/setters | ⚠️ classes sans getters/setters | ❌ pas de PHP | ⚠️ classes statiques sans getters/setters | ✅ | ✅ | ✅ |
-| PDO + requêtes préparées | ✅ | ✅ | ✅ | ❌ données dans le navigateur (`localStorage`) | ✅ | ✅ | ✅ | ✅ |
-| Template avec `includes/` (atelier) | ✅ `view/shared/` | ⚠️ layouts, pas de dossier `includes/` | ❌ CSS et HTML dans un seul fichier | ❌ | ⚠️ pages HTML statiques | ✅ | ✅ | ✅ |
-| Validation JavaScript | ✅ | ✅ | ⚠️ HTML5 seulement (`required`, `maxlength`) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Validation PHP | ✅ | ✅ | ✅ | ❌ pas de serveur | ✅ | ✅ | ✅ | ✅ |
-| Sessions + `password_hash` | ✅ | ✅ | ✅ | ❌ pas de connexion | ✅ | ✅ | ✅ | ✅ |
-| Jeton CSRF | ✅ | ❌ | ✅ | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Contrôle d'accès par rôle | ✅ admin / agriculteur | ❌ tout compte connecté entre dans le BackOffice | ⚠️ voir plus bas | ❌ | ✅ | ✅ | ✅ | ✅ |
-| Règles métier simples | ✅ | ✅ | ✅ | ✅ dates, quantité > 0 | ✅ | ✅ | ✅ | ✅ |
-| Règles / fonctionnalité avancée | ✅ alertes de surface, statistiques, conseils | ✅ score de durabilité, actions en retard | ⚠️ filtres et totaux | ⚠️ statut automatique des locations | ✅ médias, likes, commentaires, assistant IA | ✅ favoris | ✅ export Excel des ventes | ✅ journal de sécurité, permissions |
-| README du module | ✅ | ✅ | ❌ | ❌ | ⚠️ cite `SUIVI-2.md` qui n'existe pas | ✅ | ✅ | ✅ |
-| Script SQL | ✅ | ✅ | ⚠️ tables créées par le code | ⚠️ non utilisé | ✅ | ✅ | ✅ | ✅ |
-| Commits Git traçables | ⚠️ 1 envoi d'un ZIP | ⚠️ 2 envois de ZIP | ❌ pas encore dans le dépôt | ❌ pas encore dans le dépôt | ✅ 3 commits | ⚠️ 2 envois | ✅ commits par étape | ✅ |
+| 2 entités + jointure | ✅ Exploitation → Parcelle | ✅ Exploitation → Pratique | ✅ Catégorie → Récolte | ✅ Matériel → Location | ✅ Type → Article | ✅ Catégorie → Produit | ✅ Commande → Vente | ✅ Rôle → Utilisateur |
+| CRUD complet | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| FrontOffice + BackOffice | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| MVC | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| POO (attributs privés, getters/setters) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| PDO + requêtes préparées | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Template avec `includes/` | ✅ | ✅ | ✅ | ✅ | ⚠️ pages HTML (SPA) | ✅ | ✅ | ✅ |
+| Validation JavaScript | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Validation PHP | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Compte commun + rôle vérifié à chaque page | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ (c'est lui) |
+| Jeton CSRF | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Règles métier simples | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Fonctionnalité avancée propre | ✅ alertes de surface, statistiques, conseils | ✅ score de durabilité, actions en retard | ✅ bilan par catégorie (poids, part en %) | ✅ disponibilité sur la période + montant avec remise | ✅ médias, likes, commentaires | ✅ favoris | ✅ export Excel des ventes | ✅ journal de sécurité, permissions |
+| README du module | ✅ | ✅ | ✅ | ✅ | ✅ + `SUIVI-2.md` | ✅ | ✅ | ✅ |
+| Script SQL | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Commits Git personnels | ⚠️ | ⚠️ | ⚠️ | ⚠️ | ✅ | ⚠️ | ✅ | ✅ |
 
-## Ce qu'il reste à faire, par module
+## Ce qui a été corrigé
 
-### Gestion des exploitations — `gestion_agricole` (rayenchihaoui7)
-Module le plus complet des nouveaux. Il reste seulement :
-- faire de vrais commits (le module était envoyé en ZIP) ;
-- éviter une 3ᵉ gestion des utilisateurs : la table `users` double le module Utilisateurs (à expliquer à la validation).
+### Tous les modules (intégration)
+- **Un seul compte** : connexion, inscription et rôles du module Utilisateurs pour toute la plateforme (`assets/terraq_compte.php`, une seule session `TERRAQ`).
+- **Rôles partout** : chaque page vérifie le rôle (`terraqExigerRole()`), chaque BackOffice est réservé à l'Administrateur ; page 403 commune.
+- **Comptes en double supprimés ou reliés** : Pratiques et Récoltes n'ont plus de table d'utilisateurs ; Exploitations, Catalogue, Boutique et Blog relient le compte commun à leur table par l'e-mail.
 
-### Pratiques durables — `agriculture_durable` (mohamedaliselmi959)
-- **Contrôle d'accès** : `Router::dispatch()` vérifie seulement qu'on est connecté. Il faut aussi vérifier `role === 'admin'` avant d'entrer dans le BackOffice (`admin.php`).
-- **Jeton CSRF** absent sur tous les formulaires POST (workshop sécurité).
-- Modèles sans getters/setters : ajouter des attributs privés + getters/setters (POO demandée).
-- Mettre les parties communes du layout dans `views/includes/` (atelier Template).
-- Faire de vrais commits (le module était envoyé en ZIP).
+### Pratiques durables — `agriculture_durable`
+- Contrôle d'accès par rôle (BackOffice : Administrateur seulement).
+- Jeton CSRF dans tous les formulaires POST, vérifié par le routeur.
+- Classes POO `ExploitationEntite` et `PratiqueEntite` (getters/setters) utilisées pour l'ajout et la modification.
+- Layouts découpés en `views/includes/` (head, navbar, sidebar, flash, scripts).
 
-### Registre des récoltes — `registre_recoltes` (auteur à compléter)
-- **README** et **script SQL** manquants.
-- Une seule vue (`views/espace.php`, 465 lignes) avec le CSS dedans : séparer `includes/` (head, navbar, footer) et un fichier CSS (atelier Template).
-- L'administration dépend de la variable `TERRAQ_ADMIN_IDS`. Pour l'intégration, elle est réglée dans `registre_recoltes/.htaccess` (le compte n° 10000, soit le premier inscrit, est administrateur). Un vrai champ `role` serait plus clair.
-- Pas de validation JavaScript (seulement HTML5).
-- Modèle sans getters/setters.
-- Pousser le travail sur GitHub avec ses propres commits.
+### Registre des récoltes — `registre_recoltes`
+- Réécrit en **MVC propre** : `index.php` (routeur), `controllers/RegistreController.php`, `models/Categorie.php` et `Recolte.php` (getters/setters), `views/includes/` + `views/pages/`, CSS dans `views/assets/css/registre.css`.
+- **Validation JavaScript** (`views/assets/js/validation.js`) en plus de la validation PHP.
+- **Script SQL** `database/terraq_recoltes.sql` et **README**.
+- Administration par le rôle Administrateur (plus besoin de variable d'environnement).
+- Fonctionnalité avancée : **bilan par catégorie**.
 
-### Location de matériel — `location_materiel` (auteur à compléter)
-**Non conforme aux exigences techniques** : c'est une page HTML + JavaScript dont les données restent dans le navigateur.
-- Il faut un **back-end PHP en MVC avec PDO** : modèles `Produit` et `Location`, contrôleurs, vues, et utiliser la base décrite dans `schema.sql` (avec la jointure `location JOIN produit`).
-- Ajouter la **modification** (le U du CRUD), un **BackOffice**, la **validation PHP**, la connexion/les rôles, un **README**.
-- Pousser le travail sur GitHub avec ses propres commits.
+### Location de matériel — `location_materiel`
+- **Reconstruit en PHP MVC avec PDO** (avant : HTML + JavaScript, données dans le navigateur).
+- Entités `Materiel` (1) → `Location` (N), CRUD complet, FrontOffice (`index.php`) et BackOffice (`admin.php`).
+- Validation JavaScript **et** PHP, CSRF, rôles.
+- Fonctionnalité avancée : **disponibilité calculée jour par jour sur la période** et **montant automatique avec remise de 10 % dès 7 jours**.
+- Script SQL `database/terraq_location.sql` et README.
 
-### Blog — `blog (article-type)` (Narto7)
-- Créer `SUIVI-2.md` (cité dans le README) ou retirer le lien.
-- Le blog contient aussi une gestion des utilisateurs (table `utilisateurs`) qui double le module Utilisateurs : à expliquer, ou à brancher sur un seul module.
-- Il tourne sur son propre serveur PHP (`Demarrer-TERRAQ-PHP.cmd`, port 3081) et non dans XAMPP/Apache : penser à le lancer avant la validation.
+### Blog — `blog (article-type)`
+- Tourne maintenant **dans XAMPP** comme les autres (`.htaccess` + chemins relatifs).
+- Classes POO `Article` et `TypeArticle` (getters/setters).
+- `SUIVI-2.md` créé.
 
-### Catalogue, Boutique, Utilisateurs
-Conformes (déjà vérifiés avant l'intégration). Le README de chaque module décrit ses règles métier et sa fonctionnalité avancée.
-
-## Remarques pour toute l'équipe
-- **Comptes** : chaque module garde sa propre connexion (5 tables d'utilisateurs différentes). Le mail du 23/11 demande une gestion des utilisateurs commune : la prochaine étape serait que tous les modules utilisent les comptes du module Utilisateurs.
-- **Git** : plusieurs modules ont été envoyés en ZIP avec « Add files via upload ». La prof veut des contributions traçables : chaque membre doit faire ses propres commits (et idéalement une branche `feature/...` fusionnée dans `main`).
-- **Project Board** : chaque membre doit avoir ses tâches (issues) assignées et à jour (Todo → In Progress → Done).
-- **Tuteurs** : vérifier qu'ils sont invités sur le dépôt.
+## Ce qui reste à faire par l'équipe
+- **Commits personnels** : plusieurs modules ont été envoyés en ZIP. Chaque membre doit montrer ses propres commits (idéalement une branche `feature/...` fusionnée dans `main`).
+- **Project Board** : une issue par tâche, assignée à son membre, à jour (Todo → In Progress → Done).
+- **Auteurs à compléter** dans le README : Registre des récoltes, Location de matériel, Utilisateurs.
+- **Blog** : les pages sont des fichiers HTML avec JavaScript (application d'une page) ; si le tuteur exige `includes/` en PHP, il faudra découper ces pages.
