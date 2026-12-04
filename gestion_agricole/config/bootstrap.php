@@ -1,30 +1,13 @@
 <?php
 declare(strict_types=1);
 
-$isHttps = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-ini_set('session.use_strict_mode', '1');
-ini_set('session.use_only_cookies', '1');
-session_set_cookie_params([
-    'lifetime' => 0,
-    'path' => '/',
-    'secure' => $isHttps,
-    'httponly' => true,
-    'samesite' => 'Lax',
-]);
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_name('TERRAQ_EXPLOITATIONS'); // intégration : cookie propre à ce module (évite le mélange des sessions)
-    session_start();
-}
+// Intégration : une seule session (TERRAQ) et un seul compte pour tous les modules TERRAQ.
+// Les réglages de sécurité (HttpOnly, SameSite, mode strict, 30 min d'inactivité) sont dans assets/terraq_compte.php
+require_once __DIR__ . '/../../assets/terraq_compte.php';
+terraqDemarrerSession();
 require_once __DIR__ . '/Database.php';
 require_once __DIR__ . '/helpers.php';
-
-// Expiration après 30 minutes d'inactivité.
-if (isset($_SESSION['last_activity']) && time() - (int)$_SESSION['last_activity'] > 1800) {
-    $_SESSION = [];
-    session_regenerate_id(true);
-    flash('Votre session a expiré après 30 minutes d’inactivité. Reconnectez-vous.', 'warning');
-}
-$_SESSION['last_activity'] = time();
+lierCompteTerraq();
 
 if (!headers_sent()) {
     header('X-Content-Type-Options: nosniff');

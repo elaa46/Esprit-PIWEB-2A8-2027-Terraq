@@ -59,23 +59,50 @@ class config
 // =========================================================
 function demarrerSession()
 {
-    if (session_status() !== PHP_SESSION_NONE) {                      // si la session est déjà ouverte...
-        return;                                                       // ...on ne fait rien
-    }
-    ini_set('session.use_strict_mode', '1');                          // refuse les identifiants de session inventés par un pirate
-    ini_set('session.cookie_httponly', '1');                          // le cookie PHPSESSID est invisible pour JavaScript (anti vol XSS)
-    ini_set('session.cookie_samesite', 'Lax');                        // le cookie n'est pas envoyé depuis un site tiers (anti CSRF)
-    // ini_set('session.cookie_secure', '1');                         // à activer seulement si le site est en HTTPS
-    session_name('TERRAQ_CATALOGUE');                                 // nom de cookie propre à ce module
-    session_start();                                                  // on démarre (ou on reprend) la session
+    // Intégration : une seule session (TERRAQ) et un seul compte pour tous les modules.
+    // Les réglages de sécurité (HttpOnly, SameSite, mode strict, 30 min d'inactivité) sont dans assets/terraq_compte.php
+    require_once __DIR__ . '/../assets/terraq_compte.php';
+    terraqDemarrerSession();
+    lierCompteTerraq();
+}
 
-    // Expiration par inactivité : 30 min sans requête = session vidée
-    if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity'] > SESSION_DUREE_INACTIVITE)) {
-        $_SESSION = [];                                               // on efface toutes les données
-        session_destroy();                                            // on supprime le fichier de session côté serveur
-        session_start();                                              // on repart avec une session neuve et vide
+// Nom affiché unique pour la colonne username (UNIQUE) : « Prénom Nom », ou « Prénom Nom (n° id) » s'il est déjà pris
+function nomUniqueTerraq(PDO $db, $nom, $id)
+{
+    $req = $db->prepare('SELECT COUNT(*) FROM users WHERE username = :u');
+    $req->execute(['u' => $nom]);
+    return substr((int) $req->fetchColumn() === 0 ? $nom : $nom . ' (' . $id . ')', 0, 50);
+}
+
+// Intégration : le compte vient du module Utilisateurs (connexion commune).
+// On le relie à la table users de ce module PAR L'E-MAIL (créée au premier passage),
+// puis on remplit les mêmes clés de session qu'avant : le reste du module ne change pas.
+function lierCompteTerraq()
+{
+    $compte = terraqCompte();
+    if ($compte === null) {                                           // personne n'est connecté
+        unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['role']);
+        return;
     }
-    $_SESSION['last_activity'] = time();                              // on note l'heure de cette requête
+    $role = $compte['role'] === 'ADMIN' ? 'admin' : 'user';           // seul l'administrateur ouvre le BackOffice
+    $db = config::getConnexion();
+    $req = $db->prepare('SELECT id FROM users WHERE email = :email');
+    $req->execute(['email' => $compte['email']]);
+    $id = $req->fetchColumn();
+    if ($id === false) {                                              // première visite : on crée le compte lié
+        $db->prepare('INSERT INTO users (username, email, password, role) VALUES (:u, :e, :p, :r)')->execute([
+            'u' => nomUniqueTerraq($db, terraqNomComplet(), $compte['id']), // « Prénom Nom » (unique)
+            'e' => $compte['email'],
+            'p' => password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT), // mot de passe inutilisable : on se connecte par le module Utilisateurs
+            'r' => $role,
+        ]);
+        $id = $db->lastInsertId();
+    } else {
+        $db->prepare('UPDATE users SET role = :r WHERE id = :id')->execute(['r' => $role, 'id' => $id]); // le rôle suit le module Utilisateurs
+    }
+    $_SESSION['user_id']  = (int) $id;
+    $_SESSION['username'] = terraqNomComplet();
+    $_SESSION['role']     = $role;
 }
 
 // =========================================================
