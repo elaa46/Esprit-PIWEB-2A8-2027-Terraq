@@ -36,14 +36,16 @@ final class Blog
 
     public static function typeSave(array $d, ?int $id): int
     {
-        $name=self::text($d,'nom'); $description=self::text($d,'description');
+        // POO : on remplit un objet TypeArticle, puis on lit ses valeurs avec les getters
+        $t=new TypeArticle(); $t->setId($id); $t->setNom(self::text($d,'nom')); $t->setDescription(self::text($d,'description'));
+        $name=$t->getNom(); $description=$t->getDescription();
         if (mb_strlen($name)<2 || mb_strlen($name)>80 || mb_strlen($description)>255) throw new \DomainException('Nom de type ou description invalide.');
         if ($id) {
-            query('UPDATE types_articles SET nom=?,description=? WHERE id=?',[$name,$description,$id]);
+            query('UPDATE types_articles SET nom=?,description=? WHERE id=?',[$t->getNom(),$t->getDescription(),$id]);
             if (!query('SELECT id FROM types_articles WHERE id=?',[$id])->fetch()) throw new \DomainException('Type introuvable.');
             return $id;
         }
-        query('INSERT INTO types_articles(nom,description) VALUES(?,?)',[$name,$description]);
+        query('INSERT INTO types_articles(nom,description) VALUES(?,?)',[$t->getNom(),$t->getDescription()]);
         return (int)db()->lastInsertId();
     }
     public static function typeDelete(int $id): void
@@ -71,16 +73,19 @@ final class Blog
         if (mb_strlen($title)<5 || mb_strlen($title)>160) throw new \DomainException('Titre : 5 à 160 caractères.');
         if (mb_strlen($body)<20 || mb_strlen($body)>20000) throw new \DomainException('Texte : 20 à 20000 caractères.');
         if (!$type || !query('SELECT id FROM types_articles WHERE id=?',[$type])->fetch()) throw new \DomainException('Choisissez un type existant.');
+        // POO : l'article validé est rangé dans un objet Article, la requête lit ses getters
+        $a=new Article(); $a->setId($id); $a->setAuteurId($actor); $a->setTypeId((int)$type); $a->setTitre($title);
+        $a->setContenu($body); $a->setImageUrl($image); $a->setVideoUrl($video); $a->setPublie($published===1);
         if ($id) {
             $existing=query('SELECT utilisateur_id FROM articles WHERE id=?',[$id])->fetch();
             if (!$existing) throw new \DomainException('Article introuvable.');
             if (!$admin && (int)$existing['utilisateur_id']!==$actor) throw new \DomainException('Vous ne pouvez modifier que vos articles.');
             query('UPDATE articles SET type_id=?,titre=?,contenu=?,image_url=?,video_url=?,publie=? WHERE id=?',
-                [$type,$title,$body,$image?:null,$video?:null,$published,$id]);
+                [$a->getTypeId(),$a->getTitre(),$a->getContenu(),$a->getImageUrl(),$a->getVideoUrl(),(int)$a->isPublie(),$id]);
             return $id;
         }
         query('INSERT INTO articles(utilisateur_id,type_id,titre,contenu,image_url,video_url,publie) VALUES(?,?,?,?,?,?,?)',
-            [$actor,$type,$title,$body,$image?:null,$video?:null,$published]);
+            [$a->getAuteurId(),$a->getTypeId(),$a->getTitre(),$a->getContenu(),$a->getImageUrl(),$a->getVideoUrl(),(int)$a->isPublie()]);
         return (int)db()->lastInsertId();
     }
     public static function articleDelete(int $id, int $actor, bool $admin): void

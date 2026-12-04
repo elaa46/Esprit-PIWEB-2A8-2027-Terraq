@@ -15,7 +15,7 @@
       if(type==='number'){input.min='0.000001';input.max='100000000';input.step='any';}}
     if(options)input.value=String(value);wrap.append(input);form.append(wrap);return input;
   }
-  async function reload(){catalog=await api('/api/admin/agriculture');draw();}
+  async function reload(){catalog=await api('api/admin/agriculture');draw();}
   function editor(entity,row=null){
     content.querySelector('form[data-editor]')?.remove();
     const form=node('form');form.dataset.editor=entity;form.className='module-form';
@@ -39,14 +39,14 @@
       for(const [k,v] of new FormData(form))obj[k]=['utilisateur_id','exploitation_id','superficie'].includes(k)?Number(v):String(v).trim();
       if(!(obj.superficie>0)){msg('La superficie doit être positive.',true);return;}
       save.disabled=true;
-      try{await api('/api/admin/agriculture',obj);await reload();msg('Enregistrement réussi.');}
+      try{await api('api/admin/agriculture',obj);await reload();msg('Enregistrement réussi.');}
       catch(error){msg(error.message,true);}finally{save.disabled=false;}
     };
     content.prepend(form);form.querySelector('input,select')?.focus();
   }
   async function remove(entity,row){
     if(!confirm('Supprimer « '+row.nom+' » ?'))return;
-    try{await api('/api/admin/agriculture',{entity,operation:'delete',id:Number(row.id)});await reload();msg('Suppression réussie.');}
+    try{await api('api/admin/agriculture',{entity,operation:'delete',id:Number(row.id)});await reload();msg('Suppression réussie.');}
     catch(error){msg(error.message,true);}
   }
   function draw(){

@@ -22,7 +22,7 @@ const library=[
 function offlineAnswer(question,c){const match    = library.find(x=>x.re.test(question));let text=match?`${match.title}\n\n${match.body}\n\nPour ${c.plot} (${c.crop}, sol ${c.soil.toLowerCase()}, ${c.area||'surface inconnue'} ha, région : ${c.region}), votre eau déclarée est ${c.water} m³/mois. Cette donnée seule ne suffit pas pour juger l’irrigation.\n\nPour préciser : ${match.ask}`:`Je peux vous aider sur l’irrigation, les sols, les maladies des plantes, les oliviers, les tomates, le blé, le maïs, la fertilité, la biodiversité et les pratiques durables.\n\nPour votre ${c.plot} (${c.crop}), pouvez-vous préciser votre problème, les symptômes et le stade de croissance ?`;return text+'\n\nⓘ Réponse de la bibliothèque locale TERRAQ (sans IA générative). Conseil indicatif, non substitut à un agronome.'}
 function setStatus(text){if($('ai-status'))$('ai-status').textContent=text}
 async function checkStatus(){
-  try{const r=await fetch('/api/status',{signal:AbortSignal.timeout(2500)});csrf=r.headers.get('X-CSRF-Token')||csrf;if(!r.ok)throw Error();const d=await r.json();connected=d.ready===true;
+  try{const r=await fetch('api/status',{signal:AbortSignal.timeout(2500)});csrf=r.headers.get('X-CSRF-Token')||csrf;if(!r.ok)throw Error();const d=await r.json();connected=d.ready===true;
   if(d.loginRequired){setStatus('Bibliothèque locale · connectez-vous pour utiliser l’IA');return}
   setStatus(connected?'● IA configurée · prête à répondre':'◌ Bibliothèque locale · IA non configurée');
   }catch{connected=false;setStatus('◌ Bibliothèque locale · serveur non connecté')}
@@ -30,7 +30,7 @@ async function checkStatus(){
 const statusReady=checkStatus();
 let plotId=null;
 const requestedPlot=new URLSearchParams(location.search).get('plot');
-const plotReady=requestedPlot?fetch('/api/plot?id='+encodeURIComponent(requestedPlot))
+const plotReady=requestedPlot?fetch('api/plot?id='+encodeURIComponent(requestedPlot))
   .then(async response=>{
     if(!response.ok)throw Error();
     const {plot}=await response.json();
@@ -58,7 +58,7 @@ async function send(q){
     if(!connected)await checkStatus();
     let a,source='local';
     if(connected||plotId){try{
-      if(!csrf)await checkStatus();const r=await fetch('/api/chat',{method:'POST',signal:AbortSignal.timeout(30000),headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({message:q,context:c,plotId,history:turns.slice(-12)})});
+      if(!csrf)await checkStatus();const r=await fetch('api/chat',{method:'POST',signal:AbortSignal.timeout(30000),headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({message:q,context:c,plotId,history:turns.slice(-12)})});
       if(!r.ok)throw Error();const data=await r.json();if(typeof data.reply!=='string'||!data.reply.trim())throw Error();
       a=data.reply;source=data.source==='local'?'local':'ai';
       setStatus(source==='local'?'Règles locales · recommandation enregistrée':'IA conversationnelle connectée');

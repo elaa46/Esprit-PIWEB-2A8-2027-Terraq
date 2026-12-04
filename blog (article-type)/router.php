@@ -17,6 +17,12 @@ if (str_starts_with(origin(), 'https://')) header('Strict-Transport-Security: ma
 header("Content-Security-Policy: default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+// Intégration : dans XAMPP, le blog est dans un sous-dossier (…/blog (article-type)/) et .htaccess envoie
+// toutes les requêtes vers router.php → on retire ce préfixe pour retrouver /api/…, /blog.css, etc.
+$path = rawurldecode((string)$path);
+$base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
+if ($base !== '' && str_starts_with($path, $base . '/')) $path = substr($path, strlen($base));
+if ($path === '') $path = '/';
 $method = $_SERVER['REQUEST_METHOD'];
 $originHost = parse_url(origin(), PHP_URL_HOST);
 $originPort = parse_url(origin(), PHP_URL_PORT);
@@ -78,21 +84,20 @@ try {
     $router = new Router();
     // Authentification et compte
     $router->add('GET',  '/api/account',  [AuthController::class, 'account'],  ['auth'=>false, 'allowReset'=>true]);
-    $router->add('POST', '/api/register', [AuthController::class, 'register'], ['auth'=>false]);
-    $router->add('POST', '/api/login',    [AuthController::class, 'login'],    ['auth'=>false]);
-    $router->add('POST', '/api/forgot-password', [AuthController::class, 'forgotPassword'], ['auth'=>false]);
-    $router->add('POST', '/api/reset-password', [AuthController::class, 'resetForgotPassword'], ['auth'=>false]);
+    // Intégration : connexion, inscription et mot de passe se font dans le module Utilisateurs (compte commun)
+    $compteCommun = static fn() => send(409, ['error' => 'La connexion se fait sur la page commune TERRAQ.', 'url' => terraqUrlConnexion(terraqUrl('blog%20%28article-type%29/index.html#compte'))]);
+    $router->add('POST', '/api/register', $compteCommun, ['auth'=>false]);
+    $router->add('POST', '/api/login',    $compteCommun, ['auth'=>false]);
+    $router->add('POST', '/api/forgot-password', $compteCommun, ['auth'=>false]);
+    $router->add('POST', '/api/reset-password', $compteCommun, ['auth'=>false]);
     $router->add('POST', '/api/logout',   [AuthController::class, 'logout'],   ['allowReset'=>true]);
-    $router->add('POST', '/api/password', [AuthController::class, 'changePassword'], ['allowReset'=>true]);
+    $router->add('POST', '/api/password', $compteCommun, ['allowReset'=>true]);
     $router->add('POST', '/api/profile',  [ProfileController::class, 'update']);
-    // Gestion des utilisateurs (CRUD) : réservée au rôle administrateur
-    $router->add('GET',    '/api/users',        [UserController::class, 'index'],  ['permission'=>'users.manage']);
-    $router->add('GET',    '/api/users/{id}',   [UserController::class, 'show'],   ['permission'=>'users.manage']);
-    $router->add('POST',   '/api/users',        [UserController::class, 'store'],  ['permission'=>'users.manage']);
-    $router->add('PUT',    '/api/users/{id}',   [UserController::class, 'update'], ['permission'=>'users.manage']);
-    $router->add('DELETE', '/api/users/{id}',   [UserController::class, 'destroy'],['permission'=>'users.manage']);
-    $router->add('POST',   '/api/users/{id}/reset-password', [UserController::class, 'resetPassword'], ['permission'=>'users.manage']);
-    $router->add('GET',    '/api/audit',        [UserController::class, 'audit'],  ['permission'=>'users.audit']);
+    // Intégration : la gestion des utilisateurs (CRUD, rôles, journal) est faite par le module Utilisateurs
+    $comptesCommuns = static fn() => send(410, ['error' => 'Les comptes se gèrent dans le BackOffice du module Utilisateurs.', 'url' => terraqUrl('gestion_utilisateurs/BackOffice/index.php')]);
+    foreach (['/api/users', '/api/users/{id}', '/api/audit'] as $route) {
+        foreach (['GET', 'POST', 'PUT', 'DELETE'] as $verbe) $router->add($verbe, $route, $comptesCommuns, ['permission'=>'users.manage']);
+    }
     // Suivi 2 : CRUD Back Office des deux entités liées (exploitation/parcelle)
     $router->add('GET', '/api/admin/agriculture', [AgricultureController::class, 'index'], ['permission'=>'users.manage']);
     $router->add('POST', '/api/admin/agriculture', [AgricultureController::class, 'mutate'], ['permission'=>'users.manage']);

@@ -58,7 +58,7 @@ window.TerraqBlogCards = (() => {
       if (!user) { notice('Connectez-vous pour aimer un article.',true);return; }
       like.disabled=true;
       try {
-        const result=await request('/api/blog/social','POST',{action:'like',article_id:Number(article.id)});
+        const result=await request('api/blog/social','POST',{action:'like',article_id:Number(article.id)});
         if(result.liked) likedIds.add(Number(article.id));else likedIds.delete(Number(article.id));
         likeCount.textContent=result.likes_count;updateLike();
       } catch(e) {notice(e.message,true)}
@@ -77,7 +77,7 @@ window.TerraqBlogCards = (() => {
     if (user) commentPanel.append(commentList,commentForm);
     else {commentPanel.append(commentList,make('p','Connectez-vous pour laisser un commentaire.')); }
     async function loadComments() {
-      const data = await request('/api/blog/comments?article_id='+encodeURIComponent(article.id));
+      const data = await request('api/blog/comments?article_id='+encodeURIComponent(article.id));
       commentList.replaceChildren();
       commentsCount.textContent=data.comments.length;
       if(!data.comments.length)commentList.append(make('p','Aucun commentaire pour le moment.'));
@@ -91,7 +91,7 @@ window.TerraqBlogCards = (() => {
           del.onclick=async()=>{
             if(!confirm('Supprimer ce commentaire ?'))return;
             try{
-              await request('/api/blog/social','POST',{action:'delete_comment',id:Number(c.id)});
+              await request('api/blog/social','POST',{action:'delete_comment',id:Number(c.id)});
               await loadComments();
             }catch(e){notice(e.message,true)}
           };
@@ -110,7 +110,7 @@ window.TerraqBlogCards = (() => {
         event.preventDefault();if(!commentForm.reportValidity())return;
         submit.disabled=true;
         try{
-          await request('/api/blog/social','POST',{action:'comment',article_id:Number(article.id),contenu:textarea.value.trim()});
+          await request('api/blog/social','POST',{action:'comment',article_id:Number(article.id),contenu:textarea.value.trim()});
           textarea.value='';await loadComments();notice('Commentaire publié.');
         }catch(e){notice(e.message,true)}finally{submit.disabled=false}
       };
