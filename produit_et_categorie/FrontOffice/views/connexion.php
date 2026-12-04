@@ -1,4 +1,9 @@
 <?php
+// Intégration : la connexion et l'inscription se font dans le module Utilisateurs (un seul compte pour tout TERRAQ)
+require_once __DIR__ . '/../../config.php';
+header('Location: ' . terraqUrlConnexion(FO_URL . 'mon-espace.php'));
+exit;
+
 // =========================================================
 // connexion.php : se connecter. Après la connexion, on redirige selon le rôle :
 // admin -> BackOffice, user -> FrontOffice (atelier Sessions, partie 5 et 6)

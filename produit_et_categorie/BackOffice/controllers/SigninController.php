@@ -16,6 +16,11 @@ class SigninController extends Controller
             $this->retour('dashboard');                               // inutile de se reconnecter
         }
 
+        // Intégration : la connexion se fait dans le module Utilisateurs (compte commun).
+        // Après la connexion, on revient au tableau de bord ; le rôle ADMIN est vérifié par Controller.
+        header('Location: ' . terraqUrlConnexion(BO_URL));
+        exit;
+
         $erreurs = [];                                                // messages d'erreur à afficher
         $email = '';                                                  // e-mail à réafficher dans le champ
 

@@ -29,7 +29,7 @@ $postOnly=['authenticate','storeRegistration','logout','store','update','delete'
 if (in_array($action,$postOnly,true) && $_SERVER['REQUEST_METHOD']!=='POST') renderError('Méthode HTTP non autorisée.',405);
 $publicActions=['login','authenticate','register','storeRegistration'];
 if (!($controller==='auth' && in_array($action,$publicActions,true))) requireLogin();
-if ($controller==='users') requireAdmin();
+if ($controller==='users') { requireAdmin(); redirect(terraqUrl('gestion_utilisateurs/BackOffice/index.php')); } // intégration : comptes gérés par le module Utilisateurs
 if (isAdmin() && $controller!=='auth' && $controller!=='users' && $controller!=='dashboard' && !in_array($controller,['exploitations','parcelles','reports'],true)) requireAdmin();
 $instance=match($controller) {
  'auth'=>new AuthController(), 'dashboard'=>new DashboardController(), 'users'=>new UserController(),

@@ -1,4 +1,9 @@
 <?php
+// Intégration : la connexion et l'inscription se font dans le module Utilisateurs (un seul compte pour tout TERRAQ)
+require_once __DIR__ . '/../../config.php';
+header('Location: ' . terraqUrlInscription());
+exit;
+
 // =========================================================
 // inscription.php : créer un compte (rôle "user" uniquement)
 // Logique dans AuthController::register() ; ici on affiche seulement (MVC)

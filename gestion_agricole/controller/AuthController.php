@@ -8,6 +8,8 @@ class AuthController
 
     public function login(): void
     {
+        // Intégration : connexion commune dans le module Utilisateurs
+        redirect(terraqUrlConnexion(terraqUrl('gestion_agricole/index.php')));
         if (currentUser()) { redirect(url('dashboard')); }
         renderFarmerView('auth/login', [], 'Connexion');
     }
@@ -49,6 +51,8 @@ class AuthController
 
     public function register(): void
     {
+        // Intégration : inscription commune (choisir le rôle Agriculteur)
+        redirect(terraqUrlInscription());
         if (currentUser()) { redirect(url('dashboard')); }
         renderFarmerView('auth/register', [], 'Créer un compte agriculteur');
     }

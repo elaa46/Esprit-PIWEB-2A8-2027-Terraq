@@ -45,6 +45,12 @@ Gestion Agricole est une application web pédagogique développée dans le conte
 - `config/` : connexion à la base, initialisation des sessions et fonctions communes.
 - Les fichiers de démarrage (`index.php`, `setup.php`, `repair_database.php`, `check_installation.php`) et la documentation (`README.md`, `DIAGRAMMES.md`, etc.) restent à la racine du projet.
 
+## Intégration TERRAQ (compte commun)
+
+- La connexion et l'inscription se font dans le **module Utilisateurs** (un seul compte pour tout TERRAQ). Rôles acceptés : **Agriculteur** (FrontOffice : ses exploitations et parcelles) et **Administrateur** (BackOffice).
+- Le compte commun est relié à la table `users` de ce module **par l'e-mail** (`lierCompteTerraq()` dans `config/helpers.php`) : la clé étrangère `exploitation.user_id` reste valable.
+- La gestion des comptes (CRUD, rôles) est faite par le BackOffice du module Utilisateurs (le menu « Gestion des utilisateurs » y renvoie). `setup.php` n'est plus nécessaire.
+
 ## Installation and Configuration (XAMPP / Windows)
 
 1. Installez XAMPP avec PHP 8.1+ et MariaDB/MySQL. Vérifiez que les extensions `pdo_mysql` et `mbstring` sont activées.

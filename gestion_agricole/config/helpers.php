@@ -51,6 +51,38 @@ function verifyCsrf(): void
     }
 }
 
+/**
+ * Intégration : le compte vient du module Utilisateurs (connexion commune).
+ * On le relie à la table users de ce module PAR L'E-MAIL (ligne créée au premier passage)
+ * pour garder les exploitations liées à leur propriétaire (clé étrangère user_id).
+ * Seuls les rôles ADMIN et AGRICULTEUR utilisent ce module.
+ */
+function lierCompteTerraq(): void
+{
+    $compte = terraqCompte();
+    if ($compte === null || !in_array($compte['role'], ['ADMIN', 'AGRICULTEUR'], true)) {
+        unset($_SESSION['user']);
+        return;
+    }
+    $role = $compte['role'] === 'ADMIN' ? 'admin' : 'agriculteur';
+    $name = terraqNomComplet();
+    $db = Database::getConnection();
+    $req = $db->prepare('SELECT id FROM users WHERE email = :email');
+    $req->execute(['email' => $compte['email']]);
+    $id = $req->fetchColumn();
+    if ($id === false) {
+        $db->prepare('INSERT INTO users (name, email, password_hash, role) VALUES (:n, :e, :p, :r)')->execute([
+            'n' => $name, 'e' => $compte['email'],
+            'p' => password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT), // inutilisable : la connexion passe par le module Utilisateurs
+            'r' => $role,
+        ]);
+        $id = $db->lastInsertId();
+    } else {
+        $db->prepare('UPDATE users SET name = :n, role = :r WHERE id = :id')->execute(['n' => $name, 'r' => $role, 'id' => $id]);
+    }
+    $_SESSION['user'] = ['id' => (int) $id, 'name' => $name, 'email' => $compte['email'], 'role' => $role];
+}
+
 function currentUser(): ?array
 {
     return isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
@@ -63,10 +95,7 @@ function isAdmin(): bool
 
 function requireLogin(): void
 {
-    if (!currentUser()) {
-        flash('Connectez-vous pour accéder à cette page.', 'warning');
-        redirect(url('auth', 'login'));
-    }
+    terraqExigerRole(['ADMIN', 'AGRICULTEUR']); // intégration : connexion commune + rôle autorisé (sinon page 403)
 }
 
 function requireAdmin(): void
