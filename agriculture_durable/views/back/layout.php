@@ -10,11 +10,13 @@
   <link rel="stylesheet" href="<?= asset('css/variables.css') ?>">
   <link rel="stylesheet" href="<?= asset('css/base.css') ?>">
   <link rel="stylesheet" href="<?= asset('css/back.css') ?>">
+  <?php require_once __DIR__ . '/../../../assets/terraq.php'; terraqHead('agriculture_durable'); ?> <!-- intégration : design commun TERRAQ -->
 </head>
 <body class="back">
   <div class="admin-wrapper">
     <aside class="admin-sidebar">
       <div class="navbar-brand">TERRAQ <small>Admin</small></div>
+      <?php terraqLienPortail(); ?>
       <nav>
         <a href="<?= e(url('back', 'dashboard')) ?>" class="<?= $active === 'dashboard' ? 'active' : '' ?>">📊 Tableau de bord</a>
         <a href="<?= e(url('back', 'pratique')) ?>" class="<?= $active === 'pratique' ? 'active' : '' ?>">🌱 Pratiques durables</a>

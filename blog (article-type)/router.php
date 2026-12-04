@@ -44,7 +44,14 @@ if (preg_match('~^/media/([a-f0-9]{32}\.(?:jpg|png|webp|mp4|webm))$~D', (string)
     header('Cache-Control: public, max-age=86400');
     if ($method==='GET') readfile($file);
     return;
-}if (isset($assets[$path]) && in_array($method, ['GET','HEAD'], true)) {
+}// Intégration : le design commun TERRAQ est dans ../assets/css (partagé par tous les modules)
+$terraqCss = ['/terraq-theme.css' => '/../assets/css/terraq-theme.css', '/terraq-blog.css' => '/../assets/css/modules/blog.css'];
+if (isset($terraqCss[$path]) && in_array($method, ['GET','HEAD'], true)) {
+    header('Content-Type: text/css; charset=utf-8');
+    if ($method === 'GET') readfile(__DIR__ . $terraqCss[$path]);
+    return;
+}
+if (isset($assets[$path]) && in_array($method, ['GET','HEAD'], true)) {
     [$file, $type] = $assets[$path];
     header('Content-Type: ' . $type . '; charset=utf-8');
     if ($method === 'GET') readfile(__DIR__ . '/View/' . $file);

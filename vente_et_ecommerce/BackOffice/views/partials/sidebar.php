@@ -9,6 +9,7 @@ $currentPage = $currentPage ?? 'dashboard';                           // valeur 
             <span class="logo-mark"><?php echo icon('leaf', 20); ?></span> <!-- élément « logo-mark » -->
             <span>TERRAQ <em>Admin</em></span>
         </a>
+        <?php require_once __DIR__ . '/../../../../assets/terraq.php'; terraqLienPortail(); ?> <!-- intégration : retour au portail -->
 
         <nav aria-label="Menu administration"> <!-- navigation -->
             <ul> <!-- liste -->
