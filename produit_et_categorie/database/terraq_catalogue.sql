@@ -4,6 +4,8 @@
 --  Import : phpMyAdmin > Importer > ce fichier
 -- =========================================================
 
+SET NAMES utf8mb4; -- les accents sont lus correctement à l'import
+
 DROP DATABASE IF EXISTS terraq_catalogue;
 CREATE DATABASE terraq_catalogue CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE terraq_catalogue;
@@ -46,9 +48,29 @@ CREATE TABLE produit (
     CONSTRAINT chk_prix CHECK (prix > 0 AND stock >= 0)
 ) ENGINE=InnoDB;
 
+-- ---------------------------------------------------------
+-- users : comptes du module (atelier "Sessions et Sécurité")
+-- role = 'admin' -> BackOffice, 'user' -> FrontOffice
+-- le mot de passe est stocké haché avec password_hash() (jamais en clair)
+-- ---------------------------------------------------------
+CREATE TABLE users (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    username    VARCHAR(50)  NOT NULL UNIQUE,
+    email       VARCHAR(150) NOT NULL UNIQUE,
+    password    VARCHAR(255) NOT NULL,
+    role        ENUM('user', 'admin') NOT NULL DEFAULT 'user',
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
 -- =========================================================
 --  Données de démonstration
 -- =========================================================
+
+-- Comptes de démo : admin@terraq.tn / Admin@2026  et  user@terraq.tn / User@2026
+INSERT INTO users (username, email, password, role) VALUES
+('admin', 'admin@terraq.tn', '$2y$10$kxQJkxFXKf9d8PFtVjmVwu2TVK4qZFfTH8SOc4.1q1gmFmCFx1GQa', 'admin'),
+('amira', 'user@terraq.tn',  '$2y$10$HgXphauMGhxkoS6sXe9cqes19qV60jnIvSTToZJhlrqnLhETrGrfe', 'user');
+
 INSERT INTO categorie (nom, description, image, couleur) VALUES
 ('Fruits',               'Fruits de saison cueillis à maturité dans les vergers tunisiens.',        'fraises.jpg',     '#C2410C'),
 ('Légumes',              'Légumes frais du Cap Bon, du Nord-Ouest et des oasis.',                  'tomates.jpg',     '#15803D'),
