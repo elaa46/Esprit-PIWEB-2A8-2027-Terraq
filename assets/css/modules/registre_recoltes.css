@@ -1,0 +1,21 @@
+/* Adaptation du module « Registre des récoltes » au design commun TERRAQ. */
+:root {
+  --pine: var(--t-vert-900);
+  --pine-deep: #16301F;
+  --leaf: var(--t-vert-700);
+  --sage: var(--t-vert-100);
+  --gold: var(--t-or);
+  --ink: var(--t-texte);
+  --muted: var(--t-gris);
+  --paper: var(--t-creme);
+  --card: var(--t-blanc);
+  --line: var(--t-bordure);
+  --danger: var(--t-rouge);
+  --radius: var(--t-rayon);
+  --serif: var(--t-font-titre);
+  font-family: var(--t-font-texte);
+}
+body h1, body h2, body h3 { font-family: var(--t-font-titre); letter-spacing: -.01em; }
+body button, body .button { border-radius: var(--t-pilule); }
+body input, body select, body textarea { border-radius: var(--t-rayon-s); }
+body .eyebrow { color: var(--t-or); }

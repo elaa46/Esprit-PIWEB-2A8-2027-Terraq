@@ -1,0 +1,14 @@
+/* Adaptation du module « Location de matériel » au design commun TERRAQ.
+   Ce module n'a pas de variables CSS : on redonne les couleurs communes aux classes existantes. */
+body { font-family: var(--t-font-texte); background: var(--t-creme); color: var(--t-texte); }
+body h1, body h2, body h3, body .brand { font-family: var(--t-font-titre); }
+body h1, body h2, body .stats b { color: var(--t-vert-900); }
+body .sub { color: var(--t-or); }
+body .top { background: var(--t-vert-900); }
+body .menu { background: var(--t-vert-700); }
+body .menu a.active { border-color: var(--t-or); }
+body .card { border-radius: var(--t-rayon); border-color: var(--t-bordure); box-shadow: var(--t-ombre); }
+body .item { border-radius: var(--t-rayon-s); border-color: var(--t-bordure); }
+body .btn, body button { border-radius: var(--t-pilule); }
+body .btn { background: var(--t-vert-900); }
+body input, body select { border-radius: var(--t-rayon-s); }
