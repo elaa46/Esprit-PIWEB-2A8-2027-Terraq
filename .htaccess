@@ -1,0 +1,3 @@
+# Intégration : numéro(s) des comptes administrateurs du registre (lu par getenv('TERRAQ_ADMIN_IDS'))
+# Le premier compte créé reçoit le numéro 10000 : il devient donc administrateur.
+SetEnv TERRAQ_ADMIN_IDS 10000
