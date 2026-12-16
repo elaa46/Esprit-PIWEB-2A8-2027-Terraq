@@ -71,7 +71,11 @@ $pageTitle = "Mon panier";  // titre de l'onglet
 <main id="contenu" class="container"> <!-- contenu principal de la page -->
 
     <div class="page-head fade-in"> <!-- bloc « page-head » -->
-        <span class="eyebrow"><?php echo icon('cart', 16); ?> Panier</span> <!-- élément « eyebrow » -->
+        <ol class="steps" aria-label="Étapes de la commande"> <!-- étape 1 sur 3 -->
+            <li class="current" aria-current="step"><span>1</span> Panier</li>
+            <li><span>2</span> Livraison &amp; paiement</li>
+            <li><span>3</span> Confirmation</li>
+        </ol>
         <h1>Mon panier</h1> <!-- titre principal -->
     </div>
 

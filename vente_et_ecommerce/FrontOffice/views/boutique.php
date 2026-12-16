@@ -9,8 +9,16 @@ $produitC = new ProduitController();  // nouvel objet ProduitController
 $recherche = trim($_GET['q'] ?? '');  // valeur lue dans l'adresse (?...=)
 $tri = $_GET['tri'] ?? 'recent';  // valeur lue dans l'adresse (?...=)
 $bio = isset($_GET['bio']);  // valeur lue dans l'adresse (?...=)
+$categorie = $_GET['cat'] ?? '';  // catégorie choisie (vérifiée dans le contrôleur)
 
-$produits = $produitC->listerOffres($recherche, $tri, $bio);  // on demande au contrôleur : listerOffres()
+$produits = $produitC->listerOffres($recherche, $tri, $bio, $categorie);  // on demande au contrôleur : listerOffres()
+
+// Adresse d'un bouton de catégorie : on garde la recherche, le tri et le filtre bio
+function lienCategorie($cat, $recherche, $tri, $bio)
+{
+    $params = array_filter(['q' => $recherche, 'tri' => $tri !== 'recent' ? $tri : '', 'bio' => $bio ? 1 : '', 'cat' => $cat]);
+    return 'boutique.php' . ($params ? '?' . http_build_query($params) : '');
+}
 
 $pageTitle = "Boutique";  // titre de l'onglet
 ?>
@@ -33,7 +41,7 @@ $pageTitle = "Boutique";  // titre de l'onglet
         <p>Des produits frais publiés directement par les agriculteurs de la plateforme.</p> <!-- paragraphe -->
     </div>
 
-    <form class="filters fade-in" style="--i:1" method="get" action="boutique.php" role="search"> <!-- formulaire GET : les filtres apparaissent dans l'adresse -->
+    <form id="filtres" class="filters fade-in" style="--i:1" method="get" action="boutique.php" role="search"> <!-- formulaire GET : les filtres apparaissent dans l'adresse -->
         <div class="search-box"> <!-- bloc « search-box » -->
             <?php echo icon('search', 18); ?> <!-- valeur affichée par PHP -->
             <label for="q" class="sr-only">Rechercher</label> <!-- étiquette du champ -->
@@ -51,6 +59,14 @@ $pageTitle = "Boutique";  // titre de l'onglet
         </label>
         <button type="submit" class="btn btn-primary"><?php echo icon('filter', 18); ?> Filtrer</button> <!-- bouton d'envoi -->
     </form> <!-- fin de form -->
+
+    <nav class="cat-chips" aria-label="Catégories"> <!-- un clic = un filtre ; le filtre actif est surligné -->
+        <a href="<?php echo e(lienCategorie('', $recherche, $tri, $bio)); ?>" <?php echo $categorie === '' ? 'aria-current="page"' : ''; ?>>Tout</a>
+        <?php foreach (ProduitController::categories() as $c): ?>
+            <a href="<?php echo e(lienCategorie($c, $recherche, $tri, $bio)); ?>" <?php echo $categorie === $c ? 'aria-current="page"' : ''; ?>><?php echo e($c); ?></a>
+        <?php endforeach; ?>
+    </nav>
+    <?php if ($categorie !== ''): ?><input type="hidden" form="filtres" name="cat" value="<?php echo e($categorie); ?>"><?php endif; ?> <!-- la recherche garde la catégorie choisie -->
 
     <p class="result-count" aria-live="polite"> <!-- paragraphe -->
         <?php echo count($produits); ?> offre(s) trouvée(s)
