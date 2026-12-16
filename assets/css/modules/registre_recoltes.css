@@ -1,7 +1,7 @@
 /* Adaptation du module « Registre des récoltes » au design commun TERRAQ. */
 :root {
   --pine: var(--t-vert-900);
-  --pine-deep: #16301F;
+  --pine-deep: var(--t-vert-900);
   --leaf: var(--t-vert-700);
   --sage: var(--t-vert-100);
   --gold: var(--t-or-texte);   /* texte caramel lisible */
