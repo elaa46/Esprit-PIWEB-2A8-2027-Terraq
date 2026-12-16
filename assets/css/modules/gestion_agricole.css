@@ -7,7 +7,7 @@
   --muted: var(--t-gris);
   --line: var(--t-bordure);
   --red: var(--t-rouge);
-  --amber: var(--t-or);
+  --amber: var(--t-or-texte);   /* texte caramel lisible */
   --shadow: var(--t-ombre);
 }
 body { background: var(--t-creme); font-family: var(--t-font-texte); }
@@ -20,4 +20,4 @@ body .auth-card input, body .filter-bar select { border-radius: var(--t-rayon-s)
 body .admin-sidebar { background: var(--t-vert-900); }
 body .admin-sidebar nav a:hover { background: var(--t-vert-700); }
 body th { background: var(--t-vert-50); }
-body .eyebrow { color: var(--t-or); }
+body .eyebrow { color: var(--t-or-texte); }

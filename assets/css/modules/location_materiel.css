@@ -3,7 +3,7 @@
 body { font-family: var(--t-font-texte); background: var(--t-creme); color: var(--t-texte); }
 body h1, body h2, body h3, body .brand { font-family: var(--t-font-titre); }
 body h1, body h2, body .stats b { color: var(--t-vert-900); }
-body .sub { color: var(--t-or); }
+body .sub { color: var(--t-or-texte); }
 body .top { background: var(--t-vert-900); }
 body .menu { background: var(--t-vert-700); }
 body .menu a.active { border-color: var(--t-or); }

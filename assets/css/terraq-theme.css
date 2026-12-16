@@ -14,7 +14,9 @@
     --t-vert-600: #3E7C59;   /* vert de survol */
     --t-vert-100: #E2ECE4;   /* vert très clair : fonds, badges */
     --t-vert-50:  #F1F5F0;   /* vert presque blanc */
-    --t-or:       #B5763A;   /* caramel : accent chaud */
+    --t-or:       #B5763A;   /* caramel : accent chaud (décor seulement : pastilles, bordures) */
+    --t-or-texte: #8F5A26;   /* caramel foncé : TEXTE et BOUTONS caramel (contraste 5,7:1 sur blanc, 5,2:1 sur crème) */
+    --t-or-survol: #74481E;  /* caramel encore plus foncé : survol des boutons caramel */
     --t-or-clair: #F6E7D3;   /* caramel clair */
     --t-creme:    #F6F2EC;   /* fond crème des pages */
     --t-sable:    #ECE5D9;   /* fond sable des sections */
@@ -69,7 +71,7 @@
     width: 24px;
     height: 24px;
     border-radius: 8px;
-    background: var(--t-or);
+    background: var(--t-or-texte);   /* « T » blanc sur caramel foncé : lisible */
     color: #fff;
     font-size: 13px;
     letter-spacing: 0;
@@ -100,9 +102,23 @@
 .terraq-logout { display: inline; margin: 0; }
 .terraq-bar__btn {
     display: inline-block; padding: 6px 14px; border: 0; border-radius: var(--t-pilule);
-    background: var(--t-or); color: #fff; font: 700 12px var(--t-font-texte); text-decoration: none; cursor: pointer;
+    background: var(--t-or-texte); color: #fff; font: 700 12px var(--t-font-texte); text-decoration: none; cursor: pointer;
 }
-.terraq-bar__btn:hover { background: #9c6430; color: #fff; text-decoration: none; }
+.terraq-bar__btn:hover { background: var(--t-or-survol); color: #fff; text-decoration: none; }
+.terraq-bar__links { min-width: 0; }   /* autorise la zone des liens à rétrécir au lieu de pousser la page */
+
+/* Téléphone (≤ 720 px) : la barre passe sur 2 lignes pour ne jamais déborder
+   ligne 1 = logo + compte, ligne 2 = liens des modules (défilement horizontal interne) */
+@media (max-width: 720px) {
+    .terraq-bar__inner { flex-wrap: wrap; gap: 6px 12px; padding: 8px 16px; }
+    .terraq-bar__links { order: 3; flex: 1 0 100%; }          /* 2e ligne, toute la largeur */
+    .terraq-bar__compte { min-width: 0; }
+    .terraq-bar__user {
+        display: inline-block; max-width: 38vw;                 /* nom long coupé avec « … » */
+        overflow: hidden; text-overflow: ellipsis; vertical-align: middle;
+    }
+    .terraq-bar__role { display: none; }                        /* le rôle reste visible sur ordinateur */
+}
 
 /* ---------- 3. Lien « Portail TERRAQ » (menus des BackOffices) ---------- */
 .terraq-portal-link {
@@ -110,7 +126,7 @@
     margin: 10px 0;
     padding: 9px 14px;
     border-radius: var(--t-pilule);
-    background: var(--t-or);
+    background: var(--t-or-texte);
     color: #fff !important;
     font-family: var(--t-font-texte);
     font-size: 13px;
@@ -118,7 +134,7 @@
     text-align: center;
     text-decoration: none !important;
 }
-.terraq-portal-link:hover { background: #9c6430; }
+.terraq-portal-link:hover { background: var(--t-or-survol); }
 
 /* ---------- 4. Portail (index.php à la racine) ---------- */
 .portail {
@@ -140,7 +156,7 @@
     align-items: center;
 }
 .portail-eyebrow {
-    color: var(--t-or);
+    color: var(--t-or-texte);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: .14em;
@@ -194,7 +210,7 @@
 }
 .portail-carte h3 { margin: 4px 0 0; font-family: var(--t-font-titre); font-size: 19px; color: var(--t-vert-900); }
 .portail-carte p { margin: 0; color: var(--t-gris); font-size: 14px; line-height: 1.55; flex: 1; }
-.portail-entites { font-size: 12px; font-weight: 700; color: var(--t-or); }
+.portail-entites { font-size: 12px; font-weight: 700; color: var(--t-or-texte); }
 .portail-auteur { font-size: 12px; color: var(--t-gris); }
 .portail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
 .portail-btn {
@@ -224,4 +240,91 @@
 
 @media (max-width: 860px) {
     .portail-hero { grid-template-columns: 1fr; padding-top: 40px; }
+}
+
+/* ---------- 5. Marque de module (une seule identité TERRAQ) ----------
+   Chaque module affiche le même « T » que la barre commune, suivi de SON nom
+   (ex : T Boutique, T Location). Plus de « Market », d'émoji ou de logo différent. */
+.terraq-marque {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--t-vert-900);
+    font-family: var(--t-font-titre);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.terraq-marque:hover { text-decoration: none; }
+.terraq-marque__t {                 /* le carré « T » : même dessin que .terraq-bar__mark, en plus grand */
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--t-or-texte);
+    color: #fff;
+    font-size: 16px;
+    letter-spacing: 0;
+}
+.terraq-marque--clair { color: #fff; }   /* variante pour un fond vert foncé (menu latéral) */
+
+/* En-tête de module commun (utilisé par les modules qui n'ont pas déjà le leur) :
+   fond clair, pour que la barre TERRAQ reste la SEULE bande vert foncé en haut. */
+.terraq-entete {
+    background: var(--t-blanc);
+    border-bottom: 1px solid var(--t-bordure);
+}
+.terraq-entete__inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+}
+.terraq-entete__nav { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.terraq-entete__nav a,
+.terraq-entete__action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;                /* cible tactile confortable */
+    padding: 8px 16px;
+    border-radius: var(--t-pilule);
+    color: var(--t-vert-900);
+    font-family: var(--t-font-texte);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.terraq-entete__nav a:hover { background: var(--t-vert-50); }
+.terraq-entete__nav a.active,
+.terraq-entete__nav a[aria-current="page"] { background: var(--t-vert-900); color: #fff; }
+.terraq-entete__action { border: 1px solid var(--t-bordure); }
+.terraq-entete__action:hover { background: var(--t-vert-50); }
+@media (max-width: 720px) {
+    .terraq-entete__inner { padding: 10px 16px; }
+}
+
+/* ---------- 6. Accessibilité commune (tous les modules) ---------- */
+/* Contour visible quand on navigue au CLAVIER (Tab) ; invisible au clic de souris. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--t-or-texte);
+    outline-offset: 2px;
+}
+.terraq-bar :focus-visible { outline-color: #fff; }   /* sur la barre vert foncé : contour blanc */
+
+/* Si l'utilisateur a demandé « réduire les animations » dans son système :
+   on coupe les animations et transitions (elles deviennent instantanées). */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

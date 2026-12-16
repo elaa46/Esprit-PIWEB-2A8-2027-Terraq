@@ -4,7 +4,7 @@
   --pine-deep: #16301F;
   --leaf: var(--t-vert-700);
   --sage: var(--t-vert-100);
-  --gold: var(--t-or);
+  --gold: var(--t-or-texte);   /* texte caramel lisible */
   --ink: var(--t-texte);
   --muted: var(--t-gris);
   --paper: var(--t-creme);
@@ -18,4 +18,4 @@
 body h1, body h2, body h3 { font-family: var(--t-font-titre); letter-spacing: -.01em; }
 body button, body .button { border-radius: var(--t-pilule); }
 body input, body select, body textarea { border-radius: var(--t-rayon-s); }
-body .eyebrow { color: var(--t-or); }
+body .eyebrow { color: var(--t-or-texte); }
