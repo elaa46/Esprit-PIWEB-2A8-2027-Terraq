@@ -14,7 +14,7 @@
     --vert-600: #3E7C59; /* vert plus clair (survol) */
     --vert-100: #E2ECE4; /* vert très clair (fonds, focus) */
     --vert-50:  #F1F5F0; /* vert presque blanc */
-    --or:       #B5763A; /* caramel (accent chaud) */
+    --or:       #B5763A; /* caramel (accent chaud) : décor seulement. Texte et boutons caramel → var(--t-or-texte) du thème commun (contraste AA) */
     --or-clair: #F6E7D3; /* caramel clair */
     --fond:     #F3EFE8; /* fond de l'administration */
     --sable:    #ECE5D9; /* fond sable des sections */
@@ -243,7 +243,7 @@ code {
     width: 40px; /* largeur */
     height: 40px; /* hauteur */
     border-radius: 50%; /* coins arrondis */
-    background: var(--or); /* fond */
+    background: var(--t-or-texte); /* fond */
     color: var(--blanc); /* couleur du texte */
     font-family: var(--font-titre); /* police */
     font-weight: 700; /* épaisseur du texte */
@@ -360,7 +360,7 @@ a.kpi:hover { transform: translateY(-4px); }
     flex-shrink: 0; /* rétrécissement autorisé ou non */
 }
 
-.kpi:nth-child(2) .ic { background: var(--or-clair); color: var(--or); }
+.kpi:nth-child(2) .ic { background: var(--or-clair); color: var(--t-or-texte); }
 .kpi:nth-child(3) .ic { background: #DBEAFE; color: #1D4ED8; }
 .kpi:nth-child(4) .ic { background: var(--rouge-clair); color: var(--rouge); }
 
@@ -672,7 +672,7 @@ textarea:focus {
     cursor: pointer; /* forme du curseur */
 }
 
-.checkbox input { width: 18px; height: 18px; accent-color: var(--vert-700); }
+.checkbox input { width: 24px; height: 24px; accent-color: var(--vert-700); } /* 24 px : taille minimale d'une cible tactile (WCAG 2.5.8) */
 
 .color-row {
     display: flex; /* type d'affichage */
@@ -990,3 +990,7 @@ main {
     main { animation: none; }
     .stat-card:hover { transform: none; }
 }
+
+/* ---------- Cibles tactiles (WCAG 2.5.8 : au moins 24 × 24 px) ---------- */
+input[type="file"] { min-height: 44px; padding: 8px 0; }  /* le bouton « Choisir un fichier » était haut de 22 px */
+.breadcrumb a { display: inline-block; padding: 4px 0; }   /* liens du fil d'Ariane : 17 px → 25 px de haut */

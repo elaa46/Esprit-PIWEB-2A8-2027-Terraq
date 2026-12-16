@@ -24,7 +24,7 @@
     --vert-600: #3E7C59; /* vert plus clair (survol) */
     --vert-100: #E2ECE4; /* vert très clair (fonds, focus) */
     --vert-50:  #F1F5F0; /* vert presque blanc */
-    --or:       #B5763A; /* caramel (accent chaud) */
+    --or:       #B5763A; /* caramel (accent chaud) : décor seulement. Texte et boutons caramel → var(--t-or-texte) du thème commun (contraste AA) */
     --or-clair: #F6E7D3; /* caramel clair */
     --creme:    #F6F2EC; /* fond crème du site */
     --sable:    #ECE5D9; /* fond sable des sections */
@@ -153,7 +153,7 @@ img {
     font-weight: 600; /* épaisseur du texte */
     letter-spacing: 0.08em; /* espace entre les lettres */
     text-transform: uppercase; /* majuscules / minuscules */
-    color: var(--or); /* couleur du texte */
+    color: var(--t-or-texte); /* couleur du texte */
 }
 
 .skip-link {
@@ -222,7 +222,7 @@ img {
 
 .logo em {
     font-style: normal; /* style (italique...) */
-    color: var(--or); /* couleur du texte */
+    color: var(--t-or-texte); /* couleur du texte */
 }
 
 .logo-mark {
@@ -333,12 +333,12 @@ img {
 }
 
 .btn-or {
-    background: var(--or); /* fond */
+    background: var(--t-or-texte); /* fond */
     color: var(--blanc); /* couleur du texte */
 }
 
 .btn-or:hover {
-    background: #854D0E; /* fond */
+    background: var(--t-or-survol); /* fond */
 }
 
 .btn-outline {
@@ -522,8 +522,8 @@ textarea:focus {
 }
 
 .checkbox input {
-    width: 20px; /* largeur */
-    height: 20px; /* hauteur */
+    width: 24px; /* largeur : 24 px = taille minimale d'une cible tactile (WCAG 2.5.8) */
+    height: 24px; /* hauteur */
     accent-color: var(--vert-700); /* couleur des cases à cocher */
 }
 
@@ -663,7 +663,7 @@ textarea:focus {
 
 .float-card.one { top: 10%; left: -24px; }
 .float-card.two { bottom: 12%; right: -12px; animation-delay: -2.5s; }
-.float-card.two .ic { background: var(--or-clair); color: var(--or); }
+.float-card.two .ic { background: var(--or-clair); color: var(--t-or-texte); }
 
 .blob {
     position: absolute; /* positionnement */
@@ -913,7 +913,7 @@ textarea:focus {
 }
 
 .add-btn.added {
-    background: var(--or); /* fond */
+    background: var(--t-or-texte); /* fond */
     animation: pop 400ms var(--ease-out); /* animation @keyframes */
 }
 
@@ -926,7 +926,7 @@ textarea:focus {
     border-radius: 50%; /* coins arrondis */
     background: var(--or); /* fond */
     pointer-events: none; /* réaction aux clics */
-    transition: transform 650ms cubic-bezier(0.5, -0.4, 0.6, 1), opacity 650ms; /* animation douce des changements */
+    transition: transform 650ms var(--ease-out), opacity 650ms; /* courbe douce sans « rebond » (avant : cubic-bezier(0.5,-0.4,0.6,1) qui reculait) */
 }
 
 .empty {
@@ -1734,7 +1734,7 @@ textarea:focus {
 }
 
 .back-to-top:hover {
-    background: var(--or); /* fond */
+    background: var(--t-or-texte); /* fond */
 }
 
 /* ---------- 12. Responsive ---------- */
@@ -2010,3 +2010,7 @@ textarea:focus {
     color: var(--vert-700); /* couleur du texte */
     font-weight: 700; /* épaisseur du texte */
 }
+
+/* ---------- Cibles tactiles (WCAG 2.5.8 : au moins 24 px de haut) ---------- */
+.cat-label { min-height: 24px; }                                  /* nom de catégorie cliquable (20 px avant) */
+.product-body h3 a { display: inline-block; min-height: 24px; }   /* titre du produit cliquable (23 px avant) */
