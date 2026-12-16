@@ -2,9 +2,9 @@
 <footer class="footer"> <!-- pied -->
     <div class="footer-inner"> <!-- bloc « footer-inner » -->
         <div class="footer-brand"> <!-- bloc « footer-brand » -->
-            <a href="index.php" class="logo logo-light"> <!-- lien -->
-                <span class="logo-mark"><?php echo icon('leaf', 22); ?></span> <!-- élément « logo-mark » -->
-                <span>TERRAQ <em>Market</em></span>
+            <a href="index.php" class="logo logo-light terraq-marque terraq-marque--clair"> <!-- lien -->
+                <span class="terraq-marque__t" aria-hidden="true">T</span> <!-- marque commune TERRAQ (même « T » dans tous les modules) -->
+                <span>TERRAQ · Utilisateurs</span>
             </a>
             <p>La plateforme qui aide les agriculteurs tunisiens à vendre leur récolte et à trouver du conseil.</p> <!-- paragraphe -->
         </div>

@@ -22,7 +22,7 @@
     --vert-600: #3E7C59; /* vert plus clair (survol) */
     --vert-100: #E2ECE4; /* vert très clair (fonds, focus) */
     --vert-50:  #F1F5F0; /* vert presque blanc */
-    --or:       #B5763A; /* caramel (accent chaud) */
+    --or:       #B5763A; /* caramel (accent chaud) : décor seulement. Texte et boutons caramel → var(--t-or-texte) du thème commun (contraste AA) */
     --or-clair: #F6E7D3; /* caramel clair */
     --creme:    #F6F2EC; /* fond crème du site */
     --sable:    #ECE5D9; /* fond sable des sections */
@@ -151,7 +151,7 @@ img {
     font-weight: 600; /* épaisseur du texte */
     letter-spacing: 0.08em; /* espace entre les lettres */
     text-transform: uppercase; /* majuscules / minuscules */
-    color: var(--or); /* couleur du texte */
+    color: var(--t-or-texte); /* couleur du texte */
 }
 
 .skip-link {
@@ -220,7 +220,7 @@ img {
 
 .logo em {
     font-style: normal; /* style (italique...) */
-    color: var(--or); /* couleur du texte */
+    color: var(--t-or-texte); /* couleur du texte */
 }
 
 .logo-mark {
@@ -331,12 +331,12 @@ img {
 }
 
 .btn-or {
-    background: var(--or); /* fond */
+    background: var(--t-or-texte); /* fond */
     color: var(--blanc); /* couleur du texte */
 }
 
 .btn-or:hover {
-    background: #854D0E; /* fond */
+    background: var(--t-or-survol); /* fond */
 }
 
 .btn-outline {
@@ -661,7 +661,7 @@ textarea:focus {
 
 .float-card.one { top: 10%; left: -24px; }
 .float-card.two { bottom: 12%; right: -12px; animation-delay: -2.5s; }
-.float-card.two .ic { background: var(--or-clair); color: var(--or); }
+.float-card.two .ic { background: var(--or-clair); color: var(--t-or-texte); }
 
 .blob {
     position: absolute; /* positionnement */
@@ -1043,7 +1043,7 @@ textarea:focus {
 }
 
 .back-to-top:hover {
-    background: var(--or); /* fond */
+    background: var(--t-or-texte); /* fond */
 }
 
 
@@ -1854,13 +1854,15 @@ textarea {
         background: var(--creme); /* fond */
         border-bottom: 1px solid var(--bordure); /* bordure du bas */
         box-shadow: var(--ombre); /* ombre portée */
-        transform: translateY(-120%); /* transformation (déplacement, zoom, rotation) */
-        transition: transform var(--normal) var(--ease-out); /* animation douce des changements */
+        transform: translateY(-120%); /* menu fermé : remonté hors de l'écran... */
+        visibility: hidden; /* ...ET caché : sans ça, il dépassait au-dessus de l'en-tête et recouvrait la barre TERRAQ */
+        transition: transform var(--normal) var(--ease-out), visibility var(--normal); /* animation douce des changements */
         z-index: -1; /* ordre d'empilement (devant/derrière) */
     }
 
     .nav-links.open {
         transform: translateY(0); /* transformation (déplacement, zoom, rotation) */
+        visibility: visible; /* menu ouvert : visible */
     }
 
     .nav-links a {

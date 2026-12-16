@@ -15,7 +15,7 @@
     --vert-600: #3E7C59; /* vert plus clair (survol) */
     --vert-100: #E2ECE4; /* vert très clair (fonds, focus) */
     --vert-50:  #F1F5F0; /* vert presque blanc */
-    --or:       #B5763A; /* caramel (accent chaud) */
+    --or:       #B5763A; /* caramel (accent chaud) : décor seulement. Texte et boutons caramel → var(--t-or-texte) du thème commun (contraste AA) */
     --or-clair: #F6E7D3; /* caramel clair */
     --fond:     #F3EFE8; /* fond de l'administration */
     --sable:    #ECE5D9; /* fond sable des sections */
@@ -368,7 +368,7 @@ a.kpi:hover { transform: translateY(-4px); }
     flex-shrink: 0; /* rétrécissement autorisé ou non */
 }
 
-.kpi:nth-child(2) .ic { background: var(--or-clair); color: var(--or); }
+.kpi:nth-child(2) .ic { background: var(--or-clair); color: var(--t-or-texte); }
 .kpi:nth-child(3) .ic { background: #DBEAFE; color: #1D4ED8; }
 .kpi:nth-child(4) .ic { background: var(--rouge-clair); color: var(--rouge); }
 
@@ -826,7 +826,7 @@ input[type="file"] { width: 100%; font-size: 0.88rem; }
 
 /* Boutons bloquer / valider */
 .btn-warn { background: var(--or-clair); color: #854D0E; }
-.btn-warn:hover { background: var(--or); color: var(--blanc); }
+.btn-warn:hover { background: var(--t-or-texte); color: var(--blanc); }
 .btn-ok { background: var(--vert-100); color: var(--vert-900); }
 .btn-ok:hover { background: var(--vert-700); color: var(--blanc); }
 

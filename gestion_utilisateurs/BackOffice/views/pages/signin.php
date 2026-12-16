@@ -2,9 +2,9 @@
 
 <main class="login-page"> <!-- contenu principal de la page -->
     <div class="login-box"> <!-- bloc « login-box » -->
-        <div class="logo"> <!-- bloc « logo » -->
-            <span class="logo-mark"><?php echo icon('leaf', 20); ?></span> <!-- élément « logo-mark » -->
-            <span>TERRAQ <em>Admin</em></span>
+        <div class="logo terraq-marque"> <!-- bloc « logo » -->
+            <span class="terraq-marque__t" aria-hidden="true">T</span> <!-- marque commune TERRAQ (même « T » dans tous les modules) -->
+            <span>Utilisateurs <em>Admin</em></span>
         </div>
         <h1>Administration</h1> <!-- titre principal -->
         <p class="muted">Réservée aux administrateurs et aux modérateurs.</p> <!-- texte secondaire -->
