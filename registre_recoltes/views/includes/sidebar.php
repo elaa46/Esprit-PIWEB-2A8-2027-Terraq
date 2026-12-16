@@ -6,7 +6,7 @@ if ($estAdmin) {
 }
 ?>
 <aside class="sidebar">
-    <a class="brand" href="<?= e(url('accueil')) ?>"><span class="brand-mark" aria-hidden="true">❧</span>TERRAQ</a>
+    <a class="terraq-marque terraq-marque--clair" href="<?= e(url('accueil')) ?>"><span class="terraq-marque__t" aria-hidden="true">T</span>Récoltes</a> <!-- marque commune TERRAQ (même « T » dans tous les modules) -->
     <p class="nav-label">Espace agriculteur</p>
     <nav class="main-nav" aria-label="Navigation principale">
         <?php foreach ($liens as $cible => $libelle): ?>
