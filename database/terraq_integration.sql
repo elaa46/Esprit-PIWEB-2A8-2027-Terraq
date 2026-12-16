@@ -344,7 +344,7 @@ CREATE TABLE commande (
     telephoneClient   VARCHAR(20)  NOT NULL,
     adresseLivraison  VARCHAR(255) NOT NULL,
     ville             VARCHAR(60)  NOT NULL,
-    modePaiement      ENUM('Paiement à la livraison','Virement bancaire','D17 / e-Dinar') NOT NULL,
+    modePaiement      ENUM('Paiement à la livraison','Carte bancaire','Virement bancaire','D17 / e-Dinar') NOT NULL, -- carte : simulation, aucun numéro de carte n'est enregistré
     sousTotal         DECIMAL(10,2) NOT NULL,
     fraisLivraison    DECIMAL(10,2) NOT NULL DEFAULT 0,
     total             DECIMAL(10,2) NOT NULL,

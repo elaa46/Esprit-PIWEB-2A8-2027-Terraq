@@ -115,6 +115,7 @@ $pageTitle = "Modifier ma commande";                                  // titre d
             <label for="modePaiement">Mode de paiement</label>
             <select id="modePaiement" name="modePaiement" data-rules="required">
                 <?php foreach (ECommerceController::modesPaiement() as $mode): ?>
+                    <?php if ($mode === 'Carte bancaire' && $commande['modePaiement'] !== 'Carte bancaire') continue; ?> <!-- la carte se saisit seulement au moment de la commande -->
                     <option <?php echo $donnees['modePaiement'] === $mode ? 'selected' : ''; ?>><?php echo e($mode); ?></option>
                 <?php endforeach; ?>
             </select>

@@ -8,6 +8,9 @@ require_once __DIR__ . '/../models/Produit.php';                      // modèle
 
 class ProduitController
 {
+    // Règle d'affichage : à partir de ce stock, la carte produit affiche « Plus que N » (incite à commander)
+    const STOCK_FAIBLE = 15;
+
     // Catégories possibles (identiques à l'ENUM de la table produit)
     public static function categories()
     {
@@ -15,7 +18,7 @@ class ProduitController
     }
 
     // Offres visibles par les clients, avec recherche, tri et filtre bio (jointure produit -> vendeur)
-    public function listerOffres($recherche = '', $tri = 'recent', $bioSeulement = false)
+    public function listerOffres($recherche = '', $tri = 'recent', $bioSeulement = false, $categorie = '')
     {
         $sql = "SELECT p.*, v.ferme, v.ville
                 FROM produit p JOIN vendeur v ON v.idVendeur = p.idVendeur
@@ -28,6 +31,10 @@ class ProduitController
         }
         if ($bioSeulement) {
             $sql .= " AND p.bio = 1";                                 // filtre bio
+        }
+        if (in_array($categorie, self::categories(), true)) {         // filtre catégorie (seulement une valeur de la liste)
+            $sql .= " AND p.categorie = :cat";
+            $params['cat'] = $categorie;
         }
 
         switch ($tri) {                                               // valeurs fixes : pas d'injection possible

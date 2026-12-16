@@ -249,6 +249,7 @@ img {
 
 .nav-links a {
     display: inline-flex; /* type d'affichage */
+    white-space: nowrap; /* « Top ventes » reste sur une ligne */
     align-items: center; /* alignement vertical des enfants */
     gap: 6px; /* espace entre les éléments */
     padding: 10px 14px; /* marge intérieure */
@@ -2113,4 +2114,291 @@ textarea:focus {
 .auth-switch a {
     color: var(--vert-700); /* couleur du texte */
     font-weight: 700; /* épaisseur du texte */
+}
+
+/* =========================================================
+   13. Tunnel de commande (commande.php, confirmation.php)
+   ========================================================= */
+
+/* Étapes : Panier → Livraison & paiement → Confirmation */
+.steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+    color: var(--gris);
+}
+.steps li { display: flex; align-items: center; gap: 8px; }
+.steps li span {                          /* la pastille numérotée */
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--sable);
+    color: var(--vert-900);
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+.steps a { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+.steps a:hover { color: var(--vert-900); }
+.steps .done span { background: var(--vert-100); color: var(--vert-700); }
+.steps .current { color: var(--vert-900); font-weight: 700; }
+.steps .current span { background: var(--vert-900); color: var(--blanc); }
+
+.checkout-main { display: grid; gap: 20px; min-width: 0; }
+.checkout-block h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 1.25rem;
+}
+.block-num {                              /* numéro du bloc (1, 2, 3) : l'ordre de remplissage compte */
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: var(--vert-50);
+    color: var(--vert-700);
+    font-size: 0.9rem;
+}
+.summary h2 { font-size: 1.25rem; margin-bottom: 18px; }
+
+/* Coordonnées venues du compte */
+.from-account {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: -4px 0 14px;
+    font-size: 0.9rem;
+    color: var(--vert-700);
+}
+.from-account a { color: var(--vert-900); font-weight: 700; }
+.coord-details > summary {                /* résumé cliquable quand tout est déjà connu */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 18px;
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon-s);
+    background: var(--vert-50);
+    cursor: pointer;
+    list-style: none;
+}
+.coord-details > summary::-webkit-details-marker { display: none; }
+.coord-details[open] > summary { display: none; }   /* ouvert : on montre directement les champs */
+.coord-recap { display: grid; gap: 2px; min-width: 0; }
+.coord-recap span { color: var(--gris); font-size: 0.9rem; overflow-wrap: anywhere; }
+.coord-edit { display: flex; align-items: center; gap: 6px; color: var(--vert-700); font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
+input[readonly] { background: var(--vert-50); color: var(--gris); }
+
+.delivery-note {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: var(--gris);
+}
+.delivery-note strong { color: var(--vert-700); }
+
+/* Tuiles des modes de paiement (de vrais boutons radio, stylés) */
+.pay-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2 x 2 (4 en ligne sur grand écran, voir plus bas) */
+    gap: 10px;
+    margin-bottom: 18px;
+}
+.pay-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1.5px solid var(--bordure);
+    border-radius: var(--rayon-s);
+    background: var(--blanc);
+    cursor: pointer;
+    transition: border-color var(--rapide), background var(--rapide), box-shadow var(--rapide);
+}
+.pay-tile:hover { border-color: var(--vert-600); }
+.pay-tile input { position: absolute; opacity: 0; }       /* le rond est caché, la tuile entière sert de bouton */
+.pay-tile:has(input:checked) {
+    border-color: var(--vert-900);
+    background: var(--vert-50);
+    box-shadow: 0 0 0 1px var(--vert-900);
+}
+.pay-tile:has(input:focus-visible) { outline: 3px solid var(--t-or-texte); outline-offset: 2px; }
+.pay-tile-ic {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--vert-50);
+    color: var(--vert-700);
+}
+.pay-tile:has(input:checked) .pay-tile-ic { background: var(--vert-900); color: var(--blanc); }
+.pay-tile-txt { display: grid; gap: 2px; }
+.pay-tile-txt strong { font-size: 0.95rem; color: var(--vert-900); }
+.pay-tile-txt small { font-size: 0.8rem; color: var(--gris); }
+
+.pay-panel { margin: 0; padding: 0; border: 0; min-width: 0; }
+.pay-panel[hidden] { display: none; }
+
+/* Carte : aperçu + champs côte à côte */
+.card-zone {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* carte à côté des champs, ou au-dessus si c'est étroit */
+    gap: 24px;
+    align-items: start;
+}
+.card-visual {
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 1.586;                    /* format réel d'une carte bancaire */
+    padding: 20px;
+    border-radius: 18px;
+    color: var(--blanc);
+    background: linear-gradient(135deg, var(--vert-700), var(--vert-900));
+    box-shadow: 0 18px 36px rgba(30, 58, 43, 0.28);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-family: var(--font-titre);
+    transition: background var(--normal) var(--ease-out);
+}
+.card-visual[data-brand="mastercard"] { background: linear-gradient(135deg, #3A2A1C, var(--t-or-texte)); }
+.card-visual[data-brand="americanexpress"] { background: linear-gradient(135deg, #20465A, #1E3A2B); }
+.cv-top { display: flex; justify-content: space-between; align-items: center; }
+.cv-chip { width: 40px; height: 30px; border-radius: 7px; background: linear-gradient(135deg, #E9D7A8, #BFA06A); }
+.cv-brand { font-weight: 800; font-size: 1rem; letter-spacing: 0.02em; }
+.cv-number { font-size: 1.25rem; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cv-bottom { display: flex; justify-content: space-between; gap: 12px; }
+.cv-bottom span { display: grid; gap: 2px; min-width: 0; }
+.cv-bottom small { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.8; font-family: var(--font-texte); }
+.cv-bottom b { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.form-row-tight { gap: 14px; }
+
+/* Cartes de test */
+.test-cards {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border: 1px dashed var(--bordure);
+    border-radius: var(--rayon-s);
+    background: var(--creme);
+}
+.test-cards p { margin: 0 0 10px; font-size: 0.88rem; color: var(--gris); }
+.test-cards p strong { color: var(--vert-900); }
+.test-cards-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.test-card {
+    display: grid;
+    gap: 2px;
+    padding: 8px 12px;
+    border: 1px solid var(--bordure);
+    border-radius: 10px;
+    background: var(--blanc);
+    font: inherit;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    color: var(--vert-900);
+    cursor: pointer;
+}
+.test-card:hover { border-color: var(--vert-700); }
+.test-card small { color: var(--vert-700); font-weight: 700; }
+.test-card.is-refused small { color: var(--rouge); }
+
+/* D17, virement, espèces */
+.pay-howto { margin: 4px 0 0; padding-left: 20px; color: var(--gris); font-size: 0.92rem; line-height: 1.7; }
+.pay-howto strong { color: var(--vert-900); }
+.rib-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding: 16px 18px;
+    border-radius: var(--rayon-s);
+    background: var(--vert-50);
+    border: 1px solid var(--vert-100);
+}
+.rib-box > div { display: grid; gap: 4px; min-width: 0; }
+.rib-box small { color: var(--gris); font-size: 0.82rem; }
+.rib-value { font-size: 1.15rem; color: var(--vert-900); font-variant-numeric: tabular-nums; letter-spacing: 0.03em; }
+.pay-cash { display: flex; align-items: center; gap: 12px; margin: 0; padding: 16px 18px; border-radius: var(--rayon-s); background: var(--vert-50); color: var(--vert-900); }
+.secure-note { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; font-size: 0.85rem; color: var(--gris); }
+.pay-submit { margin-top: 16px; }
+
+/* Confirmation : instructions selon le mode de paiement */
+.next-box {
+    margin-top: 16px;
+    padding: 18px 20px;
+    border-radius: var(--rayon);
+    background: var(--vert-50);
+    border: 1px solid var(--vert-100);
+    text-align: left;
+}
+.next-box h2 { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; margin-bottom: 8px; }
+.next-box p { margin: 0 0 6px; color: var(--gris); }
+.next-box .rib-value { display: block; margin: 6px 0; }
+
+@media (max-width: 960px) {
+    .cart-layout { grid-template-columns: minmax(0, 1fr); }
+    .summary { position: static; }
+    .card-visual { max-width: 320px; }
+}
+@media (max-width: 520px) {
+    .rib-box { flex-direction: column; align-items: flex-start; }
+    .cv-number { font-size: 1.05rem; }
+    .steps { gap: 8px 16px; font-size: 0.82rem; }
+}
+
+/* =========================================================
+   14. Boutique : catégories et stock faible
+   ========================================================= */
+.cat-chips {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 14px;
+    overflow-x: auto;                  /* sur téléphone : on fait défiler les catégories */
+    scrollbar-width: none;
+    padding-bottom: 2px;
+}
+.cat-chips a {
+    flex: none;
+    padding: 9px 16px;
+    border: 1px solid var(--bordure);
+    border-radius: 999px;
+    background: var(--blanc);
+    color: var(--vert-900);
+    font-weight: 600;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background var(--rapide), border-color var(--rapide);
+}
+.cat-chips a:hover { border-color: var(--vert-700); }
+.cat-chips a[aria-current="page"] { background: var(--vert-900); border-color: var(--vert-900); color: var(--blanc); }
+
+.stock-low {                           /* « Plus que 15 kg » en bas à gauche de la photo */
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--blanc);
+    color: var(--t-or-texte);
+    font-size: 0.78rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(28, 31, 28, 0.12);
+}
+@media (min-width: 1180px) {
+    .pay-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* assez de place : les 4 modes sur une ligne */
 }

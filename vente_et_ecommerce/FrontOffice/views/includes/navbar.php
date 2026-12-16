@@ -37,10 +37,8 @@ $liens = [                                                            // page =>
             <!-- liens qui dépendent de la session (rôle lu côté serveur) -->
             <?php if (AuthController::hasRole('admin')): ?> <!-- affiché seulement si la condition est vraie -->
                 <a href="<?php echo BO_URL; ?>"><?php echo icon('dashboard', 18); ?> Administration</a> <!-- lien -->
-                <a href="<?php echo FO_URL; ?>deconnexion.php"><?php echo icon('logout', 18); ?> Déconnexion</a> <!-- lien -->
             <?php elseif (AuthController::isAuthenticated()): ?> <!-- sinon, si... -->
-                <a href="<?php echo FO_URL; ?>mon-espace.php" class="<?php echo $pageActive === 'mon-espace' ? 'active' : ''; ?>"><?php echo icon('user', 18); ?> <?php echo e($_SESSION['username']); ?></a> <!-- lien -->
-                <a href="<?php echo FO_URL; ?>deconnexion.php"><?php echo icon('logout', 18); ?> Déconnexion</a> <!-- lien -->
+                <a href="<?php echo FO_URL; ?>mon-espace.php" class="<?php echo $pageActive === 'mon-espace' ? 'active' : ''; ?>"><?php echo icon('user', 18); ?> Mon espace</a> <!-- le nom et la déconnexion sont déjà dans la barre TERRAQ au-dessus -->
             <?php else: ?> <!-- sinon -->
                 <a href="<?php echo FO_URL; ?>connexion.php" class="<?php echo $pageActive === 'connexion' ? 'active' : ''; ?>"><?php echo icon('user', 18); ?> Connexion</a> <!-- lien -->
             <?php endif; ?> <!-- fin de la condition -->
