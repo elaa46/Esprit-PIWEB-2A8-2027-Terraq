@@ -15,6 +15,10 @@ $similaires = $produitC->produitsSimilaires($produit['categorie'], $produit['idP
 $enStock = $produit['stock'] > 0;
 $initiales = strtoupper(mb_substr($produit['ferme'], 0, 1) . mb_substr(strrchr(' ' . $produit['ferme'], ' '), 1, 1));
 
+// Liaison avec le module Produit et Catégorie : adresse de son API JSON (lue par infos-catalogue.js)
+require_once __DIR__ . '/../../../assets/terraq.php';                // terraqUrl() : marche quel que soit le dossier
+$apiCatalogue = terraqUrl('produit_et_categorie/api.php');
+
 $pageTitle = $produit['nom'];  // titre de l'onglet
 ?>
 <!DOCTYPE html>
@@ -55,7 +59,7 @@ $pageTitle = $produit['nom'];  // titre de l'onglet
                 </div>
                 <div><span>Origine</span><strong><?php echo e($produit['ville']); ?>, Tunisie</strong></div>
                 <div><span>Livraison</span><strong>24 à 72h</strong></div>
-                <div><span>Paiement</span><strong>À la livraison / D17</strong></div>
+                <div><span>Paiement</span><strong>Carte, D17, virement ou à la livraison</strong></div>
             </div>
 
             <?php if ($enStock): ?> <!-- affiché seulement si la condition est vraie -->
@@ -82,6 +86,11 @@ $pageTitle = $produit['nom'];  // titre de l'onglet
                     <span class="muted"><?php echo icon('pin', 14); ?> <?php echo e($produit['ville']); ?> · Vendu par <?php echo e($produit['nomVendeur']); ?></span> <!-- élément « muted » -->
                 </div>
             </div>
+
+            <!-- Liaison : encadré « Infos du catalogue », caché au départ.
+                 infos-catalogue.js appelle l'API du module Produit et Catégorie et le remplit.
+                 Si l'API ne répond pas ou ne connaît pas le produit, il reste caché : la boutique marche seule. -->
+            <aside class="terraq-encadre" data-infos-catalogue data-api="<?php echo e($apiCatalogue); ?>" data-nom="<?php echo e($produit['nom']); ?>" aria-labelledby="titre-infos-catalogue" hidden></aside>
         </div>
     </section> <!-- fin de section -->
 
@@ -101,6 +110,7 @@ $pageTitle = $produit['nom'];  // titre de l'onglet
 <?php require_once "includes/footer.php"; ?> <!-- bloc commun « footer » -->
 
 <?php require_once "includes/scripts.php"; ?> <!-- bloc commun « scripts » -->
+<script src="<?php echo ASSETS_URL; ?>js/infos-catalogue.js?v=<?php echo filemtime(__DIR__ . '/assets/js/infos-catalogue.js'); ?>"></script> <!-- liaison avec le catalogue (fichier .js : la CSP interdit le JS inline) -->
 
 </body>
 

@@ -91,6 +91,22 @@ class ProduitController
         return $req->fetch();                                         // la ligne, ou false
     }
 
+    // ---------- READ : un produit VISIBLE à partir de son nom exact (utilisé par l'API, api.php) ----------
+    // Le nom vient d'un autre module (la boutique) : requête préparée, jamais de concaténation.
+    // On ne sélectionne que les colonnes utiles : ni le stock, ni le prix, ni les produits cachés.
+    public function chercherParNom($nom)
+    {
+        $req = config::getConnexion()->prepare(
+            "SELECT p.idProduit, p.nom, p.origine, p.bio, p.moisDebut, p.moisFin,
+                    c.nom AS nomCategorie, c.couleur
+             FROM produit p JOIN categorie c ON c.idCategorie = p.idCategorie
+             WHERE p.nom = :nom AND p.visible = 1
+             LIMIT 1"
+        );                                                            // jointure produit -> catégorie
+        $req->execute(['nom' => $nom]);                               // la valeur est envoyée à part (anti injection SQL)
+        return $req->fetch();                                         // la ligne, ou false si aucun produit
+    }
+
     // ---------- READ : autres produits visibles de la même catégorie ----------
     public function produitsSimilaires($idCategorie, $idExclu, $limite = 4)
     {

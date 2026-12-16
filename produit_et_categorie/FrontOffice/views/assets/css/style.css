@@ -2016,3 +2016,8 @@ textarea:focus {
 /* ---------- Cibles tactiles (WCAG 2.5.8 : au moins 24 px de haut) ---------- */
 .cat-label { min-height: 24px; }                                  /* nom de catégorie cliquable (20 px avant) */
 .product-body h3 a { display: inline-block; min-height: 24px; }   /* titre du produit cliquable (23 px avant) */
+
+/* ---------- Liaison avec la boutique (module Vente) : bouton « Acheter » des cartes ---------- */
+.card-actions { display: flex; gap: 8px; }
+.add-btn-shop { background: var(--vert-50); color: var(--vert-900); border: 1px solid var(--vert-100); }
+.add-btn-shop:hover { background: var(--vert-100); transform: none; border-radius: 16px; } /* pas de rotation : l'icône panier reste droite */

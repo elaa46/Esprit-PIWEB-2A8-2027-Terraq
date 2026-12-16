@@ -17,7 +17,10 @@ $deSaison = ProduitController::estDeSaison($p['moisDebut'], $p['moisFin'], (int)
         <span class="origine"><?php echo icon('pin', 14); ?> <?php echo e($p['origine']); ?></span> <!-- élément « origine » -->
         <div class="product-foot"> <!-- bloc « product-foot » -->
             <span class="price"><?php echo prix($p['prix']); ?> <small>/ <?php echo e($p['unite']); ?></small></span> <!-- élément « price » -->
-            <a href="produit.php?id=<?php echo $p['idProduit']; ?>" class="add-btn" aria-label="Voir <?php echo e($p['nom']); ?>"><?php echo icon('arrow', 20); ?></a> <!-- lien -->
+            <span class="card-actions"> <!-- deux petits boutons ronds -->
+                <a href="<?php echo e(lienBoutique($p['nom'])); ?>" class="add-btn add-btn-shop" aria-label="Acheter <?php echo e($p['nom']); ?> dans la boutique" title="Acheter dans la boutique"><?php echo icon('basket', 18); ?></a> <!-- liaison vers la boutique (module Vente) -->
+                <a href="produit.php?id=<?php echo $p['idProduit']; ?>" class="add-btn" aria-label="Voir <?php echo e($p['nom']); ?>"><?php echo icon('arrow', 20); ?></a> <!-- lien -->
+            </span>
         </div>
     </div>
 </article> <!-- fin de article -->
