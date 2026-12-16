@@ -105,6 +105,20 @@
     background: var(--t-or-texte); color: #fff; font: 700 12px var(--t-font-texte); text-decoration: none; cursor: pointer;
 }
 .terraq-bar__btn:hover { background: var(--t-or-survol); color: #fff; text-decoration: none; }
+.terraq-bar__links { min-width: 0; }   /* autorise la zone des liens à rétrécir au lieu de pousser la page */
+
+/* Téléphone (≤ 720 px) : la barre passe sur 2 lignes pour ne jamais déborder
+   ligne 1 = logo + compte, ligne 2 = liens des modules (défilement horizontal interne) */
+@media (max-width: 720px) {
+    .terraq-bar__inner { flex-wrap: wrap; gap: 6px 12px; padding: 8px 16px; }
+    .terraq-bar__links { order: 3; flex: 1 0 100%; }          /* 2e ligne, toute la largeur */
+    .terraq-bar__compte { min-width: 0; }
+    .terraq-bar__user {
+        display: inline-block; max-width: 38vw;                 /* nom long coupé avec « … » */
+        overflow: hidden; text-overflow: ellipsis; vertical-align: middle;
+    }
+    .terraq-bar__role { display: none; }                        /* le rôle reste visible sur ordinateur */
+}
 
 /* ---------- 3. Lien « Portail TERRAQ » (menus des BackOffices) ---------- */
 .terraq-portal-link {
