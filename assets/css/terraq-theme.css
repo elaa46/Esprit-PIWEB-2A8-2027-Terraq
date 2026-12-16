@@ -329,3 +329,47 @@
         scroll-behavior: auto !important;
     }
 }
+
+/* ---------- 7. Encadré d'informations venues d'un autre module (ex : « Infos du catalogue » dans la boutique) ---------- */
+.terraq-encadre {
+    margin-top: 18px;
+    padding: 18px 20px;
+    border: 1px solid var(--t-bordure);
+    border-radius: var(--t-rayon-s);
+    background: var(--t-vert-50);
+    font-family: var(--t-font-texte);
+    color: var(--t-texte);
+}
+.terraq-encadre[hidden] { display: none; }
+.terraq-encadre__titre {
+    margin: 0 0 10px;
+    font-family: var(--t-font-titre);
+    font-size: 1rem;
+    color: var(--t-vert-900);
+}
+.terraq-encadre__badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.terraq-encadre__texte { margin: 0 0 10px; color: var(--t-gris); }
+.terraq-encadre__texte strong { color: var(--t-texte); }
+.terraq-encadre__lien { color: var(--t-vert-700); font-weight: 700; text-decoration: none; }
+.terraq-encadre__lien:hover { text-decoration: underline; }
+.terraq-pastille {                       /* petite étiquette arrondie ; --pastille = couleur de la catégorie */
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: var(--t-pilule);
+    background: var(--t-blanc);
+    border: 1px solid var(--pastille, var(--t-vert-700));
+    color: var(--t-texte);
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+.terraq-pastille::before {               /* point de la couleur de la catégorie */
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--pastille, var(--t-vert-700));
+}
+.terraq-pastille--bio { --pastille: var(--t-vert-600); }
+.terraq-pastille--saison { --pastille: var(--t-or-texte); }
