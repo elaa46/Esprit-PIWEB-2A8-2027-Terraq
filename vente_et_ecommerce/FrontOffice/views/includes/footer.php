@@ -3,9 +3,9 @@
     <div class="footer-inner"> <!-- bloc « footer-inner » -->
         <!-- présentation -->
         <div class="footer-brand"> <!-- bloc « footer-brand » -->
-            <a href="<?php echo FO_URL; ?>home.php" class="logo logo-light"> <!-- lien -->
-                <span class="logo-mark"><?php echo icon('leaf', 22); ?></span> <!-- élément « logo-mark » -->
-                <span>TERRAQ <em>Market</em></span>
+            <a href="<?php echo FO_URL; ?>home.php" class="logo logo-light terraq-marque terraq-marque--clair"> <!-- lien -->
+                <span class="terraq-marque__t" aria-hidden="true">T</span> <!-- marque commune TERRAQ (même « T » dans tous les modules) -->
+                <span>TERRAQ · Boutique</span>
             </a>
             <p>Les produits de nos fermes tunisiennes, vendus directement par ceux qui les cultivent.</p> <!-- paragraphe -->
         </div>
@@ -32,5 +32,5 @@
             <p><?php echo icon('clock', 16); ?> 24 à 72h partout en Tunisie</p> <!-- paragraphe -->
         </div>
     </div>
-    <p class="footer-copy">© <?php echo date('Y'); ?> TERRAQ Market · Module Vente &amp; E-Commerce · Projet Technologies Web – Esprit School of Engineering</p> <!-- paragraphe -->
+    <p class="footer-copy">© <?php echo date('Y'); ?> TERRAQ · Boutique · Module Vente &amp; E-Commerce · Projet Technologies Web – Esprit School of Engineering</p> <!-- paragraphe -->
 </footer> <!-- fin de footer -->

@@ -131,7 +131,7 @@ $pageTitle = "Accueil";  // titre de l'onglet
                 <div>
                     <span class="eyebrow" style="color: var(--or-clair)"><?php echo icon('trophy', 16); ?> Classement</span> <!-- élément « eyebrow » -->
                     <h2>Les produits préférés de nos clients</h2> <!-- titre de section -->
-                    <p>Huile d'olive, miel, tomates... Découvrez les produits les plus vendus sur TERRAQ Market cette saison.</p> <!-- paragraphe -->
+                    <p>Huile d'olive, miel, tomates... Découvrez les produits les plus vendus sur la boutique TERRAQ cette saison.</p> <!-- paragraphe -->
                     <a href="meilleures-ventes.php" class="btn btn-or">Voir les meilleures ventes <?php echo icon('arrow', 18); ?></a> <!-- lien en forme de bouton -->
                 </div>
                 <img src="<?php echo IMG_URL; ?>etal.jpg" alt="Étal de légumes frais au marché" loading="lazy"> <!-- image (alt = texte pour l'accessibilité) -->

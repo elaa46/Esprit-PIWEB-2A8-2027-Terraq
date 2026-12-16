@@ -21,9 +21,9 @@ $liens = [                                                            // page =>
 <!-- Navbar Start -->
 <header class="navbar" id="navbar"> <!-- en-tête -->
     <div class="nav-inner"> <!-- bloc « nav-inner » -->
-        <a href="<?php echo FO_URL; ?>home.php" class="logo" aria-label="TERRAQ Market - accueil"> <!-- lien -->
-            <span class="logo-mark"><?php echo icon('leaf', 22); ?></span> <!-- élément « logo-mark » -->
-            <span>TERRAQ <em>Market</em></span>
+        <a href="<?php echo FO_URL; ?>home.php" class="logo terraq-marque" aria-label="Boutique TERRAQ - accueil"> <!-- lien -->
+            <span class="terraq-marque__t" aria-hidden="true">T</span> <!-- marque commune TERRAQ (même « T » dans tous les modules) -->
+            <span>Boutique</span>
         </a>
 
         <nav class="nav-links" id="navLinks" aria-label="Navigation principale"> <!-- navigation -->

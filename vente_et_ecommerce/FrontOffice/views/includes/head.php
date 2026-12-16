@@ -1,10 +1,10 @@
 <!-- ========== includes/head.php : contenu du <head> commun (Étape 3 de l'atelier) ========== -->
 <meta charset="UTF-8"> <!-- encodage des accents -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- affichage sur téléphone -->
-<meta name="description" content="TERRAQ Market - produits agricoles tunisiens vendus directement par les agriculteurs."> <!-- résumé pour les moteurs de recherche -->
+<meta name="description" content="TERRAQ Boutique - produits agricoles tunisiens vendus directement par les agriculteurs."> <!-- résumé pour les moteurs de recherche -->
 
 <!-- titre de l'onglet : $pageTitle est défini par la page appelante -->
-<title><?php echo e($pageTitle ?? 'TERRAQ Market'); ?> · TERRAQ Market</title>
+<title><?php echo e($pageTitle ?? 'Boutique'); ?> · TERRAQ Boutique</title>
 
 <!-- Google Web Fonts : Plus Jakarta Sans (titres) + DM Sans (texte) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
