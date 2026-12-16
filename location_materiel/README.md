@@ -2,6 +2,19 @@
 
 Les agriculteurs et les clients louent du **matériel agricole** (tracteurs, drones, irrigation, récolte, outils) pour une période donnée. L'administrateur gère le matériel et les locations.
 
+## Architecture MVC
+
+| Couche | Dossier | Fichiers principaux |
+|--------|---------|---------------------|
+| **Modèle** | `models/` | `Materiel.php`, `Location.php` |
+| **Vue** | `views/` | `views/front/` (`catalogue`, `louer`, `mes-locations`), `views/back/` (`dashboard`, `materiels`, `materiel`, `locations`, `location`), `views/includes/`, `views/assets/` |
+| **Contrôleur** | `controllers/` | `MaterielController.php`, `LocationController.php` |
+
+- Points d'entrée : `index.php` (FrontOffice) et `admin.php` (BackOffice) · configuration : `config.php`
+- **Entités liées par jointure** : **Matériel** (1) → **Location** (N), clé étrangère `location.idMateriel` → `materiel.idMateriel`
+- Base de données : `terraq_location` (script `database/terraq_location.sql`)
+- **Auteur** : *à compléter* — dans l'historique, le module est ajouté par `f92083f` (fichiers envoyés par les membres) puis reconstruit en MVC dans `d3a22fb`.
+
 ## Les deux entités (jointure)
 
 | Matériel (`materiel`) | Location (`location`) |

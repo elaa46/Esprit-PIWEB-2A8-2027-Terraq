@@ -4,6 +4,19 @@
 >
 > Topics : `esprit-school-of-engineering` `academic-project` `esprit-piweb` `2026-2027` `php` `mvc`
 
+## Architecture MVC
+
+| Couche | Dossier | Fichiers principaux |
+|--------|---------|---------------------|
+| **Modèle** | `FrontOffice/models/` | `Utilisateur.php`, `Role.php` |
+| **Vue** | `FrontOffice/views/` et `BackOffice/views/` | FrontOffice : `inscription.php`, `connexion.php`, `profil.php`, `profil-modifier.php`, `mot-de-passe-oublie.php`, `reinitialiser.php` · BackOffice : `pages/` (utilisateurs, rôles, journal, tableau de bord) |
+| **Contrôleur** | `FrontOffice/controllers/` et `BackOffice/controllers/` | `UtilisateurController.php`, `RoleController.php`, `AuthController.php`, `JournalController.php` · `UtilisateurAdminController.php`, `RoleAdminController.php`, `JournalAdminController.php`, `DashboardController.php` |
+
+- Points d'entrée : `index.php` (FrontOffice) et `BackOffice/index.php` · configuration : `config.php` · sécurité : `Securite.php`
+- **Entités liées par jointure** : **Rôle** (1) → **Utilisateur** (N), clé étrangère `utilisateur.idRole` → `role.idRole` (et Rôle ↔ Permission par `role_permission`)
+- Base de données : `terraq_utilisateurs` (script `database/terraq_utilisateurs.sql`)
+- **Auteur** : *à compléter* — dans l'historique, le module arrive avec le commit initial `7e2ef83` (Ala Ben Salah, 29/11) ; la répartition des parties est dans [`EQUIPE.md`](EQUIPE.md).
+
 ## Table des matières
 - [Overview](#overview)
 - [Features](#features)

@@ -1,5 +1,18 @@
 # Gestion Agricole — Esprit School of Engineering
 
+## Architecture MVC
+
+| Couche | Dossier | Fichiers principaux |
+|--------|---------|---------------------|
+| **Modèle** | `model/` | `Exploitation.php`, `Parcelle.php`, `User.php` |
+| **Vue** | `view/` | `view/farmer/` (espace agriculteur), `view/admin/` (BackOffice), `view/shared/` (en-tête, menu), `view/assets/` (CSS, JS) |
+| **Contrôleur** | `controller/` | `ExploitationController.php`, `ParcelleController.php`, `DashboardController.php`, `ReportsController.php`, `AuthController.php`, `UserController.php` |
+
+- Point d'entrée : `index.php` · connexion à la base : `config/`
+- **Entités liées par jointure** : **Exploitation** (1) → **Parcelle** (N), clé étrangère `parcelle.exploitation_id` → `exploitation.id`
+- Base de données : `gestion_agricole` (script `database.sql`)
+- **Auteur** : Rayen Chihaoui (`rayenchihaoui7`) — preuves dans l'historique : `38f0206` (envoi du module, 02/12), `a06bad6` (description de la tâche, 07/12) ; intégration dans TERRAQ : `f92083f`.
+
 ## Overview
 
 Gestion Agricole est une application web pédagogique développée dans le contexte de **Esprit School of Engineering**. Elle aide un agriculteur à organiser une exploitation en plusieurs parcelles et à consulter, pour chacune, la culture, la surface, le périmètre et le type de sol. L'application comprend aussi la gestion des utilisateurs, l'authentification et deux rôles : administrateur et agriculteur.

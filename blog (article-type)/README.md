@@ -38,6 +38,19 @@ Les points d'entrée PHP à la racine sont indispensables au démarrage de l'app
 
 Lire `Config/INSTALLATION.md` pour installer sur XAMPP.
 
+## Architecture MVC
+
+| Couche | Dossier | Fichiers principaux |
+|--------|---------|---------------------|
+| **Modèle** | `Model/` | `Article.php`, `TypeArticle.php`, `Blog.php`, `BlogSocial.php`, `User.php`, `Profile.php`, `Agriculture.php` |
+| **Vue** | `View/` | `blog.html`, `index.html`, `assistant.html`, `blog.js`, `blog-social.js`, `validation.js`, `blog.css`, `style.css` |
+| **Contrôleur** | `Controller/` | `BlogController.php`, `BlogSocialController.php`, `AuthController.php`, `UserController.php`, `ProfileController.php`, `AgricultureController.php` |
+
+- Points d'entrée : `router.php`, `bootstrap.php`, `admin.php` · configuration et scripts SQL : `Config/`
+- **Entités liées par jointure** : **Type d'article** (1) → **Article** (N), clé étrangère `articles.type_id` → `types_articles.id`
+- Base de données : `terraq` (scripts `Config/blog.sql`, `Config/schema.sql`)
+- **Auteur** : Narto7 — preuves dans l'historique : `f2a79ab`, `2bcea5f`, `609d072` (30/11) et `1ce5193` (01/12, branche `fix/blog-crud-validation`) ; intégration dans TERRAQ : `1d37a19`.
+
 ## Intégration TERRAQ
 
 - Le blog tourne maintenant **dans XAMPP** comme les autres modules : `.htaccess` envoie toutes les requêtes vers `router.php`, et les chemins des pages et du JavaScript sont relatifs (plus besoin du port 3081, qui reste possible avec `Demarrer-TERRAQ-PHP.cmd`).
