@@ -672,7 +672,7 @@ textarea:focus {
     cursor: pointer; /* forme du curseur */
 }
 
-.checkbox input { width: 18px; height: 18px; accent-color: var(--vert-700); }
+.checkbox input { width: 24px; height: 24px; accent-color: var(--vert-700); } /* 24 px : taille minimale d'une cible tactile (WCAG 2.5.8) */
 
 .color-row {
     display: flex; /* type d'affichage */
@@ -990,3 +990,7 @@ main {
     main { animation: none; }
     .stat-card:hover { transform: none; }
 }
+
+/* ---------- Cibles tactiles (WCAG 2.5.8 : au moins 24 × 24 px) ---------- */
+input[type="file"] { min-height: 44px; padding: 8px 0; }  /* le bouton « Choisir un fichier » était haut de 22 px */
+.breadcrumb a { display: inline-block; padding: 4px 0; }   /* liens du fil d'Ariane : 17 px → 25 px de haut */

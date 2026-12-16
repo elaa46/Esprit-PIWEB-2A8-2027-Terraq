@@ -522,8 +522,8 @@ textarea:focus {
 }
 
 .checkbox input {
-    width: 20px; /* largeur */
-    height: 20px; /* hauteur */
+    width: 24px; /* largeur : 24 px = taille minimale d'une cible tactile (WCAG 2.5.8) */
+    height: 24px; /* hauteur */
     accent-color: var(--vert-700); /* couleur des cases à cocher */
 }
 
@@ -2010,3 +2010,7 @@ textarea:focus {
     color: var(--vert-700); /* couleur du texte */
     font-weight: 700; /* épaisseur du texte */
 }
+
+/* ---------- Cibles tactiles (WCAG 2.5.8 : au moins 24 px de haut) ---------- */
+.cat-label { min-height: 24px; }                                  /* nom de catégorie cliquable (20 px avant) */
+.product-body h3 a { display: inline-block; min-height: 24px; }   /* titre du produit cliquable (23 px avant) */
