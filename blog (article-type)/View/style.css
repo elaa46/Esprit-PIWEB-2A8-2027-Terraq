@@ -6,3 +6,5 @@ button:disabled{opacity:.6;cursor:wait}.demo-tag{white-space:normal}#ai-status{d
 /* Accessibilité (audit P2-9) : dans ce fichier, les textes de 8 à 11 px sont passés à 12 px minimum
    et les gris/verts trop clairs utilisent --t-gris, --t-vert-600, --t-vert-700 du thème commun (contraste ≥ 4,5:1). */
 .terraq-marque small, .sidebar-bottom small { font-size: 12px; }   /* <small> est réduit par le navigateur : on le garde à 12 px */
+/* Focus clavier (audit P2-5) : le champ du chat n'a pas de contour (outline:0), on entoure donc tout le formulaire */
+.chat-form:focus-within { outline: 3px solid var(--t-or-texte); outline-offset: 2px; }
