@@ -46,7 +46,8 @@ header('Referrer-Policy: same-origin');
 // ---------- Fonctions utiles ----------
 function e($v) { return htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 
-function asset($chemin) { return 'views/assets/' . $chemin; }
+// ?v=<date de modification> : le navigateur recharge le CSS/JS dès qu'il change (sinon il garde l'ancien en cache)
+function asset($chemin) { $f = __DIR__ . '/views/assets/' . $chemin; return 'views/assets/' . $chemin . (is_file($f) ? '?v=' . filemtime($f) : ''); }
 
 function dt($montant) { return number_format((float) $montant, 2, ',', ' ') . ' DT'; }
 
