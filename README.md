@@ -10,16 +10,18 @@ TERRAQ relie les agriculteurs tunisiens et les clients : gestion des exploitatio
 
 ## Features
 
-| Module | Dossier | Entités liées par jointure | Base de données | Réalisé par |
-|--------|---------|----------------------------|-----------------|-------------|
-| Gestion des exploitations | [`gestion_agricole/`](gestion_agricole/) | **Exploitation** (1) → **Parcelle** (N) | `gestion_agricole` | rayenchihaoui7 |
-| Pratiques durables | [`agriculture_durable/`](agriculture_durable/) | **Exploitation** (1) → **Pratique** (N) | `agriculture_durable` | mohamedaliselmi959 |
-| Registre des récoltes | [`registre_recoltes/`](registre_recoltes/) | **Catégorie** (1) → **Récolte** (N) | `terraq_recoltes` | *(à compléter)* |
-| Location de matériel | [`location_materiel/`](location_materiel/) | **Matériel** (1) → **Location** (N) | `terraq_location` | *(à compléter)* |
-| Catalogue | [`produit_et_categorie/`](produit_et_categorie/) | **Catégorie** (1) → **Produit** (N) | `terraq_catalogue` | rayen20007 |
-| Boutique | [`vente_et_ecommerce/`](vente_et_ecommerce/) | **Commande / E-Commerce** (1) → **Vente** (N) | `terraq_market` | elaa46 (Ala Ben Salah) |
-| Utilisateurs (**comptes communs**) | [`gestion_utilisateurs/`](gestion_utilisateurs/) | **Rôle** (1) → **Utilisateur** (N), Rôle (N) ↔ Permission (N) | `terraq_utilisateurs` | *(à compléter)* |
-| Blog | [`blog (article-type)/`](<blog (article-type)/>) | **Type** (1) → **Article** (N) | `terraq` | Narto7 |
+| Module | Dossier | Entités liées par jointure | Base de données | Réalisé par | Où est le MVC (Modèle · Vue · Contrôleur) |
+|--------|---------|----------------------------|-----------------|-------------|-------------------------------------------|
+| Gestion des exploitations | [`gestion_agricole/`](gestion_agricole/) | **Exploitation** (1) → **Parcelle** (N) | `gestion_agricole` | Rayen Chihaoui (`rayenchihaoui7`) | `model/` · `view/` · `controller/` |
+| Pratiques durables | [`agriculture_durable/`](agriculture_durable/) | **Exploitation** (1) → **Pratique** (N) | `agriculture_durable` | Mohamed Ali Selmi (`mohamedaliselmi959`) | `models/` · `views/` · `controllers/` (+ `core/`) |
+| Registre des récoltes | [`registre_recoltes/`](registre_recoltes/) | **Catégorie** (1) → **Récolte** (N) | `terraq_recoltes` | Ahmed Mhadhbi (`AhmedMT02`) | `models/` · `views/` · `controllers/` |
+| Location de matériel | [`location_materiel/`](location_materiel/) | **Matériel** (1) → **Location** (N) | `terraq_location` | *(à compléter)* | `models/` · `views/` · `controllers/` |
+| Catalogue | [`produit_et_categorie/`](produit_et_categorie/) | **Catégorie** (1) → **Produit** (N) | `terraq_catalogue` | Rayen Rabie (`rayen20007`) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
+| Boutique | [`vente_et_ecommerce/`](vente_et_ecommerce/) | **Commande** (1) → **Vente** (N) | `terraq_market` | Ala Ben Salah (`elaa46`) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
+| Utilisateurs (**comptes communs**) | [`gestion_utilisateurs/`](gestion_utilisateurs/) | **Rôle** (1) → **Utilisateur** (N), Rôle (N) ↔ Permission (N) | `terraq_utilisateurs` | *(à compléter)* | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
+| Blog | [`blog (article-type)/`](<blog (article-type)/>) | **Type** (1) → **Article** (N) | `terraq` | Narto7 | `Model/` · `View/` · `Controller/` |
+
+Les noms des dossiers MVC ne sont pas les mêmes partout (`model/`, `models/`, `Model/`…) : chaque membre a gardé ceux de son module, car les renommer casserait les chemins du code. Le tableau ci-dessus et la section **« Architecture MVC »** du README de chaque module donnent les vrais chemins et l'auteur, avec les commits qui le prouvent.
 
 Ce que chaque module doit avoir (mails des 16/11, 23/11 et 30/11) :
 - **CRUD** des deux entités liées par une **jointure**, en **FrontOffice** et **BackOffice** ;
@@ -60,6 +62,9 @@ Esprit-PIWEB-2A8-2027-Terraq/
 │   └── terraq_integration.sql ← toutes les bases en UN SEUL import
 ├── docs/
 │   ├── diagrammes/            ← diagrammes UML (cas d'utilisation, classes)
+│   ├── gestion_agricole/      ← description de la tâche (envoyée par le membre)
+│   ├── agriculture_durable/   ← explication du projet (envoyée par le membre)
+│   ├── PROGRESSION.md         ← ce qui a été fait chaque semaine, par module et par membre
 │   └── AUDIT_CONFORMITE.md    ← vérification de chaque module par rapport aux mails
 ├── gestion_agricole/          ← module Exploitations & Parcelles
 ├── agriculture_durable/       ← module Pratiques durables
@@ -124,18 +129,46 @@ Les diagrammes de **cas d'utilisation** et de **classes** sont dans [`docs/diagr
 
 ## Contributors
 
-| Membre (GitHub) | Module |
-|-----------------|--------|
-| rayenchihaoui7 | gestion_agricole |
-| mohamedaliselmi959 | agriculture_durable |
-| *(à compléter)* | registre_recoltes |
-| *(à compléter)* | location_materiel |
-| rayen20007 | produit_et_categorie |
-| elaa46 (Ala Ben Salah) | vente_et_ecommerce · intégration |
-| *(à compléter)* | gestion_utilisateurs |
-| Narto7 | blog |
+| Membre | GitHub | Module | Branche |
+|--------|--------|--------|---------|
+| Rayen Chihaoui | `rayenchihaoui7` | gestion_agricole | `module/exploitations` |
+| Mohamed Ali Selmi | `mohamedaliselmi959` | agriculture_durable | `module/pratiques` |
+| Ahmed Mhadhbi | `AhmedMT02` | registre_recoltes | `module/recoltes` |
+| *(à compléter)* | | location_materiel | `module/location` |
+| Rayen Rabie | `rayen20007` | produit_et_categorie | `module/produit-categorie` |
+| Ala Ben Salah | `elaa46` | vente_et_ecommerce · intégration (portail, thème, compte commun) | `module/vente` |
+| *(à compléter)* | | gestion_utilisateurs | `module/utilisateurs` |
+| Narto7 | `Narto7` | blog | `module/blog` |
 
 Les tâches sont suivies dans le **GitHub Project Board** : [TERRAQ – Project Board (PIWEB 2A8)](https://github.com/users/elaa46/projects/2) (Todo → In Progress → Done). Chaque tâche est une issue du dépôt.
+Le travail réalisé chaque semaine, module par module, est dans [`docs/PROGRESSION.md`](docs/PROGRESSION.md).
+
+## Organisation Git
+
+**Une branche par module.** Chaque membre travaille sur la branche de son module, jamais directement sur `main` :
+
+| Branche | Module |
+|---------|--------|
+| `module/exploitations` | gestion_agricole |
+| `module/pratiques` | agriculture_durable |
+| `module/recoltes` | registre_recoltes |
+| `module/location` | location_materiel |
+| `module/produit-categorie` | produit_et_categorie |
+| `module/vente` | vente_et_ecommerce |
+| `module/utilisateurs` | gestion_utilisateurs |
+| `module/blog` | blog (article-type) |
+| `module/theme-commun` | `assets/` (barre, thème, compte commun) |
+
+**Règles de travail**
+1. Avant de commencer : `git switch module/<nom>` puis `git pull`.
+2. Au moins **un commit par séance**, avec un message clair en français : `feat(module): ...`, `fix(module): ...`, `docs: ...`.
+3. Chacun commit avec **son propre compte GitHub** (`git config user.name` / `user.email`) : l'historique prouve qui a fait quoi.
+4. Plus de « Add files via upload » ni de fichiers .zip : on utilise `git add`, `git commit`, `git push`.
+5. On ne touche qu'aux fichiers de son module. `assets/` et `database/` sont modifiés seulement sur `module/theme-commun`.
+6. Quand une fonctionnalité marche, on fusionne la branche dans `main` (pull request ou `git merge`), après avoir testé le portail.
+7. Interdits : `git push --force`, `rebase` de branches déjà poussées, suppression de branches ou de commits.
+
+**Progression par semaine** : un tag annoté marque le dernier commit de chaque semaine (`semaine-48`, `semaine-49`, `semaine-50`…). Pour voir le dépôt tel qu'il était : `git switch --detach semaine-49`, puis `git switch main` pour revenir.
 
 ## Academic Context
 
