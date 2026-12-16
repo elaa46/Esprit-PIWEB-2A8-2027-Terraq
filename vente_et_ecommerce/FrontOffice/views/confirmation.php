@@ -28,6 +28,11 @@ $pageTitle = "Commande confirmée";  // titre de l'onglet
 <main id="contenu" class="container section"> <!-- contenu principal de la page -->
 
     <div class="success-box"> <!-- bloc « success-box » -->
+        <ol class="steps" aria-label="Étapes de la commande" style="justify-content:center"> <!-- étape 3 sur 3 -->
+            <li class="done"><span><?php echo icon('check', 14); ?></span> Panier</li>
+            <li class="done"><span><?php echo icon('check', 14); ?></span> Livraison &amp; paiement</li>
+            <li class="current" aria-current="step"><span>3</span> Confirmation</li>
+        </ol>
         <div class="check-anim"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div> <!-- bloc « check-anim » -->
         <h1 class="fade-in" style="--i:2">Merci <?php echo e(explode(' ', $commande['nomClient'])[0]); ?> !</h1> <!-- titre principal -->
         <p class="muted fade-in" style="--i:3">Votre commande a bien été enregistrée. Les vendeurs vont la préparer.</p> <!-- paragraphe -->
@@ -42,8 +47,27 @@ $pageTitle = "Commande confirmée";  // titre de l'onglet
                 </div>
             <?php endforeach; ?> <!-- fin de la boucle -->
             <div class="summary-line" style="margin-top:8px"><span>Livraison à</span><strong><?php echo e($commande['adresseLivraison'] . ', ' . $commande['ville']); ?></strong></div> <!-- bloc « summary-line » -->
-            <div class="summary-line"><span>Paiement</span><strong><?php echo e($commande['modePaiement']); ?></strong></div> <!-- bloc « summary-line » -->
+            <div class="summary-line"><span>Paiement</span><strong><?php echo e($_SESSION['paiementResume'][$commande['reference']] ?? $commande['modePaiement']); ?></strong></div> <!-- résumé gardé en session (ex : Visa •••• 4242), jamais le numéro complet -->
             <div class="summary-line summary-total"><span>Total</span><strong><?php echo prix($commande['total']); ?></strong></div> <!-- bloc « summary-line » -->
+        </div>
+
+        <!-- La suite dépend du mode de paiement choisi -->
+        <div class="next-box fade-in" style="--i:6">
+            <?php if ($commande['modePaiement'] === 'Virement bancaire'): ?>
+                <h2><?php echo icon('bank', 20); ?> Il reste à faire le virement</h2>
+                <p>Virez <strong><?php echo prix($commande['total']); ?></strong> sur ce RIB (exemple de démonstration) :</p>
+                <strong class="rib-value"><?php echo e(ECommerceController::RIB_BOUTIQUE); ?></strong>
+                <p>Motif du virement : <strong><?php echo e($commande['reference']); ?></strong>. La commande est préparée dès réception.</p>
+            <?php elseif ($commande['modePaiement'] === 'D17 / e-Dinar'): ?>
+                <h2><?php echo icon('phone', 20); ?> Validez le paiement dans D17</h2>
+                <p>Une demande de <strong><?php echo prix($commande['total']); ?></strong> vous attend dans l'application D17. Validez-la avec votre code.</p>
+            <?php elseif ($commande['modePaiement'] === 'Carte bancaire'): ?>
+                <h2><?php echo icon('check', 20); ?> Paiement accepté</h2>
+                <p>Votre carte a été débitée de <strong><?php echo prix($commande['total']); ?></strong> (simulation). La ferme prépare votre colis.</p>
+            <?php else: ?>
+                <h2><?php echo icon('cash', 20); ?> Paiement à la réception</h2>
+                <p>Préparez <strong><?php echo prix($commande['total']); ?></strong> en espèces pour le livreur. Il vous appelle avant de passer.</p>
+            <?php endif; ?>
         </div>
 
         <div class="hero-actions fade-in" style="--i:6; justify-content:center; margin-top:28px"> <!-- bloc « hero-actions » -->

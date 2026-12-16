@@ -25,10 +25,132 @@ class ECommerceController
         return ['En attente', 'Confirmée', 'Expédiée', 'Livrée', 'Annulée'];
     }
 
-    // Modes de paiement acceptés
+    // Modes de paiement acceptés (même liste que l'ENUM de la colonne commande.modePaiement)
     public static function modesPaiement()
     {
-        return ['Paiement à la livraison', 'Virement bancaire', 'D17 / e-Dinar'];
+        return ['Carte bancaire', 'D17 / e-Dinar', 'Virement bancaire', 'Paiement à la livraison'];
+    }
+
+    // RIB de la boutique affiché pour le virement (exemple de démonstration, ce compte n'existe pas)
+    const RIB_BOUTIQUE = '12 345 0001234567890 12';
+
+    // Cartes de test proposées sur la page de paiement (simulation : aucune banque n'est contactée)
+    public static function cartesDeTest()
+    {
+        return [
+            ['marque' => 'Visa',       'numero' => '4242 4242 4242 4242', 'resultat' => 'Acceptée'],
+            ['marque' => 'Mastercard', 'numero' => '5555 5555 5555 4444', 'resultat' => 'Acceptée'],
+            ['marque' => 'Visa',       'numero' => '4000 0000 0000 0002', 'resultat' => 'Refusée par la banque'],
+        ];
+    }
+
+    // ================= PRÉ-REMPLISSAGE DEPUIS LE COMPTE TERRAQ =================
+    // Le client est déjà connecté : on reprend ses coordonnées au lieu de les lui redemander.
+    // - nom, e-mail, téléphone, ville : compte commun (base terraq_utilisateurs)
+    // - adresse : sa dernière commande dans la boutique (le compte n'a pas de champ adresse)
+    public function coordonneesDuCompte()
+    {
+        $compte = function_exists('terraqCompte') ? terraqCompte() : null;    // compte connecté (ou null)
+        if (!$compte) {
+            return [];                                                        // visiteur : rien à pré-remplir
+        }
+        $donnees = [
+            'nomClient' => trim($compte['prenom'] . ' ' . $compte['nom']),
+            'emailClient' => $compte['email'],
+        ];
+        $req = terraqDbComptes()->prepare("SELECT telephone, ville FROM utilisateur WHERE idUtilisateur = :id");
+        $req->execute(['id' => $compte['id']]);                               // requête préparée
+        $u = $req->fetch() ?: [];
+        $derniere = $this->commandesParEmail($compte['email'])[0] ?? [];     // dernière commande (la plus récente)
+
+        // le compte d'abord ; s'il est vide, la dernière commande
+        $donnees['telephoneClient'] = ($u['telephone'] ?? '') ?: ($derniere['telephoneClient'] ?? '');
+        $donnees['ville'] = ($u['ville'] ?? '') ?: ($derniere['ville'] ?? '');
+        $donnees['adresseLivraison'] = $derniere['adresseLivraison'] ?? '';
+        return array_filter($donnees, fn($v) => $v !== '');                   // on garde seulement ce qui est connu
+    }
+
+    // ================= PAIEMENT (simulation) =================
+    // Vérifie les informations du mode choisi. Renvoie [erreurs, résumé affichable].
+    // SÉCURITÉ : le numéro de carte, le CVV et le RIB ne sont JAMAIS enregistrés en base ni en session :
+    // on garde seulement un résumé du type « Visa •••• 4242 » pour la page de confirmation.
+    public function validerPaiement($mode, array $p)
+    {
+        $erreurs = [];
+        $resume = $mode;
+        if ($mode === 'Carte bancaire') {
+            $numero = preg_replace('/\D/', '', $p['carteNumero'] ?? '');      // on garde seulement les chiffres
+            if (!preg_match("/^[\p{L} '\-]{3,}$/u", trim($p['carteTitulaire'] ?? ''))) {
+                $erreurs['carteTitulaire'] = "Nom du titulaire comme sur la carte (lettres seulement).";
+            }
+            if (strlen($numero) < 13 || strlen($numero) > 19 || !self::luhn($numero)) {
+                $erreurs['carteNumero'] = "Numéro de carte invalide (vérifiez les chiffres).";
+            } elseif ($numero === '4000000000000002') {                       // carte de test « refusée »
+                $erreurs['carteNumero'] = "Paiement refusé par la banque. Essayez une autre carte.";
+            }
+            if (!self::expirationValide($p['carteExpiration'] ?? '')) {
+                $erreurs['carteExpiration'] = "Date invalide ou carte expirée (format MM/AA).";
+            }
+            if (!preg_match('/^[0-9]{3,4}$/', trim($p['carteCvv'] ?? ''))) {
+                $erreurs['carteCvv'] = "Code de 3 chiffres au dos de la carte.";
+            }
+            if (!$erreurs) {
+                $resume = self::marqueCarte($numero) . ' •••• ' . substr($numero, -4); // ex : Visa •••• 4242
+            }
+        } elseif ($mode === 'Virement bancaire') {
+            if (!preg_match("/^[\p{L} '\-]{3,}$/u", trim($p['virementTitulaire'] ?? ''))) {
+                $erreurs['virementTitulaire'] = "Nom du titulaire du compte (lettres seulement).";
+            }
+            $rib = preg_replace('/\s/', '', $p['virementRib'] ?? '');
+            if (!preg_match('/^[0-9]{20}$/', $rib)) {
+                $erreurs['virementRib'] = "Le RIB tunisien contient exactement 20 chiffres.";
+            } else {
+                $resume = 'Virement depuis le RIB •••• ' . substr($rib, -4);
+            }
+        } elseif ($mode === 'D17 / e-Dinar') {
+            $tel = preg_replace('/\s/', '', $p['d17Numero'] ?? '');
+            if (!preg_match('/^[0-9]{8}$/', $tel)) {
+                $erreurs['d17Numero'] = "Numéro D17 : 8 chiffres (votre téléphone).";
+            } else {
+                $resume = 'D17 · demande envoyée au ' . substr($tel, 0, 2) . ' ••• ' . substr($tel, -3);
+            }
+        }
+        return [$erreurs, $resume];
+    }
+
+    // Algorithme de Luhn : somme de contrôle des numéros de carte (même calcul que validation.js)
+    public static function luhn($numero)
+    {
+        $somme = 0;
+        $chiffres = strrev($numero);                                          // on lit de droite à gauche
+        for ($i = 0; $i < strlen($chiffres); $i++) {
+            $c = (int) $chiffres[$i];
+            if ($i % 2 === 1) {                                               // un chiffre sur deux est doublé
+                $c *= 2;
+                if ($c > 9) $c -= 9;                                          // 16 -> 7
+            }
+            $somme += $c;
+        }
+        return $somme % 10 === 0;                                             // valide si multiple de 10
+    }
+
+    // Marque de la carte d'après ses premiers chiffres
+    public static function marqueCarte($numero)
+    {
+        if (preg_match('/^4/', $numero)) return 'Visa';
+        if (preg_match('/^(5[1-5]|2[2-7])/', $numero)) return 'Mastercard';
+        if (preg_match('/^3[47]/', $numero)) return 'American Express';
+        return 'Carte';
+    }
+
+    // Date MM/AA pas encore dépassée (une carte est valable jusqu'à la fin du mois indiqué)
+    private static function expirationValide($valeur)
+    {
+        if (!preg_match('#^(0[1-9]|1[0-2])\s*/\s*(\d{2})$#', trim($valeur), $m)) {
+            return false;
+        }
+        $finDuMois = mktime(0, 0, 0, (int) $m[1] + 1, 1, 2000 + (int) $m[2]); // 1er jour du mois suivant
+        return $finDuMois > time();
     }
 
     // Règle métier : livraison gratuite dès 100 DT, sinon 7 DT (constantes dans config.php)
@@ -295,6 +417,9 @@ class ECommerceController
         }
         $d['emailClient'] = $c['emailClient'];                        // l'e-mail reste celui de la commande
         $erreurs = $this->validerFormulaire($d);                      // même contrôle PHP qu'à la création
+        if (($d['modePaiement'] ?? '') === 'Carte bancaire' && $c['modePaiement'] !== 'Carte bancaire') {
+            $erreurs['modePaiement'] = "Le paiement par carte se fait uniquement au moment de la commande."; // pas de carte saisie ici
+        }
         if ($erreurs) {
             return [false, $erreurs];  // on renvoie les erreurs champ par champ
         }
