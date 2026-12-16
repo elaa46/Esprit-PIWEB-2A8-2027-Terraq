@@ -926,7 +926,7 @@ textarea:focus {
     border-radius: 50%; /* coins arrondis */
     background: var(--or); /* fond */
     pointer-events: none; /* réaction aux clics */
-    transition: transform 650ms cubic-bezier(0.5, -0.4, 0.6, 1), opacity 650ms; /* animation douce des changements */
+    transition: transform 650ms var(--ease-out), opacity 650ms; /* courbe douce sans « rebond » (avant : cubic-bezier(0.5,-0.4,0.6,1) qui reculait) */
 }
 
 .empty {
