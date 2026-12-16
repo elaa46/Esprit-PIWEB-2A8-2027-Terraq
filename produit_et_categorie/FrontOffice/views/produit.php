@@ -76,7 +76,8 @@ $currentPage = 'produits';  // page courante (lien actif du menu)
             </div>
 
             <div class="hero-actions fade-in" style="--i:5"> <!-- bloc « hero-actions » -->
-                <a href="categorie.php?id=<?php echo $produit['idCategorie']; ?>" class="btn btn-primary"><?php echo icon('grid', 18); ?> Autres <?php echo e(mb_strtolower($produit['nomCategorie'])); ?></a> <!-- lien -->
+                <a href="<?php echo e(lienBoutique($produit['nom'])); ?>" class="btn btn-primary"><?php echo icon('basket', 18); ?> Acheter dans la boutique</a> <!-- liaison : ouvre la boutique (module Vente) avec la recherche ?q=nom -->
+                <a href="categorie.php?id=<?php echo $produit['idCategorie']; ?>" class="btn btn-ghost"><?php echo icon('grid', 18); ?> Autres <?php echo e(mb_strtolower($produit['nomCategorie'])); ?></a> <!-- lien -->
                 <a href="produits.php" class="btn btn-ghost"><?php echo icon('back', 18); ?> Retour au catalogue</a> <!-- lien en forme de bouton -->
                 <form method="post" action="favoris.php" style="display:inline"> <!-- fonctionnalité avancée : favoris -->
                     <?php echo AuthController::champCsrf(); ?> <!-- jeton CSRF caché -->

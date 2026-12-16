@@ -155,6 +155,17 @@ function rediriger($url)
     exit;                                                             // on arrête tout de suite l'exécution
 }
 
+// =========================================================
+// Liaison avec le module Vente et E-commerce (sans fusion : un simple lien)
+// La boutique cherche déjà avec ?q=... : on lui envoie le nom du produit.
+// terraqUrl() calcule l'adresse depuis le dossier du projet (marche partout dans htdocs).
+// =========================================================
+function lienBoutique($nomProduit)
+{
+    require_once __DIR__ . '/../assets/terraq.php';                   // fonctions communes (terraqUrl)
+    return terraqUrl('vente_et_ecommerce/FrontOffice/views/boutique.php') . '?q=' . rawurlencode($nomProduit);
+}
+
 // Nom d'un mois à partir de son numéro (1 = Janvier). $court = true donne "Jan"
 function nomMois($numero, $court = false)
 {
