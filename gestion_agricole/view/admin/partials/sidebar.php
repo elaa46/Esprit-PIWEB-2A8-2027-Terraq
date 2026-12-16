@@ -1,5 +1,5 @@
 <aside class="admin-sidebar">
-    <a class="brand" href="<?= e(url('dashboard')) ?>">🌿 <span>Administration</span></a>
+    <a class="brand terraq-marque terraq-marque--clair" href="<?= e(url('dashboard')) ?>"><span class="terraq-marque__t" aria-hidden="true">T</span><span>Exploitations <small>Admin</small></span></a> <!-- marque commune TERRAQ -->
     <?php require_once __DIR__ . '/../../../../assets/terraq.php'; terraqLienPortail(); ?>
     <nav>
         <a href="<?= e(url('dashboard')) ?>">Vue générale</a>
