@@ -65,6 +65,7 @@ Esprit-PIWEB-2A8-2027-Terraq/
 │   ├── gestion_agricole/      ← description de la tâche (envoyée par le membre)
 │   ├── agriculture_durable/   ← explication du projet (envoyée par le membre)
 │   ├── PROGRESSION.md         ← ce qui a été fait chaque semaine, par module et par membre
+│   ├── GUIDE_GIT.md           ← une branche par membre, fusion par pull request (pas-à-pas)
 │   └── AUDIT_CONFORMITE.md    ← vérification de chaque module par rapport aux mails
 ├── gestion_agricole/          ← module Exploitations & Parcelles
 ├── agriculture_durable/       ← module Pratiques durables
@@ -129,44 +130,47 @@ Les diagrammes de **cas d'utilisation** et de **classes** sont dans [`docs/diagr
 
 ## Contributors
 
-| Membre | GitHub | Module | Branche |
-|--------|--------|--------|---------|
-| Rayen Chihaoui | `rayenchihaoui7` | gestion_agricole | `module/exploitations` |
-| Mohamed Ali Selmi | `mohamedaliselmi959` | agriculture_durable | `module/pratiques` |
-| Ahmed Mhadhbi | `AhmedMT02` | registre_recoltes | `module/recoltes` |
-| *(à compléter)* | | location_materiel | `module/location` |
-| Rayen Rabie | `rayen20007` | produit_et_categorie | `module/produit-categorie` |
-| Ala Ben Salah | `elaa46` | vente_et_ecommerce · intégration (portail, thème, compte commun) | `module/vente` |
-| *(à compléter)* | | gestion_utilisateurs | `module/utilisateurs` |
-| Narto7 | `Narto7` | blog | `module/blog` |
+| Membre | GitHub | Module | Branche personnelle |
+|--------|--------|--------|---------------------|
+| Rayen Chihaoui | `rayenchihaoui7` | gestion_agricole | `membre/rayen-chihaoui` |
+| Mohamed Ali Selmi | `mohamedaliselmi959` | agriculture_durable | `membre/mohamed-ali-selmi` |
+| Ahmed Mhadhbi | `AhmedMT02` | registre_recoltes | `membre/ahmed-mhadhbi` |
+| *(à compléter)* | | location_materiel | *(à créer : `membre/<prenom-nom>`)* |
+| Rayen Rabie | `rayen20007` | produit_et_categorie | `membre/rayen-rabie` |
+| Ala Ben Salah | `elaa46` | vente_et_ecommerce · intégration (portail, thème, compte commun) | `membre/ala-ben-salah` |
+| *(à compléter)* | | gestion_utilisateurs | *(à créer : `membre/<prenom-nom>`)* |
+| Narto7 | `Narto7` | blog | `membre/narto7` |
 
 Les tâches sont suivies dans le **GitHub Project Board** : [TERRAQ – Project Board (PIWEB 2A8)](https://github.com/users/elaa46/projects/2) (Todo → In Progress → Done). Chaque tâche est une issue du dépôt.
 Le travail réalisé chaque semaine, module par module, est dans [`docs/PROGRESSION.md`](docs/PROGRESSION.md).
 
 ## Organisation Git
 
-**Une branche par module.** Chaque membre travaille sur la branche de son module, jamais directement sur `main` :
+**Une branche par membre, fusion par pull request.**
 
-| Branche | Module |
-|---------|--------|
-| `module/exploitations` | gestion_agricole |
-| `module/pratiques` | agriculture_durable |
-| `module/recoltes` | registre_recoltes |
-| `module/location` | location_materiel |
-| `module/produit-categorie` | produit_et_categorie |
-| `module/vente` | vente_et_ecommerce |
-| `module/utilisateurs` | gestion_utilisateurs |
-| `module/blog` | blog (article-type) |
-| `module/theme-commun` | `assets/` (barre, thème, compte commun) |
+```
+membre/rayen-chihaoui ──┐
+membre/ahmed-mhadhbi ───┤
+membre/ala-ben-salah ───┼──► pull request ──► relecture ──► Merge ──► main
+membre/...           ───┘
+```
+
+- Chaque membre travaille **uniquement sur sa branche** `membre/<prenom-nom>` (tableau ci-dessus), avec **son propre compte GitHub**.
+- `main` est **protégée** sur GitHub : on ne peut pas y pousser directement, ni faire de `push --force`, ni la supprimer. Tout passe par une **pull request** (PR).
+- Une PR = une fonctionnalité ou une correction. Son titre suit la même règle que les commits (`feat(recoltes): ...`), sa description dit ce qui a été fait et comment le tester.
+- On fusionne avec **« Create a merge commit »** (pas de squash, pas de rebase) : chaque commit du membre reste visible dans l'historique de `main`.
+- Les anciennes branches `module/*` sont gardées comme trace du travail déjà fait ; le nouveau travail se fait sur les branches `membre/*`.
 
 **Règles de travail**
-1. Avant de commencer : `git switch module/<nom>` puis `git pull`.
-2. Au moins **un commit par séance**, avec un message clair en français : `feat(module): ...`, `fix(module): ...`, `docs: ...`.
+1. Avant de commencer : `git switch membre/<prenom-nom>` puis `git pull origin main` (récupérer le travail des autres).
+2. Au moins **un commit par séance**, avec un message clair en français : `feat(module): ...`, `fix(module): ...`, `docs: ...`, puis `git push`.
 3. Chacun commit avec **son propre compte GitHub** (`git config user.name` / `user.email`) : l'historique prouve qui a fait quoi.
 4. Plus de « Add files via upload » ni de fichiers .zip : on utilise `git add`, `git commit`, `git push`.
-5. On ne touche qu'aux fichiers de son module. `assets/` et `database/` sont modifiés seulement sur `module/theme-commun`.
-6. Quand une fonctionnalité marche, on fusionne la branche dans `main` (pull request ou `git merge`), après avoir testé le portail.
-7. Interdits : `git push --force`, `rebase` de branches déjà poussées, suppression de branches ou de commits.
+5. On ne touche qu'aux fichiers de son module. Pour `assets/` ou `database/` (communs à tous), on prévient l'équipe dans la PR.
+6. Quand une fonctionnalité marche : on teste le portail, puis on ouvre une **pull request** `membre/<prenom-nom>` → `main` sur GitHub.
+7. Interdits : `git push --force`, `rebase` de branches déjà poussées, squash, suppression de branches ou de commits.
+
+Le pas-à-pas pour l'équipe est dans [`docs/GUIDE_GIT.md`](docs/GUIDE_GIT.md).
 
 **Progression par semaine** : un tag annoté marque le dernier commit de chaque semaine (`semaine-48`, `semaine-49`, `semaine-50`…). Pour voir le dépôt tel qu'il était : `git switch --detach semaine-49`, puis `git switch main` pour revenir.
 

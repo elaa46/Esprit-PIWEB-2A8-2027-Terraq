@@ -127,7 +127,7 @@ vente_et_ecommerce/
 
 | Membre | Partie | Branche Git |
 |--------|--------|-------------|
-| Ala Ben Salah (`elaa46`) | vente_et_ecommerce | `module/vente` |
+| Ala Ben Salah (`elaa46`) | vente_et_ecommerce | `membre/ala-ben-salah` |
 
 Les tâches de chaque membre sont suivies dans le **GitHub Project Board** du dépôt (À faire → En cours → En revue → Terminé).
 
