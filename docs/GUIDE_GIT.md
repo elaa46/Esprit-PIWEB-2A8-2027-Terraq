@@ -1,0 +1,51 @@
+# Guide Git de l'équipe TERRAQ
+
+Règle : **une branche par membre**, et tout arrive dans `main` par une **pull request**.
+`main` est protégée : un `git push` direct sur `main` est refusé par GitHub.
+
+## 1. Une seule fois, sur votre PC
+
+```bash
+git config --global user.name "Prénom Nom"
+git config --global user.email "l-adresse-de-votre-compte-github"
+git clone https://github.com/elaa46/Esprit-PIWEB-2A8-2027-Terraq.git
+cd Esprit-PIWEB-2A8-2027-Terraq
+git switch membre/<prenom-nom>        # votre branche, ex : membre/ahmed-mhadhbi
+```
+
+Votre branche n'existe pas encore ? Créez-la depuis `main` :
+
+```bash
+git switch main
+git pull
+git switch -c membre/<prenom-nom>
+git push -u origin membre/<prenom-nom>
+```
+
+## 2. À chaque séance
+
+```bash
+git switch membre/<prenom-nom>
+git pull origin main                  # récupérer le travail déjà fusionné des autres
+# ... travailler sur les fichiers de SON module ...
+git add <fichiers>
+git commit -m "feat(recoltes): filtre des récoltes par saison"
+git push
+```
+
+Au moins **un commit par séance**. Message en français : `feat(module): ...`, `fix(module): ...`, `docs: ...`.
+
+## 3. Quand une fonctionnalité marche : la pull request
+
+1. Tester le portail et son module dans XAMPP.
+2. Sur GitHub : **Pull requests → New pull request**, base `main` ← compare `membre/<prenom-nom>`.
+3. Titre : comme un commit (`feat(recoltes): filtre par saison`). Description : ce qui a été fait et comment le tester.
+4. Un autre membre relit la PR, puis on fusionne avec **« Create a merge commit »** (jamais « Squash » ni « Rebase » : les commits de chacun doivent rester visibles).
+
+## 4. Interdits
+
+- `git push --force`, `git rebase` d'une branche déjà poussée, squash ;
+- supprimer une branche ou un commit ;
+- « Add files via upload » et les fichiers `.zip` (ils écrasaient des fichiers à la racine).
+
+L'historique Git est notre preuve de qui a fait quoi pour la validation.

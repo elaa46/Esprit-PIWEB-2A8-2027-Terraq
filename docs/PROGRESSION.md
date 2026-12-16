@@ -60,6 +60,7 @@ Rayen Rabie (`rayen20007`), Ala Ben Salah (`elaa46`), Narto7 (`Narto7`).
 | Blog | Marque commune, en-tête clair, assistant lisible, focus visible | Ala Ben Salah | `d20397e`, `7f82cf9`, `fff631c`, `40fafba` |
 | Catalogue ↔ Boutique | Liaison : bouton « Acheter dans la boutique », API JSON du catalogue, encadré « Infos du catalogue » | Ala Ben Salah | `c2f5ab3`, `984756b`, `8148572`, `cbe6952` |
 | Dépôt | Organisation du dépôt : racine rangée, README « Architecture MVC », tags de semaine, ce fichier | Ala Ben Salah | branche `module/organisation-depot` |
+| Dépôt | Une branche par membre (`membre/<prenom-nom>`), fusion par pull request, `main` protégée, guide Git de l'équipe | Ala Ben Salah | branche `membre/ala-ben-salah` (pull request) |
 
 ---
 
