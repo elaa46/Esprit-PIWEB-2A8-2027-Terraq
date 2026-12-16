@@ -38,6 +38,7 @@
 
 /* ---------- 2. Barre commune ---------- */
 .terraq-bar {
+    display: block;          /* protège la barre si un module a une règle générale « nav { display:flex } » (ex : blog) */
     position: relative;
     z-index: 60;
     background: var(--t-vert-900);
