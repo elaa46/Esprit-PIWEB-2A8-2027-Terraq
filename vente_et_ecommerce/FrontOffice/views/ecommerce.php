@@ -6,6 +6,12 @@ require_once __DIR__ . '/../controllers/AuthController.php';          // jeton C
 
 $ecommerceC = new ECommerceController();  // nouvel objet ECommerceController
 
+// Compte TERRAQ connecté : ses commandes s'affichent directement, sans retaper l'e-mail
+$compte = terraqCompte();                                              // null si visiteur
+if ($compte) {
+    $_SESSION['emailClient'] = $compte['email'];                       // même e-mail que pour annuler / modifier une commande
+}
+
 // Annulation d'une commande par le client
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'annuler') {  // le formulaire a été envoyé
     if (!AuthController::verifyCsrfToken($_POST['csrf_token'] ?? null)) {   // contrôle CSRF
@@ -23,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'annul
 
 // Recherche des commandes par e-mail
 $erreur = '';
-if (isset($_GET['email'])) {
+if (!$compte && isset($_GET['email'])) {                              // recherche par e-mail : seulement pour un visiteur
     $email = trim($_GET['email']);  // valeur lue dans l'adresse (?...=)
     if (filter_var($email, FILTER_VALIDATE_EMAIL)) {  // vérifie le format de l'e-mail
         $_SESSION['emailClient'] = $email;  // on garde « emailClient » dans la session
@@ -54,20 +60,26 @@ $pageTitle = "Mes commandes";  // titre de l'onglet
     <div class="page-head fade-in"> <!-- bloc « page-head » -->
         <span class="eyebrow"><?php echo icon('package', 16); ?> E-Commerce</span> <!-- élément « eyebrow » -->
         <h1>Mes commandes</h1> <!-- titre principal -->
-        <p>Entrez l'e-mail utilisé lors de la commande pour suivre vos achats.</p> <!-- paragraphe -->
+        <?php if ($compte): ?> <!-- connecté : pas de formulaire, on sait déjà qui il est -->
+            <p class="from-account"><?php echo icon('user', 16); ?> Les commandes de votre compte TERRAQ (<?php echo e($compte['email']); ?>).</p>
+        <?php else: ?>
+            <p>Entrez l'e-mail utilisé lors de la commande, ou <a href="<?php echo e(terraqUrlConnexion()); ?>">connectez-vous</a> pour les voir directement.</p>
+        <?php endif; ?>
     </div>
 
-    <form class="lookup fade-in" style="--i:1; margin-bottom:32px" method="get" action="ecommerce.php"> <!-- formulaire GET : les filtres apparaissent dans l'adresse -->
-        <label for="email" class="sr-only">E-mail</label> <!-- étiquette du champ -->
-        <input type="email" id="email" name="email" placeholder="vous@exemple.tn" value="<?php echo e($email); ?>" required> <!-- champ de saisie (email) -->
-        <button type="submit" class="btn btn-primary"><?php echo icon('search', 18); ?> Rechercher</button> <!-- bouton d'envoi -->
-    </form> <!-- fin de form -->
-    <?php if ($erreur): ?><p class="field-error"><?php echo e($erreur); ?></p><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
+    <?php if (!$compte): ?> <!-- le formulaire de recherche ne sert qu'au visiteur non connecté -->
+        <form class="lookup fade-in" style="--i:1; margin-bottom:32px" method="get" action="ecommerce.php"> <!-- formulaire GET : les filtres apparaissent dans l'adresse -->
+            <label for="email" class="sr-only">E-mail</label> <!-- étiquette du champ -->
+            <input type="email" id="email" name="email" placeholder="vous@exemple.tn" value="<?php echo e($email); ?>" required> <!-- champ de saisie (email) -->
+            <button type="submit" class="btn btn-primary"><?php echo icon('search', 18); ?> Rechercher</button> <!-- bouton d'envoi -->
+        </form> <!-- fin de form -->
+        <?php if ($erreur): ?><p class="field-error"><?php echo e($erreur); ?></p><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
+    <?php endif; ?>
 
     <?php if ($email && !$commandes): ?> <!-- affiché seulement si la condition est vraie -->
         <div class="empty fade-in"> <!-- bloc « empty » -->
             <span class="ic"><?php echo icon('package', 34); ?></span> <!-- élément « ic » -->
-            <h3>Aucune commande pour cet e-mail</h3> <!-- sous-titre -->
+            <h3><?php echo $compte ? "Vous n'avez pas encore de commande" : 'Aucune commande pour cet e-mail'; ?></h3> <!-- sous-titre -->
             <p>Vérifiez l'adresse ou passez votre première commande.</p> <!-- paragraphe -->
             <a href="boutique.php" class="btn btn-primary">Découvrir les offres</a> <!-- lien en forme de bouton -->
         </div>

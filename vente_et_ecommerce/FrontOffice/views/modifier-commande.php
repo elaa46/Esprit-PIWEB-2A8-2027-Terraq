@@ -11,7 +11,8 @@ require_once __DIR__ . '/../controllers/VendeurController.php';       // liste d
 
 $ecommerceC = new ECommerceController();                              // nouvel objet ECommerceController
 $reference = trim($_GET['ref'] ?? '');                                // référence lue dans l'adresse (?ref=TQ-1002)
-$email = $_SESSION['emailClient'] ?? '';                              // e-mail du client (Mes commandes / Mon espace)
+$compte = terraqCompte();                                             // compte TERRAQ connecté (ou null)
+$email = $compte ? $compte['email'] : ($_SESSION['emailClient'] ?? ''); // connecté : e-mail du compte ; sinon celui saisi dans « Mes commandes »
 
 $commande = $ecommerceC->commandeModifiableParClient($reference, $email); // sa commande, et encore « En attente » ?
 if (!$commande) {
