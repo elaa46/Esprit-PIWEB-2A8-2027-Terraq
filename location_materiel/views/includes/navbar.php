@@ -1,19 +1,14 @@
-<?php /* includes/navbar.php : en-tête et menu du FrontOffice (le lien actif dépend de $page) */ ?>
+<?php /* includes/navbar.php : en-tête du FrontOffice (le lien actif dépend de $page)
+   Un seul en-tête de module au style TERRAQ (classes communes .terraq-entete / .terraq-marque du thème).
+   Le menu ne contient QUE les pages du module : les autres modules sont dans la barre TERRAQ au-dessus. */ ?>
 <?php terraqBarre('location_materiel'); ?> <!-- intégration : barre commune vers tous les modules -->
-<header class="top">
-  <div class="brand"><img class="logo" src="logo.svg" alt=""> TERRAQ</div>
-  <?php if ($compte): ?>
-    <?php if (terraqARole(ROLES_ADMIN)): ?><a href="admin.php" class="logout">BackOffice</a><?php endif; ?>
-  <?php else: ?>
-    <a href="<?= e(terraqUrlConnexion()) ?>" class="logout">Connexion</a>
-  <?php endif; ?>
+<header class="terraq-entete">
+  <div class="terraq-entete__inner">
+    <a class="terraq-marque" href="index.php"><span class="terraq-marque__t" aria-hidden="true">T</span>Location</a>
+    <nav class="terraq-entete__nav" aria-label="Menu du module Location">
+      <a href="index.php" <?= $page === 'catalogue' || $page === 'louer' ? 'aria-current="page"' : '' ?>>Catalogue</a>
+      <?php if ($compte): ?><a href="index.php?page=mes-locations" <?= $page === 'mes-locations' ? 'aria-current="page"' : '' ?>>Mes locations</a><?php endif; ?>
+    </nav>
+    <?php if ($compte && terraqARole(ROLES_ADMIN)): ?><a class="terraq-entete__action" href="admin.php">BackOffice</a><?php endif; ?>
+  </div>
 </header>
-<nav class="menu">
-  <a href="<?= e(terraqUrl('index.php')) ?>">Tableau de bord</a>
-  <a href="<?= e(terraqUrl('gestion_agricole/')) ?>">Exploitations</a>
-  <a href="<?= e(terraqUrl('blog%20%28article-type%29/index.html#eau')) ?>">Eau</a>
-  <a href="<?= e(terraqUrl('blog%20%28article-type%29/assistant.html')) ?>">Assistant IA</a>
-  <a href="<?= e(terraqUrl('agriculture_durable/')) ?>">Pratiques</a>
-  <a href="index.php" class="<?= $page === 'catalogue' || $page === 'louer' ? 'active' : '' ?>">Location</a>
-  <?php if ($compte): ?><a href="index.php?page=mes-locations" class="<?= $page === 'mes-locations' ? 'active' : '' ?>">Mes locations</a><?php endif; ?>
-</nav>
