@@ -1,20 +1,14 @@
-<?php /* includes/navbar.php : barre de navigation du FrontOffice (étape 5) — le lien actif dépend de $active */ ?>
+<?php /* includes/navbar.php : en-tête du FrontOffice (étape 5) — le lien actif dépend de $active
+   Un seul en-tête de module au style TERRAQ (classes communes .terraq-entete / .terraq-marque du thème).
+   Le menu ne contient QUE les pages du module : les autres modules et la déconnexion sont dans la barre TERRAQ au-dessus. */ ?>
 <?php terraqBarre('agriculture_durable'); ?> <!-- intégration : barre commune vers tous les modules -->
-<header>
-  <nav class="navbar-front">
-    <div class="navbar-container">
-      <div class="navbar-brand">TERRAQ</div>
-      <ul class="navbar-nav">
-        <li><a href="<?= e(terraqUrl('index.php')) ?>">Tableau de bord</a></li>
-        <li><a href="<?= e(url('front', 'exploitation')) ?>" class="<?= $active === 'exploitation' ? 'active' : '' ?>">Exploitations</a></li>
-        <li><a href="<?= e(terraqUrl('blog%20%28article-type%29/index.html#eau')) ?>">Eau</a></li>
-        <li><a href="<?= e(terraqUrl('blog%20%28article-type%29/assistant.html')) ?>">Assistant IA</a></li>
-        <li><a href="<?= e(url('front', 'pratique')) ?>" class="<?= $active === 'pratique' ? 'active' : '' ?>">Pratiques</a></li>
-        <?php if (Auth::isAdmin()): ?>
-          <li><a href="<?= e(entry('back')) ?>" class="nav-admin">Back Office</a></li>
-        <?php endif; ?>
-        <li><?= terraqFormDeconnexion('btn-logout', 'Déconnexion (' . Auth::user()['nom'] . ')') ?></li>
-      </ul>
-    </div>
-  </nav>
+<header class="terraq-entete">
+  <div class="terraq-entete__inner">
+    <a class="terraq-marque" href="<?= e(url('front', 'pratique')) ?>"><span class="terraq-marque__t" aria-hidden="true">T</span>Pratiques durables</a>
+    <nav class="terraq-entete__nav" aria-label="Menu du module Pratiques durables">
+      <a href="<?= e(url('front', 'pratique')) ?>" <?= $active === 'pratique' ? 'aria-current="page"' : '' ?>>Pratiques</a>
+      <a href="<?= e(url('front', 'exploitation')) ?>" <?= $active === 'exploitation' ? 'aria-current="page"' : '' ?>>Exploitations</a>
+    </nav>
+    <?php if (Auth::isAdmin()): ?><a class="terraq-entete__action" href="<?= e(entry('back')) ?>">Back Office</a><?php endif; ?>
+  </div>
 </header>
