@@ -241,3 +241,71 @@
 @media (max-width: 860px) {
     .portail-hero { grid-template-columns: 1fr; padding-top: 40px; }
 }
+
+/* ---------- 5. Marque de module (une seule identité TERRAQ) ----------
+   Chaque module affiche le même « T » que la barre commune, suivi de SON nom
+   (ex : T Boutique, T Location). Plus de « Market », d'émoji ou de logo différent. */
+.terraq-marque {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--t-vert-900);
+    font-family: var(--t-font-titre);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.terraq-marque:hover { text-decoration: none; }
+.terraq-marque__t {                 /* le carré « T » : même dessin que .terraq-bar__mark, en plus grand */
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--t-or-texte);
+    color: #fff;
+    font-size: 16px;
+    letter-spacing: 0;
+}
+.terraq-marque--clair { color: #fff; }   /* variante pour un fond vert foncé (menu latéral) */
+
+/* En-tête de module commun (utilisé par les modules qui n'ont pas déjà le leur) :
+   fond clair, pour que la barre TERRAQ reste la SEULE bande vert foncé en haut. */
+.terraq-entete {
+    background: var(--t-blanc);
+    border-bottom: 1px solid var(--t-bordure);
+}
+.terraq-entete__inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+}
+.terraq-entete__nav { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.terraq-entete__nav a,
+.terraq-entete__action {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;                /* cible tactile confortable */
+    padding: 8px 16px;
+    border-radius: var(--t-pilule);
+    color: var(--t-vert-900);
+    font-family: var(--t-font-texte);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.terraq-entete__nav a:hover { background: var(--t-vert-50); }
+.terraq-entete__nav a.active,
+.terraq-entete__nav a[aria-current="page"] { background: var(--t-vert-900); color: #fff; }
+.terraq-entete__action { border: 1px solid var(--t-bordure); }
+.terraq-entete__action:hover { background: var(--t-vert-50); }
+@media (max-width: 720px) {
+    .terraq-entete__inner { padding: 10px 16px; }
+}
