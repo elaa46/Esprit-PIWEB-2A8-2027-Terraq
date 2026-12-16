@@ -25,9 +25,9 @@ if (!function_exists('navActive')) {                                  // évite 
 <header class="navbar" id="navbar"> <!-- en-tête -->
     <div class="nav-inner"> <!-- bloc « nav-inner » -->
         <!-- logo -->
-        <a href="<?php echo FO_URL; ?>index.php" class="logo" aria-label="TERRAQ - accueil"> <!-- lien -->
-            <span class="logo-mark"><?php echo icon('leaf', 22); ?></span> <!-- élément « logo-mark » -->
-            <span>TERRAQ <em>Market</em></span>
+        <a href="<?php echo FO_URL; ?>index.php" class="logo terraq-marque" aria-label="Catalogue TERRAQ - accueil"> <!-- lien -->
+            <span class="terraq-marque__t" aria-hidden="true">T</span> <!-- marque commune TERRAQ (même « T » dans tous les modules) -->
+            <span>Catalogue</span>
         </a>
 
         <!-- liens principaux (FO_URL = adresse absolue des pages du FrontOffice) -->

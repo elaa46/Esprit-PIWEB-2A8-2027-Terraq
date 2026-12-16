@@ -7,9 +7,9 @@ require_once __DIR__ . '/../partials/head.php';                       // <head> 
 <main class="login-page"> <!-- contenu principal de la page -->
     <div class="login-box"> <!-- bloc « login-box » -->
         <!-- logo -->
-        <div class="logo"> <!-- bloc « logo » -->
-            <span class="logo-mark"><?php echo icon('leaf', 20); ?></span> <!-- élément « logo-mark » -->
-            <span>TERRAQ <em>Admin</em></span>
+        <div class="logo terraq-marque"> <!-- bloc « logo » -->
+            <span class="terraq-marque__t" aria-hidden="true">T</span> <!-- marque commune TERRAQ (même « T » dans tous les modules) -->
+            <span>Catalogue <em>Admin</em></span>
         </div>
         <h1>Connexion</h1> <!-- titre principal -->
         <p class="muted">Espace réservé aux administrateurs du catalogue.</p> <!-- texte secondaire -->

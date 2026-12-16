@@ -9,9 +9,9 @@ $categoriesFooter = (new CategorieController())->listerCategories(); // les cat�
     <div class="footer-inner"> <!-- bloc « footer-inner » -->
         <!-- présentation -->
         <div class="footer-brand"> <!-- bloc « footer-brand » -->
-            <a href="<?php echo FO_URL; ?>index.php" class="logo logo-light"> <!-- lien -->
-                <span class="logo-mark"><?php echo icon('leaf', 22); ?></span> <!-- élément « logo-mark » -->
-                <span>TERRAQ <em>Market</em></span>
+            <a href="<?php echo FO_URL; ?>index.php" class="logo logo-light terraq-marque terraq-marque--clair"> <!-- lien -->
+                <span class="terraq-marque__t" aria-hidden="true">T</span> <!-- marque commune TERRAQ (même « T » dans tous les modules) -->
+                <span>TERRAQ · Catalogue</span>
             </a>
             <p>Le catalogue des produits de nos fermes tunisiennes, classés par catégorie et par saison.</p> <!-- paragraphe -->
         </div>
