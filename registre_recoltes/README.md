@@ -2,6 +2,19 @@
 
 Le carnet de récoltes de l'agriculteur : pour chaque pesée, la **culture**, la **parcelle**, la **date** et le **poids**, classés par **catégorie**.
 
+## Architecture MVC
+
+| Couche | Dossier | Fichiers principaux |
+|--------|---------|---------------------|
+| **Modèle** | `models/` | `Categorie.php`, `Recolte.php`, `Registre.php` |
+| **Vue** | `views/` | `views/pages/` (`accueil`, `registre`, `recolte`, `fiche`, `categories`, `categorie`, `admin`), `views/includes/`, `views/assets/` |
+| **Contrôleur** | `controllers/` | `RegistreController.php` |
+
+- Point d'entrée (routeur) : `index.php?page=...` · configuration : `config.php`
+- **Entités liées par jointure** : **Catégorie** (1) → **Récolte** (N), clé étrangère `recolte.categorie_id` → `categorie_recolte.id`
+- Base de données : `terraq_recoltes` (script `database/terraq_recoltes.sql`)
+- **Auteur** : Ahmed Mhadhbi (`AhmedMT02`) — preuves dans l'historique : `356c4cf` (envoi, rendement des récoltes, 06/12) et `0dd0fed` (pull request #25 `feat/rendement-recoltes`) ; intégration dans TERRAQ : `f92083f`, `4060c4d`.
+
 ## Les deux entités (jointure)
 
 | Catégorie (`categorie_recolte`) | Récolte (`recolte`) |

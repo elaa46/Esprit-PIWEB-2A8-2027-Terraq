@@ -1,0 +1,101 @@
+TERRAQ — PRÉSENTATION ET EXPLICATION DU PROJET
+Agriculture durable
+Document de préparation à la validation du projet Web
+
+1. PRÉSENTATION GÉNÉRALE
+Mon projet est une application web appelée TERRAQ, consacrée à la gestion des exploitations agricoles et de leurs pratiques durables. Elle permet de consulter les exploitations, d'enregistrer les actions écologiques réalisées ou prévues, de suivre leur état et de visualiser des statistiques.
+
+L'objectif métier est de donner une vision organisée de chaque exploitation agricole et des actions durables qui lui sont associées : gestion de l'eau, protection du sol, biodiversité et énergie.
+
+2. LES DEUX ENTITÉS ET LEUR RELATION
+Le cœur du projet repose sur deux entités reliées par une relation un-à-plusieurs (1 — N).
+
+- Exploitation : nom, localisation, superficie et type de culture. Elle représente une ferme ou un domaine agricole.
+- Pratique : titre, catégorie, statut, date, description et exploitation_id. Elle représente une action durable liée à une exploitation.
+
+Une exploitation peut avoir plusieurs pratiques durables. Chaque pratique appartient à une seule exploitation. La colonne pratique.exploitation_id est une clé étrangère qui référence exploitation.id.
+
+Exemple : « Ferme Les Oliviers » peut avoir plusieurs actions : paillage du sol, rotation des cultures et installation d'une pompe solaire.
+
+Pourquoi séparer les deux entités ? Les informations de la ferme ne doivent pas être répétées dans chaque action. On peut ajouter plusieurs actions à la même exploitation, les modifier indépendamment et obtenir l'historique des pratiques par ferme. Cette organisation évite les répétitions et facilite les statistiques.
+
+3. FONCTIONNALITÉS DU PROJET
+
+3.1 Gestion des exploitations
+Dans le Front Office, les exploitations peuvent être consultées, recherchées et triées. Dans le Back Office, l'administrateur dispose des opérations d'ajout, de modification et de suppression, en plus de la consultation.
+Les détails d'une exploitation affichent également les pratiques qui lui sont liées. Une règle métier empêche de supprimer une exploitation tant qu'elle possède des pratiques : il faut d'abord supprimer ses actions associées.
+
+3.2 Gestion des pratiques durables
+Les pratiques peuvent être créées, consultées, modifiées et supprimées. La liste permet de rechercher par titre ou nom d'exploitation et de filtrer par catégorie, statut et exploitation. Le tri peut se faire par date, titre, catégorie, exploitation ou statut.
+Les catégories prévues sont : Eau, Sol, Biodiversité et Énergie.
+Les statuts possibles sont : Planifiée, En cours et Réalisée.
+Les pratiques sont présentées sous forme de cartes dans le Front Office et sous forme de tableau dans le Back Office.
+
+3.3 Tableau de bord
+Le tableau de bord du Back Office présente les statistiques des pratiques : nombre total, nombre de pratiques réalisées, en cours et planifiées. Il affiche aussi une répartition par catégorie, des indicateurs par exploitation et les actions planifiées dont la date est dépassée.
+
+4. RÈGLES MÉTIER
+- Le nom d'une exploitation est obligatoire et doit être unique.
+- La localisation d'une exploitation est obligatoire.
+- La superficie doit être un nombre strictement positif et ne pas dépasser 100 000 hectares.
+- Une pratique doit avoir un titre d'au moins 3 caractères et d'au plus 150 caractères.
+- La catégorie doit appartenir aux catégories autorisées et le statut aux statuts prévus.
+- Une pratique doit être associée à une exploitation existante.
+- Une pratique « Planifiée » ne peut pas avoir une date passée.
+- Une pratique « Réalisée » doit avoir une date et cette date ne peut pas être dans le futur.
+- La description d'une pratique est limitée à 1 000 caractères.
+- Une exploitation qui possède encore des pratiques ne peut pas être supprimée.
+- Une pratique planifiée dont la date est dépassée est signalée comme étant en retard.
+
+5. VALIDATION DES FORMULAIRES
+La validation est réalisée à deux niveaux. JavaScript contrôle les champs dans le navigateur et affiche les erreurs pendant la saisie, à la sortie du champ et lors de l'envoi. PHP effectue également les contrôles côté serveur avant l'enregistrement. La validation PHP reste indispensable, car le JavaScript peut être désactivé ou contourné.
+
+6. ORGANISATION TECHNIQUE : MVC, POO ET PDO
+- Models : Exploitation.php, Pratique.php et Utilisateur.php. Ils gèrent l'accès aux données, les requêtes et les validations.
+- Entités : ExploitationEntite.php et PratiqueEntite.php. Elles représentent les données sous forme d'objets, avec attributs privés et getters/setters.
+- Controllers : ExploitationController.php, PratiqueController.php, AuthController.php et DashboardController.php. Ils reçoivent les demandes et coordonnent modèles et vues.
+- Views : pages PHP qui affichent les listes, formulaires, détails, tableaux de bord et mises en page.
+- Core : Router.php, Controller.php, Database.php, Auth.php et helpers.php. Ils assurent le routage, la connexion, l'authentification et les fonctions communes.
+
+MVC sépare les responsabilités : le modèle gère les données, le contrôleur traite les actions de l'utilisateur et la vue présente les résultats. La programmation orientée objet est utilisée avec des classes et des objets. Les échanges avec MySQL passent par PDO et des requêtes préparées.
+
+7. FRONT OFFICE, BACK OFFICE ET SÉCURITÉ
+Le Front Office est l'espace de consultation et de gestion des pratiques pour un utilisateur connecté. Le Back Office est réservé à l'administrateur et contient notamment le tableau de bord ainsi que la gestion des exploitations et des pratiques.
+Le projet utilise des sessions pour garder l'utilisateur connecté, des rôles (admin et user) pour contrôler l'accès, des mots de passe hachés avec password_hash/password_verify, des jetons CSRF pour protéger les formulaires POST, des requêtes PDO préparées et l'échappement HTML des valeurs affichées.
+
+8. BASE DE DONNÉES
+La base principale du module est agriculture_durable. Le script SQL crée les tables exploitation et pratique, la clé étrangère entre elles et des données d'exemple. La contrainte ON DELETE RESTRICT protège les exploitations qui ont encore des pratiques.
+Le code Utilisateur.php crée aussi la table utilisateur si elle n'existe pas et initialise deux comptes de démonstration lorsque cette table est vide. Les identifiants de démonstration sont indiqués dans le README du projet ; il est préférable de les changer avant toute mise en production.
+
+9. INSTALLATION ET LANCEMENT AVEC XAMPP
+1. Extraire le dossier agriculture_durable dans C:\xampp\htdocs\.
+2. Démarrer Apache et MySQL depuis le panneau XAMPP.
+3. Ouvrir phpMyAdmin et importer database/agriculture_durable.sql.
+4. Vérifier les paramètres de connexion dans config/config.php (nom de base, utilisateur et mot de passe MySQL).
+5. Ouvrir http://localhost/agriculture_durable/ dans le navigateur.
+
+10. POINTS À VÉRIFIER AVANT LA SOUTENANCE
+- Le projet contient une authentification et une gestion des rôles, mais le code examiné ne montre pas un CRUD complet des utilisateurs (ajout, liste, modification et suppression des comptes).
+- Le Front Office est en lecture seule pour les exploitations : leur CRUD est réservé au Back Office. Les pratiques disposent d'opérations CRUD dans les deux espaces.
+- Le script SQL fourni crée exploitation et pratique. La table utilisateur est créée par Utilisateur.php à l'exécution, et non par le script SQL.
+- Vérifier que l'authentification fonctionne bien après import de la base.
+- Avant la démonstration, tester les opérations CRUD, les validations, les rôles, les filtres et la règle de non-suppression d'une exploitation liée.
+
+11. DISCOURS POUR PRÉSENTER LE PROJET
+« Mon projet s'appelle TERRAQ. Il permet de gérer des exploitations agricoles et les pratiques durables qui sont appliquées dans ces exploitations. J'ai choisi deux entités liées parce qu'une exploitation peut avoir plusieurs actions durables. L'exploitation contient les informations générales de la ferme, tandis que la pratique contient les informations propres à chaque action. La relation est assurée par une clé étrangère. J'ai développé les fonctionnalités de consultation et de recherche, ainsi que les opérations CRUD prévues dans les espaces Front Office et Back Office. J'ai ajouté des règles métier, par exemple l'interdiction de supprimer une exploitation qui possède encore des pratiques, et des règles de cohérence sur les dates selon le statut d'une pratique. Techniquement, le projet utilise l'architecture MVC, la POO, PDO, la validation JavaScript et PHP, les sessions et les rôles d'accès. Le tableau de bord aide l'administrateur à suivre les actions durables et les retards. »
+
+12. QUESTIONS FRÉQUENTES
+Q : Pourquoi deux entités au lieu d'une seule ?
+R : Parce qu'une exploitation peut avoir plusieurs pratiques. Séparer les données évite de répéter les informations de la ferme dans chaque action et permet de gérer les actions indépendamment.
+
+Q : À quoi sert la clé étrangère exploitation_id ?
+R : Elle relie chaque pratique à l'exploitation à laquelle elle appartient et garantit que l'exploitation référencée existe.
+
+Q : Pourquoi utiliser PDO ?
+R : PDO permet de communiquer avec la base de données et les requêtes préparées aident à éviter les injections SQL.
+
+Q : Pourquoi valider en JavaScript et en PHP ?
+R : JavaScript donne un retour rapide à l'utilisateur, tandis que PHP protège les données au niveau du serveur.
+
+Q : Quelle est une règle métier importante ?
+R : On ne peut pas supprimer une exploitation tant qu'elle possède des pratiques durables.

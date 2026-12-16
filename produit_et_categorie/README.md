@@ -4,6 +4,19 @@
 >
 > Topics : `esprit-school-of-engineering` `academic-project` `esprit-piweb` `2026-2027` `php` `mvc`
 
+## Architecture MVC
+
+| Couche | Dossier | Fichiers principaux |
+|--------|---------|---------------------|
+| **Modèle** | `FrontOffice/models/` | `Produit.php`, `Categorie.php`, `UserModel.php` |
+| **Vue** | `FrontOffice/views/` et `BackOffice/views/` | FrontOffice : `produits.php`, `produit.php`, `categories.php`, `categorie.php`, `favoris.php` · BackOffice : `pages/produits.php`, `pages/produit-form.php`, `pages/categories.php`, `pages/categorie-form.php`, `pages/dashboard.php` |
+| **Contrôleur** | `FrontOffice/controllers/` et `BackOffice/controllers/` | `ProduitController.php`, `CategorieController.php`, `FavorisController.php`, `AuthController.php` · `ProduitAdminController.php`, `CategorieAdminController.php`, `DashboardController.php` |
+
+- Points d'entrée : `index.php` (FrontOffice) et `BackOffice/index.php` · configuration : `config.php` · API JSON en lecture seule : `api.php`
+- **Entités liées par jointure** : **Catégorie** (1) → **Produit** (N), clé étrangère `produit.idCategorie` → `categorie.idCategorie`
+- Base de données : `terraq_catalogue` (script `database/terraq_catalogue.sql`)
+- **Auteur** : Rayen Rabie (`rayen20007`) — preuves dans l'historique : `3110e2d` et `1956aa6` (envoi du module, 30/11) ; intégration dans TERRAQ : `04d5269`.
+
 ## Table des matières
 - [Overview](#overview)
 - [Features](#features)

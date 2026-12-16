@@ -3,6 +3,19 @@
 CRUD de 2 entités liées par une jointure : **exploitation (1) — (N) pratique**.
 Architecture MVC · POO · PDO · Front Office + Back Office · connexion commune TERRAQ (module Utilisateurs) avec rôles.
 
+## Architecture MVC
+
+| Couche | Dossier | Fichiers principaux |
+|--------|---------|---------------------|
+| **Modèle** | `models/` | `Exploitation.php`, `ExploitationEntite.php`, `Pratique.php`, `PratiqueEntite.php`, `Utilisateur.php` |
+| **Vue** | `views/` | `views/pratiques/`, `views/exploitations/` (FrontOffice), `views/back/` (BackOffice), `views/includes/` (en-tête, pied de page) |
+| **Contrôleur** | `controllers/` | `PratiqueController.php`, `ExploitationController.php`, `DashboardController.php`, `AuthController.php` |
+
+- Points d'entrée : `index.php` (FrontOffice) et `admin.php` (BackOffice) · routeur et classes de base : `core/` (`Router.php`, `Controller.php`, `Database.php`)
+- **Entités liées par jointure** : **Exploitation** (1) → **Pratique** (N), clé étrangère `pratique.exploitation_id` → `exploitation.id`
+- Base de données : `agriculture_durable` (script `database/agriculture_durable.sql`)
+- **Auteur** : Mohamed Ali Selmi (`mohamedaliselmi959`) — preuves dans l'historique : `160cd98` (envoi du module, 30/11), `0362b11` (04/12), `29decfb` (explication du projet, 07/12) ; intégration dans TERRAQ : `f92083f`, `971286d`.
+
 ## Installation (XAMPP)
 1. Copier le dossier `agriculture_durable` dans `C:\xampp\htdocs\`.
 2. Démarrer Apache + MySQL, puis importer `database/agriculture_durable.sql` (phpMyAdmin > Importer, ou onglet SQL).

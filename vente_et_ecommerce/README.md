@@ -4,6 +4,19 @@
 >
 > Topics : `esprit-school-of-engineering` `academic-project` `esprit-piweb` `2026-2027` `php` `mvc`
 
+## Architecture MVC
+
+| Couche | Dossier | Fichiers principaux |
+|--------|---------|---------------------|
+| **Modèle** | `FrontOffice/models/` | `ECommerce.php` (commande), `Vente.php`, `Produit.php`, `UserModel.php` |
+| **Vue** | `FrontOffice/views/` et `BackOffice/views/` | FrontOffice : `boutique.php`, `produit.php`, `panier.php`, `commande.php`, `confirmation.php`, `ecommerce.php` (mes commandes), `modifier-commande.php` · BackOffice : `pages/commandes.php`, `pages/commande-form.php`, `pages/ventes.php`, `pages/vente-form.php`, `pages/dashboard.php` |
+| **Contrôleur** | `FrontOffice/controllers/` et `BackOffice/controllers/` | `ECommerceController.php`, `VenteController.php`, `ProduitController.php`, `VendeurController.php`, `AuthController.php` · `CommandeAdminController.php`, `VenteAdminController.php`, `ProduitAdminController.php`, `DashboardController.php` |
+
+- Points d'entrée : `index.php` (FrontOffice) et `BackOffice/index.php` · configuration : `config.php`
+- **Entités liées par jointure** : **Commande** (1) → **Vente** (N), clé étrangère `vente.idCommande` → `commande.idCommande`
+- Base de données : `terraq_market` (script `database/terraq_market.sql`)
+- **Auteur** : Ala Ben Salah (`elaa46`) — preuves dans l'historique : `7e2ef83` (commit initial, 29/11), `342dc16`, `3067d89`, `41a105b` (03/12), puis les commits `feat(vente)` de la semaine 51.
+
 ## Table des matières
 - [Overview](#overview)
 - [Features](#features)
@@ -114,7 +127,7 @@ vente_et_ecommerce/
 
 | Membre | Partie | Branche Git |
 |--------|--------|-------------|
-| *(à compléter)* | vente_et_ecommerce | `feature/...` |
+| Ala Ben Salah (`elaa46`) | vente_et_ecommerce | `module/vente` |
 
 Les tâches de chaque membre sont suivies dans le **GitHub Project Board** du dépôt (À faire → En cours → En revue → Terminé).
 
