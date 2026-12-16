@@ -91,6 +91,29 @@ Esprit-PIWEB-2A8-2027-Terraq/
 - Les sites **séparés** (sans intégration) restent dans `htdocs\les taches\produit_et_categorie`, `vente_et_ecommerce` et `gestion_utilisateurs`.
 - La vérification de chaque module par rapport aux mails est dans [`docs/AUDIT_CONFORMITE.md`](docs/AUDIT_CONFORMITE.md).
 
+### Liaison entre modules : Catalogue ↔ Boutique
+Les modules **Produit et Catégorie** et **Vente et E-commerce** sont reliés **sans être fusionnés** : chacun garde son CRUD, son MVC, sa classe `config` et sa base. Ils ne s'incluent jamais (deux classes `config` = erreur « Cannot declare class config ») : ils communiquent seulement par **un lien** et par **une petite API JSON**.
+
+```
+ Module Produit et Catégorie (terraq_catalogue)            Module Vente et E-commerce (terraq_market)
+ ┌─────────────────────────────────────────────┐          ┌─────────────────────────────────────────────┐
+ │ FrontOffice/views/produit.php (fiche)       │  lien    │ FrontOffice/views/boutique.php?q=<nom>      │
+ │ + cartes de la liste  [Acheter] ────────────┼─────────►│ (la recherche existante de la boutique)     │
+ │                                             │          │                                             │
+ │ api.php  (GET, JSON, lecture seule)         │  fetch   │ FrontOffice/views/produit.php (fiche)       │
+ │  ?action=produit&nom=...  ◄─────────────────┼──────────┤ + assets/js/infos-catalogue.js             │
+ │  ?action=categories                         │  JSON    │   → encadré « Infos du catalogue »          │
+ │  └─ ProduitController::chercherParNom()     ├─────────►│     (caché si l'API ne répond pas)          │
+ └─────────────────────────────────────────────┘          └─────────────────────────────────────────────┘
+```
+
+- **Lien Catalogue → Boutique** : `lienBoutique($nom)` (dans `produit_et_categorie/config.php`) construit l'adresse avec `terraqUrl()`, donc elle marche quel que soit le dossier dans `htdocs`.
+- **API** `produit_et_categorie/api.php` :
+  - `?action=produit&nom=Poires` → `{ categorie, couleur, origine, bio, moisDebut, moisFin, deSaison, fiche }`, ou `null` si le produit n'est pas (ou plus) visible dans le catalogue ;
+  - `?action=categories` → `[{ id, nom, couleur, nbProduits }]` ;
+  - erreurs : `400` (action inconnue, `nom` manquant ou trop long), `405` (autre méthode que GET), `500` (sans détail technique). Requête préparée PDO ; ni prix, ni stock, ni produit caché ne sont exposés.
+- **Boutique → API** : `infos-catalogue.js` (fichier `.js` : la CSP interdit le JavaScript inline) lit l'adresse de l'API dans `data-api`, appelle l'API (4 s maximum) et remplit l'encadré avec `textContent`. Si l'API renvoie `null`, une erreur ou ne répond pas, l'encadré reste caché : **chaque module marche toujours seul**.
+
 ### Diagrammes UML
 
 Les diagrammes de **cas d'utilisation** et de **classes** sont dans [`docs/diagrammes/`](docs/diagrammes/) :
