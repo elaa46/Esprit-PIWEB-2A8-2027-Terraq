@@ -1840,13 +1840,15 @@ details[open].order-lines summary::after {
         background: var(--creme); /* fond */
         border-bottom: 1px solid var(--bordure); /* bordure du bas */
         box-shadow: var(--ombre); /* ombre portée */
-        transform: translateY(-120%); /* transformation (déplacement, zoom, rotation) */
-        transition: transform var(--normal) var(--ease-out); /* animation douce des changements */
+        transform: translateY(-120%); /* menu fermé : remonté hors de l'écran... */
+        visibility: hidden; /* ...ET caché : sans ça, il dépassait au-dessus de l'en-tête et recouvrait la barre TERRAQ */
+        transition: transform var(--normal) var(--ease-out), visibility var(--normal); /* animation douce des changements */
         z-index: -1; /* ordre d'empilement (devant/derrière) */
     }
 
     .nav-links.open {
         transform: translateY(0); /* transformation (déplacement, zoom, rotation) */
+        visibility: visible; /* menu ouvert : visible */
     }
 
     .nav-links a {
