@@ -9,7 +9,7 @@
     --vert-600: #3E7C59; /* vert plus clair (survol) */
     --vert-100: #E2ECE4; /* vert très clair (fonds, focus) */
     --vert-50:  #F1F5F0; /* vert presque blanc */
-    --or:       #B5763A; /* caramel (accent chaud) */
+    --or:       #B5763A; /* caramel (accent chaud) : décor seulement. Texte et boutons caramel → var(--t-or-texte) du thème commun (contraste AA) */
     --or-clair: #F6E7D3; /* caramel clair */
     --fond:     #F3EFE8; /* fond de l'administration */
     --blanc:    #FFFFFF; /* blanc des cartes */
@@ -168,7 +168,7 @@ a { color: var(--vert-700); text-decoration: none; }
     width: 40px; /* largeur */
     height: 40px; /* hauteur */
     border-radius: 50%; /* coins arrondis */
-    background: var(--or); /* fond */
+    background: var(--t-or-texte); /* fond */
     color: var(--blanc); /* couleur du texte */
     font-family: var(--font-titre); /* police */
     font-weight: 700; /* épaisseur du texte */
@@ -251,7 +251,7 @@ a { color: var(--vert-700); text-decoration: none; }
     color: var(--vert-700); /* couleur du texte */
 }
 
-.kpi:nth-child(2) .ic { background: var(--or-clair); color: var(--or); }
+.kpi:nth-child(2) .ic { background: var(--or-clair); color: var(--t-or-texte); }
 .kpi:nth-child(3) .ic { background: var(--bleu-clair); color: var(--bleu); }
 .kpi:nth-child(4) .ic { background: var(--rouge-clair); color: var(--rouge); }
 
@@ -350,7 +350,13 @@ a { color: var(--vert-700); text-decoration: none; }
 }
 
 /* ---------- Tableaux ---------- */
-.table-wrap { overflow-x: auto; }
+/* Le tableau défile À L'INTÉRIEUR de son cadre sur téléphone (overflow-x:auto).
+   position:relative garde aussi DANS le cadre les étiquettes cachées .sr-only (position:absolute) :
+   sans ça, elles sortaient du cadre et élargissaient toute la page de 430 px sur mobile. */
+.table-wrap { position: relative; overflow-x: auto; max-width: 100%; }
+/* Une carte placée dans une grille (.grid-2...) s'élargissait jusqu'à la largeur du tableau (760 px) :
+   min-width:0 l'autorise à rester à la largeur de l'écran, c'est le tableau qui défile. */
+.card { min-width: 0; }
 
 table {
     width: 100%; /* largeur */

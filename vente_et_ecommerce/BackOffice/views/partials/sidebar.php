@@ -5,9 +5,9 @@ $currentPage = $currentPage ?? 'dashboard';                           // valeur 
 ?>
     <aside class="sidebar" id="sidebar"> <!-- colonne latérale -->
         <!-- logo -->
-        <a href="<?php echo url('dashboard'); ?>" class="logo"> <!-- lien -->
-            <span class="logo-mark"><?php echo icon('leaf', 20); ?></span> <!-- élément « logo-mark » -->
-            <span>TERRAQ <em>Admin</em></span>
+        <a href="<?php echo url('dashboard'); ?>" class="logo terraq-marque terraq-marque--clair"> <!-- lien -->
+            <span class="terraq-marque__t" aria-hidden="true">T</span> <!-- marque commune TERRAQ (même « T » dans tous les modules) -->
+            <span>Boutique <em>Admin</em></span>
         </a>
         <?php require_once __DIR__ . '/../../../../assets/terraq.php'; terraqLienPortail(); ?> <!-- intégration : retour au portail -->
 
