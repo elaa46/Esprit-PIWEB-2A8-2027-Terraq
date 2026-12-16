@@ -34,7 +34,7 @@
                 <option value="prix-asc" <?php echo $filtres['tri'] === 'prix-asc' ? 'selected' : ''; ?>>Prix croissant</option> <!-- choix de la liste -->
                 <option value="stock" <?php echo $filtres['tri'] === 'stock' ? 'selected' : ''; ?>>Stock le plus bas</option> <!-- choix de la liste -->
             </select>
-            <button type="submit" class="btn btn-ghost"><?php echo icon('search', 16); ?></button> <!-- bouton d'envoi -->
+            <button type="submit" class="btn btn-ghost" aria-label="Filtrer les produits"><?php echo icon('search', 16); ?></button> <!-- bouton d'envoi : aria-label = nom lu par les lecteurs d'écran (le bouton n'a qu'une icône) -->
             <?php if ($filtres['q'] || $filtres['categorie'] || $filtres['visibilite']): ?><a href="<?php echo url('produits'); ?>" class="btn btn-ghost">Effacer</a><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
         </form> <!-- fin de form -->
     </div>
