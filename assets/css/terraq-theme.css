@@ -309,3 +309,22 @@
 @media (max-width: 720px) {
     .terraq-entete__inner { padding: 10px 16px; }
 }
+
+/* ---------- 6. Accessibilité commune (tous les modules) ---------- */
+/* Contour visible quand on navigue au CLAVIER (Tab) ; invisible au clic de souris. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--t-or-texte);
+    outline-offset: 2px;
+}
+.terraq-bar :focus-visible { outline-color: #fff; }   /* sur la barre vert foncé : contour blanc */
+
+/* Si l'utilisateur a demandé « réduire les animations » dans son système :
+   on coupe les animations et transitions (elles deviennent instantanées). */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
