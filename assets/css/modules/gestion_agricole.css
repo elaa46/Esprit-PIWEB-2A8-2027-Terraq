@@ -21,3 +21,8 @@ body .admin-sidebar { background: var(--t-vert-900); }
 body .admin-sidebar nav a:hover { background: var(--t-vert-700); }
 body th { background: var(--t-vert-50); }
 body .eyebrow { color: var(--t-or-texte); }
+/* En-tête du module CLAIR : la barre TERRAQ au-dessus reste la seule bande vert foncé (un seul en-tête de module) */
+body .site-header { background: var(--t-blanc); color: var(--t-vert-900); border-bottom: 1px solid var(--t-bordure); padding-block: 12px; }
+body .site-header .main-nav a { color: var(--t-vert-900); }
+body .site-header .nav-user { color: var(--t-texte); }
+body.admin-body .site-header .brand { display: none; }   /* BackOffice : la marque est déjà dans le menu latéral, pas deux fois */
