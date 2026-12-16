@@ -16,3 +16,9 @@
 }
 body { font-family: var(--t-font-texte); }
 body h1, body h2, body h3, body .brand { font-family: var(--t-font-titre) !important; }
+/* Espace du blog (index.html) : en-tête de module CLAIR comme dans les autres modules,
+   la barre TERRAQ au-dessus reste la seule bande vert foncé (un seul en-tête de module) */
+body header.bar { background: var(--t-blanc); color: var(--t-vert-900); border-bottom: 1px solid var(--t-bordure); }
+body header.bar nav a { color: var(--t-vert-900); }
+body header.bar nav a[aria-current] { color: var(--t-vert-900); font-weight: 700; text-decoration-color: var(--t-or-texte); }
+body header.bar .account-link { color: var(--t-vert-900); border-color: var(--t-bordure); }
