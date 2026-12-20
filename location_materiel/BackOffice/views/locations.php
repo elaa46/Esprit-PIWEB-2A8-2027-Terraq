@@ -1,7 +1,7 @@
-<?php /* back/locations.php : toutes les locations (jointure avec le matériel), changement de statut */ ?>
+<?php /* BackOffice/views/locations.php : toutes les locations (jointure avec le matériel), changement de statut */ ?>
 <h1>Locations</h1>
 <section class="card">
-  <form class="filters" method="get" action="admin.php">
+  <form class="filters" method="get" action="index.php">
     <input type="hidden" name="page" value="locations">
     <label>Recherche<input type="search" name="q" value="<?= e($recherche) ?>" placeholder="Client ou matériel"></label>
     <label>Statut<select name="statut"><option value="">Tous</option>
@@ -20,16 +20,16 @@
         <td><?= dateFr($l->getDateDebut()) ?> → <?= dateFr($l->getDateFin()) ?><br><small><?= e($l->getPeriode()) ?> · <?= $l->getNbJours() ?> j</small></td>
         <td><?= dt($l->getMontant()) ?></td>
         <td>
-          <form class="inline" method="post" action="admin.php?page=locations">
+          <form class="inline" method="post" action="index.php?page=locations">
             <?= champCsrf() ?><input type="hidden" name="action" value="statut"><input type="hidden" name="id" value="<?= (int) $l->getIdLocation() ?>">
-            <select name="statut" onchange="this.form.submit()">
+            <select name="statut" data-envoi-auto>
               <?php foreach (Location::STATUTS as $s): ?><option <?= $l->getStatut() === $s ? 'selected' : '' ?>><?= e($s) ?></option><?php endforeach; ?>
             </select>
           </form>
         </td>
         <td class="actions">
-          <a class="btn petit secondaire" href="admin.php?page=location&amp;id=<?= (int) $l->getIdLocation() ?>">Modifier</a>
-          <form class="inline" method="post" action="admin.php?page=locations" data-confirm="Supprimer définitivement cette location ?">
+          <a class="btn petit secondaire" href="index.php?page=location&amp;id=<?= (int) $l->getIdLocation() ?>">Modifier</a>
+          <form class="inline" method="post" action="index.php?page=locations" data-confirm="Supprimer définitivement cette location ?">
             <?= champCsrf() ?><input type="hidden" name="action" value="supprimerLocation"><input type="hidden" name="id" value="<?= (int) $l->getIdLocation() ?>">
             <button class="btn petit danger">Supprimer</button>
           </form>

@@ -1,4 +1,4 @@
-<?php /* back/dashboard.php : chiffres clés + disponibilité du matériel aujourd'hui */ ?>
+<?php /* BackOffice/views/dashboard.php : chiffres clés + disponibilité du matériel aujourd'hui */ ?>
 <h1>Tableau de bord</h1>
 <p class="sub">Vue d'ensemble des locations de matériel.</p>
 <section class="stats">
@@ -26,6 +26,6 @@
         <tr><td><?= e($l->getNomClient()) ?></td><td><?= e($l->getNomMateriel()) ?></td><td><?= e($l->getStatut()) ?></td></tr>
       <?php endforeach; ?></tbody>
     </table></div>
-    <p><a href="admin.php?page=locations">Voir toutes les locations →</a></p>
+    <p><a href="index.php?page=locations">Voir toutes les locations →</a></p>
   </section>
 </div>

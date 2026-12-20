@@ -1,4 +1,4 @@
-<?php /* front/mes-locations.php : les locations du membre connecté (modifier / annuler avant le début) */ ?>
+<?php /* FrontOffice/views/mes-locations.php : les locations du membre connecté (modifier / annuler avant le début) */ ?>
 <div class="row-head"><h1>Mes locations</h1><a class="btn" href="index.php">Louer du matériel</a></div>
 <p class="sub">Vous pouvez modifier ou annuler une location tant qu'elle n'a pas commencé.</p>
 <section class="card">

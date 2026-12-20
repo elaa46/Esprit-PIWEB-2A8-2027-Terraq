@@ -2,7 +2,7 @@
 // =========================================================
 // MaterielController : requêtes PDO, contrôle de saisie et règles métier du matériel
 // =========================================================
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../models/Materiel.php';
 require_once __DIR__ . '/LocationController.php';
 

@@ -1,4 +1,4 @@
-<?php /* front/louer.php : formulaire de location (contrôle JS + PHP, montant calculé en direct) */
+<?php /* FrontOffice/views/louer.php : formulaire de location (contrôle JS + PHP, montant calculé en direct) */
 $val = function ($champ, $defaut = '') use ($saisie) { return isset($saisie[$champ]) && is_string($saisie[$champ]) ? $saisie[$champ] : $defaut; };
 $err = function ($champ) use ($erreurs) { return '<span class="field-error" data-for="' . $champ . '">' . e($erreurs[$champ] ?? '') . '</span>'; };
 $demain = date('Y-m-d', strtotime('+1 day'));

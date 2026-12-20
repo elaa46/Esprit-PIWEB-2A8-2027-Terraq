@@ -1,11 +1,11 @@
 <?php
 // =========================================================
-// index.php : FRONTOFFICE du module Location de matériel (routeur)
+// FrontOffice/index.php : FRONTOFFICE du module Location de matériel (routeur)
 //   ?page=catalogue      → le matériel à louer (public)
 //   ?page=louer          → réserver / modifier une location (membre connecté)
 //   ?page=mes-locations  → mes locations, modifier ou annuler
 // =========================================================
-require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/controllers/MaterielController.php';
 require_once __DIR__ . '/controllers/LocationController.php';
 
@@ -74,4 +74,4 @@ if ($page === 'catalogue') {
     $locations = $locationC->liste($compte['id']);
 }
 
-require __DIR__ . '/views/front/layout.php';
+require __DIR__ . '/views/layout.php';
