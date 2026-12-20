@@ -1,4 +1,4 @@
-<?php /* back/materiel.php : ajouter / modifier un matériel (contrôle JS + PHP) */
+<?php /* BackOffice/views/materiel.php : ajouter / modifier un matériel (contrôle JS + PHP) */
 $val = function ($champ, $defaut = '') use ($saisie) { return isset($saisie[$champ]) && is_string($saisie[$champ]) ? $saisie[$champ] : $defaut; };
 $err = function ($champ) use ($erreurs) { return '<span class="field-error" data-for="' . $champ . '">' . e($erreurs[$champ] ?? '') . '</span>'; };
 $m = $materiel;
@@ -7,7 +7,7 @@ $dispo = $saisie ? !empty($saisie['disponible']) : ($m ? $m->isDisponible() : tr
 ?>
 <h1><?= e($titre) ?></h1>
 <section class="card" style="max-width:640px">
-  <form method="post" action="admin.php?page=materiel" data-validate="materiel" novalidate>
+  <form method="post" action="index.php?page=materiel" data-validate="materiel" novalidate>
     <?= champCsrf() ?>
     <input type="hidden" name="action" value="enregistrerMateriel">
     <input type="hidden" name="id" value="<?= (int) ($m ? $m->getIdMateriel() : 0) ?>">
@@ -21,6 +21,6 @@ $dispo = $saisie ? !empty($saisie['disponible']) : ($m ? $m->isDisponible() : tr
       <label>Nombre d'exemplaires<input type="number" name="quantiteTotale" min="1" max="100" data-rules="required|entier" value="<?= e($val('quantiteTotale', $m ? $m->getQuantiteTotale() : 1)) ?>"><?= $err('quantiteTotale') ?></label>
     </div>
     <label class="check"><input type="checkbox" name="disponible" value="1" <?= $dispo ? 'checked' : '' ?>> Proposé à la location</label>
-    <div class="actions"><button class="btn">Enregistrer</button><a class="btn secondaire" href="admin.php?page=materiels">Annuler</a></div>
+    <div class="actions"><button class="btn">Enregistrer</button><a class="btn secondaire" href="index.php?page=materiels">Annuler</a></div>
   </form>
 </section>

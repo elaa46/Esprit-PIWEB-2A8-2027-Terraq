@@ -4,13 +4,14 @@ Les agriculteurs et les clients louent du **matériel agricole** (tracteurs, dro
 
 ## Architecture MVC
 
-| Couche | Dossier | Fichiers principaux |
-|--------|---------|---------------------|
-| **Modèle** | `models/` | `Materiel.php`, `Location.php` |
-| **Vue** | `views/` | `views/front/` (`catalogue`, `louer`, `mes-locations`), `views/back/` (`dashboard`, `materiels`, `materiel`, `locations`, `location`), `views/includes/`, `views/assets/` |
-| **Contrôleur** | `controllers/` | `MaterielController.php`, `LocationController.php` |
+| Couche | FrontOffice | BackOffice |
+|--------|-------------|------------|
+| **Modèle** | `FrontOffice/models/` : `Materiel.php`, `Location.php` | réutilise `FrontOffice/models/` |
+| **Vue** | `FrontOffice/views/` : `catalogue`, `louer`, `mes-locations`, `layout`, `includes/`, `assets/` (CSS et JS communs) | `BackOffice/views/` : `dashboard`, `materiels`, `materiel`, `locations`, `location`, `layout`, `includes/sidebar` |
+| **Contrôleur** | `FrontOffice/controllers/` : `MaterielController.php`, `LocationController.php` (PDO, validation, règles métier) | `BackOffice/controllers/` : `DashboardController.php`, `MaterielAdminController.php`, `LocationAdminController.php` (réutilisent ceux du FrontOffice) |
 
-- Points d'entrée : `index.php` (FrontOffice) et `admin.php` (BackOffice) · configuration : `config.php`
+- Points d'entrée (routeurs `?page=`) : `FrontOffice/index.php` et `BackOffice/index.php` · configuration : `config.php`
+- Les anciennes adresses `index.php` et `admin.php` (racine du module) redirigent vers ces deux routeurs.
 - **Entités liées par jointure** : **Matériel** (1) → **Location** (N), clé étrangère `location.idMateriel` → `materiel.idMateriel`
 - Base de données : `terraq_location` (script `database/terraq_location.sql`)
 - **Auteur** : Amen Lachiheb (pseudo GitHub : à compléter) — dans l'historique, le module est ajouté par `f92083f` (fichiers envoyés par les membres) puis reconstruit en MVC dans `d3a22fb`.
@@ -28,9 +29,9 @@ Les agriculteurs et les clients louent du **matériel agricole** (tracteurs, dro
 
 | Espace | Qui ? | Ce qu'on peut faire |
 |---|---|---|
-| **FrontOffice** `index.php` | tout le monde | catalogue avec recherche, filtre par catégorie, exemplaires libres aujourd'hui |
+| **FrontOffice** `FrontOffice/index.php` | tout le monde | catalogue avec recherche, filtre par catégorie, exemplaires libres aujourd'hui |
 | | **Agriculteur, Client** (connecté) | louer (création), **mes locations** : modifier ou annuler avant le début |
-| **BackOffice** `admin.php` | **Administrateur** | tableau de bord, **CRUD du matériel**, **CRUD des locations**, changement de statut |
+| **BackOffice** `BackOffice/index.php` | **Administrateur** | tableau de bord, **CRUD du matériel**, **CRUD des locations**, changement de statut |
 
 Les comptes et les rôles viennent du **module Utilisateurs** (connexion commune à tout TERRAQ).
 
@@ -44,28 +45,32 @@ Les comptes et les rôles viennent du **module Utilisateurs** (connexion commune
 
 ## Contrôle de saisie
 
-- **JavaScript** : `views/assets/js/validation.js` (règles `data-rules` : required, min, max, entier, prix, date, notpast, after).
-- **PHP** : `valider()` dans `controllers/MaterielController.php` et `controllers/LocationController.php`.
+- **JavaScript** : `FrontOffice/views/assets/js/validation.js` (règles `data-rules` : required, min, max, entier, prix, date, notpast, after).
+- **PHP** : `valider()` dans `FrontOffice/controllers/MaterielController.php` et `FrontOffice/controllers/LocationController.php`.
 
 ## Sécurité
 
 Connexion commune (session TERRAQ), rôle vérifié à chaque page, jeton **CSRF** sur chaque formulaire POST, requêtes préparées **PDO**, échappement `htmlspecialchars` (`e()`).
 
-## Architecture (MVC)
+## Arborescence
 
 ```
 location_materiel/
-├── index.php            ← FrontOffice (routeur ?page=catalogue | louer | mes-locations)
-├── admin.php            ← BackOffice  (routeur ?page=dashboard | materiels | materiel | locations | location)
-├── config.php           ← PDO Singleton, session commune, règles (remise, durée max), CSRF
+├── index.php, admin.php   ← anciennes adresses : redirigent vers FrontOffice/ et BackOffice/
+├── config.php             ← PDO Singleton, session commune, règles (remise, durée max), CSRF
 ├── database/terraq_location.sql
-├── models/Materiel.php, Location.php                 ← M : attributs privés + getters/setters
-├── controllers/MaterielController.php, LocationController.php ← C : PDO, validation, règles métier
-└── views/
-    ├── includes/        ← head, navbar, sidebar, flash, scripts (atelier Template)
-    ├── front/           ← layout + catalogue, louer, mes-locations
-    ├── back/            ← layout + dashboard, materiels, materiel, locations, location
-    └── assets/css/location.css, assets/js/validation.js
+├── FrontOffice/           ← visiteur, agriculteur, client
+│   ├── index.php          ← routeur ?page=catalogue | louer | mes-locations
+│   ├── controllers/       ← C : MaterielController, LocationController (PDO, validation, règles métier)
+│   ├── models/            ← M : Materiel, Location (attributs privés + getters/setters)
+│   └── views/             ← V : layout, catalogue, louer, mes-locations
+│       ├── includes/      ← head, navbar, flash, scripts (atelier Template)
+│       └── assets/        ← css/location.css, js/validation.js (communs aux deux espaces)
+└── BackOffice/            ← administrateur
+    ├── index.php          ← routeur ?page=dashboard | materiels | materiel | locations | location
+    ├── controllers/       ← C : DashboardController, MaterielAdminController, LocationAdminController
+    └── views/             ← V : layout, dashboard, materiels, materiel, locations, location
+        └── includes/      ← sidebar
 ```
 
 ## Lancer le module

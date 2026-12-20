@@ -1,4 +1,4 @@
-<?php /* front/catalogue.php : le matériel à louer (jointure : exemplaires loués aujourd'hui) */ ?>
+<?php /* FrontOffice/views/catalogue.php : le matériel à louer (jointure : exemplaires loués aujourd'hui) */ ?>
 <h1>Location de matériel</h1>
 <p class="sub">Tracteurs, drones et équipements à louer · prix par jour, disponibilité en direct, remise de <?= (int) (REMISE_TAUX * 100) ?> % dès <?= REMISE_DUREE_JOURS ?> jours.</p>
 
@@ -29,7 +29,7 @@
             <?php if ($compte && terraqARole(ROLES_LOCATION)): ?>
               <a class="btn petit" href="index.php?page=louer&amp;materiel=<?= (int) $m->getIdMateriel() ?>">Louer</a>
             <?php elseif (!$compte): ?>
-              <a class="btn petit secondaire" href="<?= e(terraqUrlConnexion('index.php?page=louer&materiel=' . $m->getIdMateriel())) ?>">Se connecter pour louer</a>
+              <a class="btn petit secondaire" href="<?= e(terraqUrlConnexion(terraqUrl('location_materiel/FrontOffice/index.php?page=louer&materiel=' . $m->getIdMateriel()))) ?>">Se connecter pour louer</a>
             <?php endif; ?>
           </div>
         </div>

@@ -60,6 +60,11 @@
         });
     });
 
+    // Liste déroulante du statut (BackOffice) : le formulaire part dès qu'on choisit une valeur
+    document.querySelectorAll('select[data-envoi-auto]').forEach(function (liste) {
+        liste.addEventListener('change', function () { liste.form.submit(); });
+    });
+
     // Montant en direct : jours × prix par jour × quantité, remise dès N jours
     var resume = document.getElementById('resume');
     if (resume) {

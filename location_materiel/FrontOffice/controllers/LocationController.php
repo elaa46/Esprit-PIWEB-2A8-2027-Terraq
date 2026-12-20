@@ -3,7 +3,7 @@
 // LocationController : requêtes PDO, contrôle de saisie et règles métier des locations
 // Règle avancée : DISPONIBILITÉ sur la période + MONTANT calculé (remise longue durée)
 // =========================================================
-require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../../config.php';
 require_once __DIR__ . '/../models/Location.php';
 require_once __DIR__ . '/../models/Materiel.php';
 

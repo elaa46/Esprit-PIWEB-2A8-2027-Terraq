@@ -1,7 +1,7 @@
-<?php /* back/materiels.php : liste du matériel (CRUD) */ ?>
-<div class="row-head"><h1>Matériel</h1><a class="btn" href="admin.php?page=materiel">+ Ajouter du matériel</a></div>
+<?php /* BackOffice/views/materiels.php : liste du matériel (CRUD) */ ?>
+<div class="row-head"><h1>Matériel</h1><a class="btn" href="index.php?page=materiel">+ Ajouter du matériel</a></div>
 <section class="card">
-  <form class="filters" method="get" action="admin.php">
+  <form class="filters" method="get" action="index.php">
     <input type="hidden" name="page" value="materiels">
     <label>Recherche<input type="search" name="q" value="<?= e($recherche) ?>"></label>
     <label>Catégorie<select name="categorie"><option value="">Toutes</option>
@@ -21,8 +21,8 @@
         <td><?= $m->getNbLocations() ?></td>
         <td><span class="tag <?= $m->isDisponible() ? 'ok' : 'fin' ?>"><?= $m->isDisponible() ? 'Disponible' : 'Indisponible' ?></span></td>
         <td class="actions">
-          <a class="btn petit secondaire" href="admin.php?page=materiel&amp;id=<?= (int) $m->getIdMateriel() ?>">Modifier</a>
-          <form class="inline" method="post" action="admin.php?page=materiels" data-confirm="Supprimer ce matériel ?">
+          <a class="btn petit secondaire" href="index.php?page=materiel&amp;id=<?= (int) $m->getIdMateriel() ?>">Modifier</a>
+          <form class="inline" method="post" action="index.php?page=materiels" data-confirm="Supprimer ce matériel ?">
             <?= champCsrf() ?><input type="hidden" name="action" value="supprimerMateriel"><input type="hidden" name="id" value="<?= (int) $m->getIdMateriel() ?>">
             <button class="btn petit danger">Supprimer</button>
           </form>

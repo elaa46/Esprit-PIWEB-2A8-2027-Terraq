@@ -9,6 +9,6 @@
       <a href="index.php" <?= $page === 'catalogue' || $page === 'louer' ? 'aria-current="page"' : '' ?>>Catalogue</a>
       <?php if ($compte): ?><a href="index.php?page=mes-locations" <?= $page === 'mes-locations' ? 'aria-current="page"' : '' ?>>Mes locations</a><?php endif; ?>
     </nav>
-    <?php if ($compte && terraqARole(ROLES_ADMIN)): ?><a class="terraq-entete__action" href="admin.php">BackOffice</a><?php endif; ?>
+    <?php if ($compte && terraqARole(ROLES_ADMIN)): ?><a class="terraq-entete__action" href="../BackOffice/index.php">BackOffice</a><?php endif; ?>
   </div>
 </header>
