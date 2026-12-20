@@ -34,7 +34,7 @@ class Router
             $ctrl->$a();
         } catch (PDOException $ex) {
             http_response_code(500);
-            echo '<h1>Erreur base de données</h1><p>Vérifiez que MySQL est démarré, que le script SQL a été exécuté et que config/config.php est correct.</p>';
+            echo '<h1>Erreur base de données</h1><p>Vérifiez que MySQL est démarré, que le script SQL a été exécuté et que config.php est correct.</p>';
             if (DEBUG) echo '<pre>' . e($ex->getMessage()) . '</pre>';
         }
     }

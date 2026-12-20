@@ -11,10 +11,17 @@ abstract class Controller
         $area = $this->area;
         extract($data, EXTR_SKIP);
         ob_start();
-        require BASE_PATH . "/views/$view.php";
+        require $this->vue($view);
         $content = ob_get_clean();
-        if ($withLayout) { require BASE_PATH . "/views/$area/layout.php"; }
+        if ($withLayout) { require $this->vue('layout'); }
         else { echo $content; }
+    }
+
+    /** Fichier d'une vue : le BackOffice prend sa propre vue si elle existe, sinon la vue partagée du FrontOffice */
+    protected function vue(string $view): string
+    {
+        $back = BASE_PATH . "/BackOffice/views/$view.php";
+        return $this->area === 'back' && is_file($back) ? $back : BASE_PATH . "/FrontOffice/views/$view.php";
     }
 
     protected function redirect(string $url): void { header('Location: ' . $url); exit; }

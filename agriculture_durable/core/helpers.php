@@ -2,7 +2,7 @@
 /** Échappement HTML (protection XSS) */
 function e($v): string { return htmlspecialchars((string)($v ?? ''), ENT_QUOTES, 'UTF-8'); }
 
-function entry(string $area): string { return BASE_URL . '/' . ($area === 'back' ? 'admin.php' : 'index.php'); }
+function entry(string $area): string { return BASE_URL . '/' . ($area === 'back' ? 'BackOffice' : 'FrontOffice') . '/index.php'; }
 
 function url(string $area, string $c = 'pratique', string $a = 'index', array $params = []): string {
     $q = array_merge(['c' => $c, 'a' => $a], $params);
@@ -10,7 +10,7 @@ function url(string $area, string $c = 'pratique', string $a = 'index', array $p
     return entry($area) . '?' . http_build_query($q);
 }
 
-function asset(string $path): string { return BASE_URL . '/public/assets/' . $path; }
+function asset(string $path): string { return BASE_URL . '/FrontOffice/views/assets/' . $path; }
 
 function date_fr(?string $d): string { return $d ? date('d/m/Y', strtotime($d)) : '—'; }
 
