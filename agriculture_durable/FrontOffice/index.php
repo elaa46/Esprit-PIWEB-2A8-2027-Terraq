@@ -1,4 +1,4 @@
 <?php
-// Point d'entrée du Front Office
-require __DIR__ . '/config/config.php';
+// Point d'entrée du FrontOffice : index.php?c=pratique|exploitation&a=<action>
+require __DIR__ . '/../config.php';
 Router::dispatch('front');

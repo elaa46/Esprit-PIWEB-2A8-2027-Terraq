@@ -1,0 +1,5 @@
+<?php
+// Ancienne adresse du BackOffice : redirige vers BackOffice/ (admin.php?c=...&a=... marchent toujours)
+$params = ($_SERVER['QUERY_STRING'] ?? '') !== '' ? '?' . $_SERVER['QUERY_STRING'] : '';  // on garde ?c=...&a=...&id=...
+header('Location: BackOffice/index.php' . $params);  // redirection
+exit;  // on arrête le script

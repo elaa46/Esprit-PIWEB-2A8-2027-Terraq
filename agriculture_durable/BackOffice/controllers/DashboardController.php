@@ -6,7 +6,7 @@ class DashboardController extends Controller
     {
         $pratique = new Pratique();
         $expl     = new Exploitation();
-        $this->render('back/dashboard', [
+        $this->render('dashboard', [
             'pageTitle' => 'Tableau de bord', 'active' => 'dashboard',
             'stats'  => $pratique->stats(),
             'scores' => $expl->search(['sort' => 'nom']),

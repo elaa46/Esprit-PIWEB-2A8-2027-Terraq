@@ -54,4 +54,4 @@
   </div>
 </form>
 
-<div id="liste"><?php require BASE_PATH . '/views/pratiques/' . ($area === 'front' ? '_cards' : '_table') . '.php'; ?></div>
+<div id="liste"><?php require $this->vue($area === 'front' ? 'pratiques/_cards' : 'pratiques/_table'); ?></div>
