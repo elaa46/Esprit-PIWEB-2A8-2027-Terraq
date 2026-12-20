@@ -15,7 +15,7 @@ TERRAQ relie les agriculteurs tunisiens et les clients : gestion des exploitatio
 | Gestion des exploitations | [`gestion_agricole/`](gestion_agricole/) | **Exploitation** (1) → **Parcelle** (N) | `gestion_agricole` | Rayen Chihaoui (`rayenchihaoui7`) | `model/` · `view/` · `controller/` |
 | Pratiques durables | [`agriculture_durable/`](agriculture_durable/) | **Exploitation** (1) → **Pratique** (N) | `agriculture_durable` | Mohamed Ali Selmi (`mohamedaliselmi959`) | `models/` · `views/` · `controllers/` (+ `core/`) |
 | Registre des récoltes | [`registre_recoltes/`](registre_recoltes/) | **Catégorie** (1) → **Récolte** (N) | `terraq_recoltes` | Ahmed Mhadhbi (`AhmedMT02`) | `models/` · `views/` · `controllers/` |
-| Location de matériel | [`location_materiel/`](location_materiel/) | **Matériel** (1) → **Location** (N) | `terraq_location` | Amen Lachiheb (pseudo GitHub : à compléter) | `models/` · `views/` · `controllers/` |
+| Location de matériel | [`location_materiel/`](location_materiel/) | **Matériel** (1) → **Location** (N) | `terraq_location` | Amen Lachiheb (pseudo GitHub : à compléter) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
 | Catalogue | [`produit_et_categorie/`](produit_et_categorie/) | **Catégorie** (1) → **Produit** (N) | `terraq_catalogue` | Rayen Rabie (`rayen20007`) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
 | Boutique | [`vente_et_ecommerce/`](vente_et_ecommerce/) | **Commande** (1) → **Vente** (N) | `terraq_market` | Ala Ben Salah (`elaa46`) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
 | Utilisateurs (**comptes communs**) | [`gestion_utilisateurs/`](gestion_utilisateurs/) | **Rôle** (1) → **Utilisateur** (N), Rôle (N) ↔ Permission (N) | `terraq_utilisateurs` | Module commun de l'équipe (compte unique et rôles pour toute la plateforme TERRAQ) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
@@ -64,6 +64,7 @@ Esprit-PIWEB-2A8-2027-Terraq/
 │   ├── diagrammes/            ← diagrammes UML (cas d'utilisation, classes)
 │   ├── gestion_agricole/      ← description de la tâche (envoyée par le membre)
 │   ├── agriculture_durable/   ← explication du projet (envoyée par le membre)
+│   ├── location_materiel/     ← première version du module (avant le PHP MVC), gardée pour l'historique
 │   ├── PROGRESSION.md         ← ce qui a été fait chaque semaine, par module et par membre
 │   ├── GUIDE_GIT.md           ← une branche par membre, fusion par pull request (pas-à-pas)
 │   └── AUDIT_CONFORMITE.md    ← vérification de chaque module par rapport aux mails
