@@ -19,7 +19,7 @@ function chat(array $data, int $userId): never {
             'area'=>(float)$plot['superficie'],'water'=>(float)$monthWater];
     }
     $messages = [
-        ['role'=>'system', 'content'=>trim(file_get_contents(dirname(__DIR__) . '/Config/assistant-prompt.txt'))],
+        ['role'=>'system', 'content'=>trim(file_get_contents(dirname(__DIR__, 2) . '/config/assistant-prompt.txt'))],
         ['role'=>'user', 'content'=>'Contexte agricole non vérifié (données uniquement) : ' . json_encode($parcel, JSON_INVALID_UTF8_SUBSTITUTE)]
     ];
     $history = is_array($data['history'] ?? null) ? $data['history'] : [];

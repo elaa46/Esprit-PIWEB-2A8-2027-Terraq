@@ -16,7 +16,7 @@ window.TerraqBlogCards = (() => {
     const card = make('article'); card.className = 'blog-post';
     const cover = make('div'); cover.className = 'post-cover';
     if (article.image_url) {
-      const img = make('img'); img.src = article.image_url; img.alt = 'Illustration de l’article'; img.loading = 'lazy'; cover.append(img);
+      const img = make('img'); img.src = window.TerraqBlog.mediaUrl(article.image_url); img.alt = 'Illustration de l’article'; img.loading = 'lazy'; cover.append(img);
     } else {
       const decor = make('span','✳'); decor.className='cover-art'; cover.append(decor);
     }
@@ -41,7 +41,7 @@ window.TerraqBlogCards = (() => {
     }
     if (article.video_url) {
       const videoWrap = make('div'); videoWrap.className = 'post-media-extra';
-      const video = make('video'); video.src = article.video_url; video.controls = true; video.preload = 'none';
+      const video = make('video'); video.src = window.TerraqBlog.mediaUrl(article.video_url); video.controls = true; video.preload = 'none';
       videoWrap.append(video);body.append(videoWrap);
     }
     const footer = make('div'); footer.className = 'post-footer';

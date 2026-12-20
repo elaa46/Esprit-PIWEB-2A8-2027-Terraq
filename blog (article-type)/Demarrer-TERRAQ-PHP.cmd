@@ -17,5 +17,5 @@ if errorlevel 1 (
   exit /b 1
 )
 echo Ouvrez http://127.0.0.1:3081 dans le navigateur. Gardez cette fenetre ouverte.
-"%TERRAQ_PHP%" -n -d "extension_dir=%TERRAQ_EXT%" -d extension=pdo_mysql -d extension=curl -d extension=fileinfo -d extension=mbstring -d upload_max_filesize=26M -d post_max_size=28M -S 127.0.0.1:3081 -t View router.php
+"%TERRAQ_PHP%" -n -d "extension_dir=%TERRAQ_EXT%" -d extension=pdo_mysql -d extension=curl -d extension=fileinfo -d extension=mbstring -d upload_max_filesize=26M -d post_max_size=28M -S 127.0.0.1:3081 -t FrontOffice\views router.php
 pause

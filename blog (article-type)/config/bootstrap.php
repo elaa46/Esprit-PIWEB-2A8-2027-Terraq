@@ -3,21 +3,22 @@ declare(strict_types=1);
 
 const USER_FIELDS = 'id, nom AS name, email, fournisseur AS provider, role, actif AS active, doit_changer_mdp AS must_change_password, derniere_connexion AS last_login';
 
-// Chargement automatique des classes App\Core, App\Models, App\Controllers (dossier app/).
+// Chargement automatique des classes App\Core, App\Models, App\Controllers (le BackOffice utilise les modèles du FrontOffice).
 spl_autoload_register(static function (string $class): void {
     if (!str_starts_with($class, 'App\\')) return;
     $relative = substr($class, 4);
     $parts = explode('\\', $relative);
     $group = array_shift($parts);
-    $folder = match ($group) {
-        'Models' => 'Model',
-        'Controllers' => 'Controller',
-        'Core' => 'Config/Core',
-        default => null,
+    $folders = match ($group) {
+        'Models' => ['FrontOffice/models'],
+        'Controllers' => ['FrontOffice/controllers', 'BackOffice/controllers'],
+        'Core' => ['config/Core'],
+        default => [],
     };
-    if ($folder === null) return;
-    $file = dirname(__DIR__) . '/' . $folder . '/' . implode('/', $parts) . '.php';
-    if (is_file($file)) require $file;
+    foreach ($folders as $folder) {
+        $file = dirname(__DIR__) . '/' . $folder . '/' . implode('/', $parts) . '.php';
+        if (is_file($file)) { require $file; return; }
+    }
 });
 
 function setting(string $key, string $fallback = ''): string {
@@ -35,7 +36,7 @@ function db(): PDO {
         $name = setting('DB_NAME', 'terraq');
         $user = setting('DB_USER', 'root');
         $password = setting('DB_PASSWORD', '');
-        // La base doit être importée une fois depuis schema.sql dans phpMyAdmin.
+        // La base doit être importée une fois depuis database/schema.sql dans phpMyAdmin.
         $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
         $db = new PDO($dsn, $user, $password, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -57,6 +58,23 @@ function query(string $sql, array $params = []): PDOStatement {
 function origin(): string {
     $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
     return ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? '127.0.0.1');
+}
+
+// Dossier du blog dans l'adresse : « /…/blog (article-type) » dans XAMPP, vide avec Demarrer-TERRAQ-PHP.cmd
+function blogBase(): string {
+    $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    return basename($script) === 'router.php' ? rtrim(str_replace('\\', '/', dirname($script)), '/') : '';
+}
+
+// Adresse d'une page du blog : blogUrl('FrontOffice/blog.html')
+function blogUrl(string $chemin): string {
+    return implode('/', array_map('rawurlencode', explode('/', blogBase()))) . '/' . $chemin;
+}
+
+// Erreur imprévue : le détail va dans le journal du serveur, jamais à l'écran
+function erreurServeur(Throwable $error): never {
+    error_log('TERRAQ: ' . $error::class . ' ' . $error->getMessage() . ' @ ' . basename($error->getFile()) . ':' . $error->getLine());
+    send(500, ['error'=>'Service temporairement indisponible.']);
 }
 
 function clean(mixed $value): string {
@@ -155,7 +173,7 @@ function requestJson(string $url, array $headers, ?string $body = null, int $tim
         CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 5,
         CURLOPT_TIMEOUT => $timeout, CURLOPT_HTTPHEADER => $headers
     ]);
-    $ca = dirname(__DIR__) . '/Config/cacert.pem';
+    $ca = dirname(__DIR__) . '/config/cacert.pem';
     if (is_file($ca)) curl_setopt($curl, CURLOPT_CAINFO, $ca);
     if ($body !== null) curl_setopt($curl, CURLOPT_POSTFIELDS, $body);
     $result = curl_exec($curl);
