@@ -59,6 +59,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .nav-link[aria-current="page"], .main-nav a[aria-current="page"] { background: var(--t-vert-100); color: var(--t-vert-900); font-weight: 700; }
 .side-account { margin-top: auto; padding: 1rem .55rem .1rem; border-top: 1px solid var(--t-vert-700); overflow-wrap: anywhere; }
 .side-account p { margin: .25rem 0; }
+.sidebar .terraq-marque small { color: var(--t-vert-100); } /* « Admin » lisible sur le fond vert (BackOffice) */
 .side-account small, .side-account .muted { color: var(--t-vert-100); }
 .side-account button { color: var(--t-blanc); border: 1px solid var(--t-vert-600); background: transparent; min-height: 37px; margin-top: .4rem; padding: .35rem .6rem; font-size: .83rem; }
 .side-account button:hover { background: var(--t-vert-700); }
