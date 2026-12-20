@@ -146,7 +146,19 @@ Le travail réalisé chaque semaine, module par module, est dans [`docs/PROGRESS
 
 ## Organisation Git
 
-**Une branche par membre, fusion par pull request.**
+**Une seule branche par membre (`membre/<prenom-nom>` = son module), fusion dans `main` par pull request avec un merge commit.**
+
+| Membre | Branche | Module |
+|--------|---------|--------|
+| Rayen Chihaoui | `membre/rayen-chihaoui` | `gestion_agricole/` |
+| Mohamed Ali Selmi | `membre/mohamed-ali-selmi` | `agriculture_durable/` |
+| Ahmed Mhadhbi | `membre/ahmed-mhadhbi` | `registre_recoltes/` |
+| Amen Lachiheb | `membre/amen-lachiheb` | `location_materiel/` |
+| Rayen Rabie | `membre/rayen-rabie` | `produit_et_categorie/` |
+| Ala Ben Salah | `membre/ala-ben-salah` | `vente_et_ecommerce/` et intégration |
+| Narto7 | `membre/narto7` | `blog (article-type)/` |
+
+Le module `gestion_utilisateurs/` est commun à toute l'équipe : chacun le modifie depuis sa propre branche, après avoir prévenu les autres.
 
 ```
 membre/rayen-chihaoui ──┐
@@ -159,7 +171,7 @@ membre/...           ───┘
 - `main` est **protégée** sur GitHub : on ne peut pas y pousser directement, ni faire de `push --force`, ni la supprimer. Tout passe par une **pull request** (PR).
 - Une PR = une fonctionnalité ou une correction. Son titre suit la même règle que les commits (`feat(recoltes): ...`), sa description dit ce qui a été fait et comment le tester.
 - On fusionne avec **« Create a merge commit »** (pas de squash, pas de rebase) : chaque commit du membre reste visible dans l'historique de `main`.
-- Les anciennes branches `module/*` sont gardées comme trace du travail déjà fait ; le nouveau travail se fait sur les branches `membre/*`.
+- Le dépôt contient seulement `main` et les 7 branches `membre/*`. Les anciennes branches (`module/*`, `feat/*`, `fix/*`) ont été supprimées après leur fusion : leurs commits restent dans l'historique de `main`.
 
 **Règles de travail**
 1. Avant de commencer : `git switch membre/<prenom-nom>` puis `git pull origin main` (récupérer le travail des autres).
@@ -168,7 +180,7 @@ membre/...           ───┘
 4. Plus de « Add files via upload » ni de fichiers .zip : on utilise `git add`, `git commit`, `git push`.
 5. On ne touche qu'aux fichiers de son module. Pour `assets/` ou `database/` (communs à tous), on prévient l'équipe dans la PR.
 6. Quand une fonctionnalité marche : on teste le portail, puis on ouvre une **pull request** `membre/<prenom-nom>` → `main` sur GitHub.
-7. Interdits : `git push --force`, `rebase` de branches déjà poussées, squash, suppression de branches ou de commits.
+7. Interdits : `git push --force`, `rebase` de branches déjà poussées, squash, suppression de `main`, d'une branche `membre/*` ou de commits.
 
 Le pas-à-pas pour l'équipe est dans [`docs/GUIDE_GIT.md`](docs/GUIDE_GIT.md).
 

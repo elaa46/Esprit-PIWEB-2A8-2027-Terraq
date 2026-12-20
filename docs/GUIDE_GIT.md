@@ -1,9 +1,11 @@
 # Guide Git de l'équipe TERRAQ
 
-Règle : **une branche par membre**, et tout arrive dans `main` par une **pull request**.
+Règle : **une seule branche par membre** (`membre/<prenom-nom>` = son module), et tout arrive dans `main` par une **pull request** fusionnée avec un **merge commit**.
 `main` est protégée : un `git push` direct sur `main` est refusé par GitHub.
 
 ## Les branches de l'équipe
+
+Le dépôt contient seulement `main` et ces 7 branches. On ne crée pas d'autre branche (`module/...`, `feat/...`, `fix/...`) : tout le travail d'un membre se fait sur la sienne.
 
 | Membre | Branche | Module |
 |--------|---------|--------|
@@ -59,7 +61,7 @@ Au moins **un commit par séance**. Message en français : `feat(module): ...`, 
 ## 4. Interdits
 
 - `git push --force`, `git rebase` d'une branche déjà poussée, squash ;
-- supprimer une branche ou un commit ;
+- supprimer `main`, une branche `membre/...` ou un commit (après une fusion, ne pas cliquer sur « Delete branch » : la branche sert encore) ;
 - « Add files via upload » et les fichiers `.zip` (ils écrasaient des fichiers à la racine).
 
 L'historique Git est notre preuve de qui a fait quoi pour la validation.
