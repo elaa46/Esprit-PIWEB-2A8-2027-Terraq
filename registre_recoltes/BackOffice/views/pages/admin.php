@@ -1,4 +1,4 @@
-<?php /* pages/admin.php : l'administrateur choisit l'agriculteur dont il gère le registre */ ?>
+<?php /* BackOffice/views/pages/admin.php : l'administrateur choisit l'agriculteur dont il gère le registre */ ?>
 <div class="page-heading"><div><h1>Administration des registres</h1><p>Choisissez l’agriculteur dont vous souhaitez gérer les récoltes. Les comptes viennent du module Utilisateurs.</p></div></div>
 <section class="panel"><h2>Agriculteurs</h2>
     <?php if (!$agriculteurs): ?>

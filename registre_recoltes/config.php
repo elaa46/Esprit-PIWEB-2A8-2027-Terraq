@@ -1,7 +1,7 @@
 <?php
 // =========================================================
 // config.php : configuration du module Registre des récoltes
-// Chargé en premier par index.php (le point d'entrée unique)
+// Chargé en premier par FrontOffice/index.php et BackOffice/index.php
 // =========================================================
 
 // --- Base de données (XAMPP) ---
@@ -66,9 +66,10 @@ function url($page, array $params = [])
     return 'index.php?' . http_build_query(['page' => $page] + $params);
 }
 
+// CSS et JS communs au FrontOffice et au BackOffice : dossier FrontOffice/views/assets/
 function asset($chemin)
 {
-    return 'views/assets/' . $chemin;
+    return '../FrontOffice/views/assets/' . $chemin;
 }
 
 // Message affiché une seule fois
