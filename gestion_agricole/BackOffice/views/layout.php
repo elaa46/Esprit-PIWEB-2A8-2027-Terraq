@@ -8,10 +8,10 @@ function render(string $view, array $data=[], string $title='Back Office'): void
     if (!is_file($viewPath)) { renderError('Vue Back Office introuvable : ' . $view, 500); }
     extract($data, EXTR_SKIP);
     $pageTitle = $title;
-    require __DIR__ . '/partials/header.php';
-    require __DIR__ . '/partials/sidebar.php';
+    require __DIR__ . '/includes/header.php';
+    require __DIR__ . '/includes/sidebar.php';
     echo '<main class="workspace"><div class="container">';
     require $viewPath;
     echo '</div>';
-    require __DIR__ . '/partials/footer.php';
+    require __DIR__ . '/includes/footer.php';
 }

@@ -15,7 +15,7 @@ if (!in_array($remote, ['127.0.0.1', '::1'], true)) {
     exit('Outil réservé à la machine locale.');
 }
 
-require_once __DIR__ . '/config/bootstrap.php';
+require_once __DIR__ . '/config.php';
 requireAdmin();
 
 $db = Database::getConnection();
@@ -60,7 +60,7 @@ function runRepair(PDO $db, array &$messages): void
 {
     foreach (['users', 'exploitation'] as $required) {
         if (!repairTableExists($db, $required)) {
-            throw new RuntimeException("La table {$required} est absente. Importez database.sql avant la réparation.");
+            throw new RuntimeException("La table {$required} est absente. Importez database/gestion_agricole.sql avant la réparation.");
         }
     }
 
@@ -70,7 +70,7 @@ function runRepair(PDO $db, array &$messages): void
         $messages[] = 'Ancienne table parcelles renommée en parcelle.';
     }
     if (!repairTableExists($db, 'parcelle')) {
-        throw new RuntimeException('La table parcelle est absente. Importez database.sql avant la réparation.');
+        throw new RuntimeException('La table parcelle est absente. Importez database/gestion_agricole.sql avant la réparation.');
     }
 
     $adminId = $db->query("SELECT id FROM users WHERE role = 'admin' ORDER BY id ASC LIMIT 1")->fetchColumn();
@@ -166,7 +166,7 @@ $allOk = !in_array(false, $checks, true);
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Réparation de la base - Gestion Agricole</title>
-<link rel="stylesheet" href="view/assets/css/app.css">
+<link rel="stylesheet" href="FrontOffice/views/assets/css/app.css">
 </head>
 <body class="setup-page">
 <main class="auth-card wide-card">

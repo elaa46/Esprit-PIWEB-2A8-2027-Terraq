@@ -5,7 +5,7 @@ Pour préparer la séance notée, consulter aussi `VALIDATION_SEANCE_CRUD.md` : 
 ## Installation
 - [ ] Installer/copier le dossier `gestion_agricole` dans `C:\xampp\htdocs`.
 - [ ] Démarrer Apache et MySQL.
-- [ ] Importer `database.sql`.
+- [ ] Importer `database/gestion_agricole.sql`.
 - [ ] Créer le premier administrateur via `setup.php`.
 
 ## Admin

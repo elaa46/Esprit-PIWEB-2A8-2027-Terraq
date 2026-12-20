@@ -1,1 +1,1 @@
-<script src="view/assets/js/app.js" defer></script>
+<script src="../FrontOffice/views/assets/js/app.js" defer></script>
