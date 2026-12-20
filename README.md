@@ -12,7 +12,7 @@ TERRAQ relie les agriculteurs tunisiens et les clients : gestion des exploitatio
 
 | Module | Dossier | Entités liées par jointure | Base de données | Réalisé par | Où est le MVC (Modèle · Vue · Contrôleur) |
 |--------|---------|----------------------------|-----------------|-------------|-------------------------------------------|
-| Gestion des exploitations | [`gestion_agricole/`](gestion_agricole/) | **Exploitation** (1) → **Parcelle** (N) | `gestion_agricole` | Rayen Chihaoui (`rayenchihaoui7`) | `model/` · `view/` · `controller/` |
+| Gestion des exploitations | [`gestion_agricole/`](gestion_agricole/) | **Exploitation** (1) → **Parcelle** (N) | `gestion_agricole` | Rayen Chihaoui (`rayenchihaoui7`) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
 | Pratiques durables | [`agriculture_durable/`](agriculture_durable/) | **Exploitation** (1) → **Pratique** (N) | `agriculture_durable` | Mohamed Ali Selmi (`mohamedaliselmi959`) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` (+ `core/`) |
 | Registre des récoltes | [`registre_recoltes/`](registre_recoltes/) | **Catégorie** (1) → **Récolte** (N) | `terraq_recoltes` | Ahmed Mhadhbi (`AhmedMT02`) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
 | Location de matériel | [`location_materiel/`](location_materiel/) | **Matériel** (1) → **Location** (N) | `terraq_location` | Amen Lachiheb (pseudo GitHub : à compléter) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |

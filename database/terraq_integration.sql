@@ -8,7 +8,7 @@
 --   • Catalogue (produit_et_categorie) ← produit_et_categorie/database/terraq_catalogue.sql
 --   • Boutique (vente_et_ecommerce) ← vente_et_ecommerce/database/terraq_market.sql
 --   • Pratiques durables (agriculture_durable) ← agriculture_durable/database/agriculture_durable.sql
---   • Gestion des exploitations (gestion_agricole) ← gestion_agricole/database.sql
+--   • Gestion des exploitations (gestion_agricole) ← gestion_agricole/database/gestion_agricole.sql
 --   • Registre des récoltes (registre_recoltes) ← registre_recoltes/database/terraq_recoltes.sql
 --   • Location de matériel (location_materiel) ← location_materiel/database/terraq_location.sql
 --   • Blog : tables ← blog (article-type)/Config/schema.sql
@@ -498,7 +498,7 @@ INSERT INTO pratique (titre, categorie, statut, date_application, description, e
 
 -- #########################################################
 -- Gestion des exploitations (gestion_agricole)
--- (copie de gestion_agricole/database.sql)
+-- (copie de gestion_agricole/database/gestion_agricole.sql)
 -- #########################################################
 -- ============================================================
 -- GESTION AGRICOLE - SCHEMA COMPLET (MariaDB 10.4+ / MySQL 8+)

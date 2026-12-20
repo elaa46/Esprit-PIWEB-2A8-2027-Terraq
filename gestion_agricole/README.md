@@ -2,16 +2,22 @@
 
 ## Architecture MVC
 
-| Couche | Dossier | Fichiers principaux |
-|--------|---------|---------------------|
-| **Modèle** | `model/` | `Exploitation.php`, `Parcelle.php`, `User.php` |
-| **Vue** | `view/` | `view/farmer/` (espace agriculteur), `view/admin/` (BackOffice), `view/shared/` (en-tête, menu), `view/assets/` (CSS, JS) |
-| **Contrôleur** | `controller/` | `ExploitationController.php`, `ParcelleController.php`, `DashboardController.php`, `ReportsController.php`, `AuthController.php`, `UserController.php` |
+| Couche | FrontOffice | BackOffice |
+|--------|-------------|------------|
+| **Modèle** | `FrontOffice/models/` : `Exploitation.php`, `Parcelle.php`, `User.php` | réutilise `FrontOffice/models/` |
+| **Vue** | `FrontOffice/views/` : `layout`, `dashboard/`, `exploitations/`, `parcelles/`, `reports/`, `auth/`, `includes/` (en-tête, menu), `assets/` (CSS, JS) | `BackOffice/views/` : `layout`, `dashboard/`, `exploitations/`, `parcelles/`, `reports/`, `users/`, `includes/` (menu latéral) |
+| **Contrôleur** | `FrontOffice/controllers/` : `ExploitationController.php`, `ParcelleController.php`, `DashboardController.php`, `ReportsController.php`, `AuthController.php` | `BackOffice/controllers/` : `DashboardAdminController.php`, `UserController.php` + les contrôleurs du FrontOffice |
 
-- Point d'entrée : `index.php` · connexion à la base : `config/`
+- Points d'entrée : `FrontOffice/index.php` et `BackOffice/index.php` (l'ancienne adresse `index.php` y redirige) · `config.php` et `config/` : session commune, connexion à la base, fonctions, routage commun (`routeur.php`)
 - **Entités liées par jointure** : **Exploitation** (1) → **Parcelle** (N), clé étrangère `parcelle.exploitation_id` → `exploitation.id`
-- Base de données : `gestion_agricole` (script `database.sql`)
+- Base de données : `gestion_agricole` (script `database/gestion_agricole.sql`)
 - **Auteur** : Rayen Chihaoui (`rayenchihaoui7`) — preuves dans l'historique : `38f0206` (envoi du module, 02/12), `a06bad6` (description de la tâche, 07/12) ; intégration dans TERRAQ : `f92083f`.
+
+## BackOffice : comment il fonctionne
+
+- **Contrôle du rôle ADMIN** : fait à chaque page par `BackOffice/index.php` (`terraqExigerRole`). Un administrateur qui ouvre le FrontOffice est envoyé sur la même page du BackOffice.
+- **Une seule logique métier** : les contrôleurs `ExploitationController` et `ParcelleController` sont communs. Un agriculteur ne voit que ses exploitations ; l'administrateur gère celles de tous les agriculteurs et choisit le propriétaire.
+- **Vues séparées** : `renderFarmerView()` affiche les vues du FrontOffice, `render()` celles du BackOffice.
 
 ## Overview
 
@@ -22,7 +28,7 @@ Gestion Agricole est une application web pédagogique développée dans le conte
 - CRUD Utilisateurs, Exploitations et Parcelles.
 - Relation 1-N entre User et Exploitation, puis entre Exploitation et Parcelle.
 - Requête SQL JOIN pour afficher les parcelles avec leur exploitation.
-- Architecture MVC simplifiée : view/, config/, controller/ et model/.
+- Architecture MVC simplifiée : FrontOffice/ et BackOffice/ (models, views, controllers), config/.
 - Connexion, inscription agriculteur, déconnexion et rôles.
 - Sessions sécurisées, jetons CSRF, validation serveur et JavaScript.
 - Contrôle de la surface disponible et alertes à 10 %.
@@ -52,9 +58,9 @@ Gestion Agricole est une application web pédagogique développée dans le conte
 
 ## Architecture
 
-- `view/` : toutes les interfaces et ressources visuelles. `view/admin/` contient les pages de l'administrateur, `view/farmer/` celles de l'agriculteur, `view/shared/` les éléments communs et `view/assets/` les fichiers CSS/JavaScript.
-- `controller/` : traitement des actions, validation, règles métiers et requêtes PDO.
-- `model/` : objets métier POO avec attributs privés, getters et setters. Conformément au workshop du cours, les requêtes SQL sont exécutées dans les contrôleurs.
+- `FrontOffice/views/` : pages de l'agriculteur, éléments communs (`includes/`) et fichiers CSS/JavaScript (`assets/`). `BackOffice/views/` : pages de l'administrateur.
+- `FrontOffice/controllers/` et `BackOffice/controllers/` : traitement des actions, validation, règles métiers et requêtes PDO.
+- `FrontOffice/models/` : objets métier POO avec attributs privés, getters et setters. Conformément au workshop du cours, les requêtes SQL sont exécutées dans les contrôleurs.
 - `config/` : connexion à la base, initialisation des sessions et fonctions communes.
 - Les fichiers de démarrage (`index.php`, `setup.php`, `repair_database.php`, `check_installation.php`) et la documentation (`README.md`, `DIAGRAMMES.md`, etc.) restent à la racine du projet.
 
@@ -71,7 +77,7 @@ Gestion Agricole est une application web pédagogique développée dans le conte
 3. Démarrez Apache et MySQL dans XAMPP.
 4. **Sauvegardez l'ancienne base** depuis phpMyAdmin > Exporter si elle contient des données à conserver.
 5. Lancez `INSTALLER_XAMPP.bat`. Le script copie le projet dans `C:\xampp\htdocs\gestion_agricole` et conserve une sauvegarde de l’ancien dossier de l’application. Il ne supprime ni ne réinitialise la base MySQL.
-6. Pour une première installation uniquement, ouvrez phpMyAdmin (`http://localhost/phpmyadmin`), sélectionnez/créez `gestion_agricole`, puis importez `database.sql`. Ce script supprime les anciennes tables du module (y compris l'ancien nom `parcelles`) et recrée le schéma complet.
+6. Pour une première installation uniquement, ouvrez phpMyAdmin (`http://localhost/phpmyadmin`), sélectionnez/créez `gestion_agricole`, puis importez `database/gestion_agricole.sql`. Ce script supprime les anciennes tables du module (y compris l'ancien nom `parcelles`) et recrée le schéma complet.
 7. Vérifiez les paramètres dans `config/Database.php` (par défaut : `127.0.0.1`, base `gestion_agricole`, utilisateur `root`, mot de passe vide).
 8. Ouvrez `http://localhost/gestion_agricole/check_installation.php`. Les trois tables, les colonnes obligatoires et les clés étrangères doivent toutes afficher `OK`.
 9. Ouvrez `http://localhost/gestion_agricole/setup.php` et créez le premier administrateur avec vos propres identifiants. Aucun mot de passe par défaut n'est fourni. Cette page se verrouille automatiquement dès qu'un compte existe.
@@ -131,7 +137,7 @@ Consultez `GITHUB_WORKFLOW.md` et `GITHUB_PROJECT_TASKS.csv`. Le CSV liste les t
 
 ## Database reset warning
 
-`database.sql` recreates the module schema and deletes legacy/current module tables before creating them. Export the old database first if you need its data. The XAMPP installer backs up the old application folder and does not drop or replace the MySQL database.
+`database/gestion_agricole.sql` recreates the module schema and deletes legacy/current module tables before creating them. Export the old database first if you need its data. The XAMPP installer backs up the old application folder and does not drop or replace the MySQL database.
 
 ## Mise à niveau sûre d'une ancienne base
 

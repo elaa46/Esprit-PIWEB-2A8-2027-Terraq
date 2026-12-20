@@ -9,7 +9,7 @@ terraqDemarrerSession(); // session commune (pour afficher le compte connecté d
 
 // icône, nom, description, entités liées par jointure, auteur, lien FrontOffice, lien BackOffice
 $modules = [
-    ['🌾', 'Gestion des exploitations', 'Les exploitations d\'un agriculteur et leurs parcelles : surface, culture, type de sol, statistiques et conseils.', 'Exploitation (1) → Parcelle (N)', 'rayenchihaoui7', 'gestion_agricole/', 'gestion_agricole/', 'Agriculteur · Admin'],
+    ['🌾', 'Gestion des exploitations', 'Les exploitations d\'un agriculteur et leurs parcelles : surface, culture, type de sol, statistiques et conseils.', 'Exploitation (1) → Parcelle (N)', 'Rayen Chihaoui', 'gestion_agricole/', 'gestion_agricole/', 'Agriculteur · Admin'],
     ['🌱', 'Pratiques durables', 'Les actions écologiques de chaque exploitation, avec un score de durabilité et les actions en retard.', 'Exploitation (1) → Pratique (N)', 'Mohamed Ali Selmi', 'agriculture_durable/', 'agriculture_durable/admin.php', 'Agriculteur · Conseiller · Admin'],
     ['🧺', 'Registre des récoltes', 'Le carnet de récoltes de l\'agriculteur : culture, parcelle, date et poids, avec le bilan par catégorie.', 'Catégorie (1) → Récolte (N)', 'Ahmed Mhadhbi', 'registre_recoltes/', 'registre_recoltes/index.php?page=admin', 'Agriculteur · Admin'],
     ['🚜', 'Location de matériel', 'Tracteurs, drones et équipements à louer : disponibilité sur la période et montant calculé automatiquement.', 'Matériel (1) → Location (N)', 'Amen Lachiheb', 'location_materiel/', 'location_materiel/admin.php', 'Agriculteur · Client · Admin'],
