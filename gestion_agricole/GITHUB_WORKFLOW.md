@@ -37,7 +37,7 @@ Chaque membre doit utiliser son propre compte GitHub et faire ses commits lui-m�
 
 ## Validation sur une seule machine
 
-- Importer `database.sql` une seule fois dans la base convenue.
+- Importer `database/gestion_agricole.sql` une seule fois dans la base convenue.
 - Vérifier `config/Database.php`.
 - Tester les parcours Admin et Agriculteur.
 - Tester les accès interdits, formulaires invalides, CSRF et règles de surface.

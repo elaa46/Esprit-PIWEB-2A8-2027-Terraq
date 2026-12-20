@@ -7,7 +7,7 @@ if (!in_array($remote, ['127.0.0.1', '::1'], true)) {
     exit('Cet outil de vérification est réservé à la machine locale.');
 }
 
-require_once __DIR__ . '/config/bootstrap.php';
+require_once __DIR__ . '/config.php';
 $checks = [];
 $error = null;
 $adminExists = false;
@@ -49,7 +49,7 @@ try {
 }
 $allOk = $error === null && !in_array(false, $checks, true);
 ?><!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vérification installation - Gestion Agricole</title><link rel="stylesheet" href="view/assets/css/app.css"></head>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vérification installation - Gestion Agricole</title><link rel="stylesheet" href="FrontOffice/views/assets/css/app.css"></head>
 <body class="setup-page"><main class="auth-card wide-card"><h1>Vérification de l'installation</h1>
 <p>Cette page contrôle la connexion MySQL, les tables, les colonnes et les relations.</p>
 <?php if ($error !== null): ?><div class="alert error"><strong>Erreur :</strong><br><?= e($error) ?></div><?php endif; ?>

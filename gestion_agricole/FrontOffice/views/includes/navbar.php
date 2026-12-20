@@ -1,5 +1,5 @@
 <?php $navUser = currentUser(); $navFlash = takeFlash(); ?>
-<?php require_once __DIR__ . '/../../../assets/terraq.php'; terraqBarre('gestion_agricole'); ?> <!-- intégration : barre commune -->
+<?php require_once __DIR__ . '/../../../../assets/terraq.php'; terraqBarre('gestion_agricole'); ?> <!-- intégration : barre commune -->
 <header class="site-header">
     <a class="brand terraq-marque" href="<?= e(url('dashboard')) ?>"><span class="terraq-marque__t" aria-hidden="true">T</span>Exploitations</a> <!-- marque commune TERRAQ (même « T » dans tous les modules) -->
     <?php if ($navUser): ?>

@@ -7,8 +7,8 @@ function renderFarmerView(string $view, array $data=[], string $title='Espace Ag
     if (!is_file($viewPath)) { renderError('Vue Front Office introuvable : ' . $view, 500); }
     extract($data, EXTR_SKIP);
     $pageTitle = $title;
-    ?><!doctype html><html lang="fr"><head><?php require __DIR__ . '/../shared/head.php'; ?></head><body class="farmer-body">
-    <?php require __DIR__ . '/../shared/spinner.php'; require __DIR__ . '/../shared/navbar.php'; ?>
+    ?><!doctype html><html lang="fr"><head><?php require __DIR__ . '/includes/head.php'; ?></head><body class="farmer-body">
+    <?php require __DIR__ . '/includes/spinner.php'; require __DIR__ . '/includes/navbar.php'; ?>
     <main class="container workspace-front"><?php require $viewPath; ?></main>
-    <?php require __DIR__ . '/../shared/footer.php'; require __DIR__ . '/../shared/scripts.php'; ?></body></html><?php
+    <?php require __DIR__ . '/includes/footer.php'; require __DIR__ . '/includes/scripts.php'; ?></body></html><?php
 }

@@ -7,10 +7,10 @@ Ce document explique l'implémentation à présenter pour le module **Gestion Ag
 | Exigence | Implémentation dans Gestion Agricole |
 |---|---|
 | CRUD de deux entités liées par une jointure | CRUD de `exploitation` et `parcelle`, liées par `parcelle.exploitation_id` |
-| Back Office et Front Office | Pages `view/admin/` pour l'administrateur et `view/farmer/` pour l'agriculteur |
-| Validation des formulaires | Attributs HTML (`required`, `maxlength`, `min`, `step`), JavaScript dans `view/assets/js/app.js`, validation serveur dans les contrôleurs PHP |
+| Back Office et Front Office | Pages `BackOffice/views/` pour l'administrateur et `FrontOffice/views/` pour l'agriculteur |
+| Validation des formulaires | Attributs HTML (`required`, `maxlength`, `min`, `step`), JavaScript dans `FrontOffice/views/assets/js/app.js`, validation serveur dans les contrôleurs PHP |
 | Règles métiers simples | Surface positive, surface des parcelles plafonnée par la surface totale, propriété et suppression contrôlées |
-| MVC | `model/`, `view/`, `controller/`, `config/` |
+| MVC | `FrontOffice/` et `BackOffice/` (`models/`, `views/`, `controllers/`), `config/` |
 | POO | Classes `Exploitation`, `Parcelle`, `User` et contrôleurs instanciés |
 | PDO | Connexion centralisée dans `config/Database.php`, requêtes préparées dans les contrôleurs |
 | Git et GitHub Projects | Commits explicites, branches/PR et tâches à reporter sur le Project Board réel |
@@ -54,8 +54,8 @@ Le contrôleur `ParcelleController::index()` effectue cette jointure. La vue aff
 
 Les deux contrôleurs sont :
 
-- `controller/ExploitationController.php`
-- `controller/ParcelleController.php`
+- `FrontOffice/controllers/ExploitationController.php`
+- `FrontOffice/controllers/ParcelleController.php`
 
 Chaque contrôleur contient les actions :
 
@@ -70,8 +70,8 @@ Chaque contrôleur contient les actions :
 
 Le CRUD est accessible des deux espaces :
 
-- Back Office : `view/admin/exploitations/` et `view/admin/parcelles/`.
-- Front Office : `view/farmer/exploitations/` et `view/farmer/parcelles/`.
+- Back Office : `BackOffice/views/exploitations/` et `BackOffice/views/parcelles/`.
+- Front Office : `FrontOffice/views/exploitations/` et `FrontOffice/views/parcelles/`.
 
 Les formulaires des deux espaces utilisent les mêmes actions du routeur `index.php` : il n'y a pas deux logiques métier différentes.
 
@@ -80,7 +80,7 @@ Les formulaires des deux espaces utilisent les mêmes actions du routeur `index.
 1. L'agriculteur ouvre `index.php?controller=parcelles&action=create`.
 2. `index.php` charge l'environnement, vérifie la session et choisit `ParcelleController`.
 3. `ParcelleController::create()` récupère les exploitations accessibles à l'utilisateur.
-4. `renderFarmerView()` affiche `view/farmer/parcelles/form.php`.
+4. `renderFarmerView()` affiche `FrontOffice/views/parcelles/form.php`.
 5. Le formulaire envoie une requête POST vers `index.php?controller=parcelles&action=store`.
 6. Le jeton CSRF est vérifié par `index.php`.
 7. `ParcelleController::store()` appelle `validatePost()`.
@@ -102,7 +102,7 @@ Les formulaires utilisent notamment :
 
 ### Côté JavaScript
 
-Fichier : `view/assets/js/app.js`.
+Fichier : `FrontOffice/views/assets/js/app.js`.
 
 Le JavaScript :
 
@@ -119,8 +119,8 @@ Le JavaScript améliore l'expérience utilisateur, mais il peut être désactiv�
 Fichiers :
 
 - `config/helpers.php` : fonctions `positiveNumber()`, `validText()` et `validChoice()`.
-- `controller/ExploitationController.php` : validation du propriétaire, du nom, de la localisation et de la surface.
-- `controller/ParcelleController.php` : validation de l'identifiant de l'exploitation, du nom, de la culture, du type de sol, de la surface et du périmètre.
+- `FrontOffice/controllers/ExploitationController.php` : validation du propriétaire, du nom, de la localisation et de la surface.
+- `FrontOffice/controllers/ParcelleController.php` : validation de l'identifiant de l'exploitation, du nom, de la culture, du type de sol, de la surface et du périmètre.
 
 La validation PHP est obligatoire car une requête HTTP peut être fabriquée sans passer par le formulaire HTML.
 
@@ -232,13 +232,13 @@ Le paramètre `:id` reçoit séparément la valeur. On évite ainsi de concatén
 git status
 git switch -c feature/crud-exploitation-parcelle
 
-git add controller/ExploitationController.php view/admin/exploitations view/farmer/exploitations
+git add FrontOffice/controllers/ExploitationController.php BackOffice/views/exploitations FrontOffice/views/exploitations
 git commit -m "feat(exploitations): complete CRUD and validation"
 
-git add controller/ParcelleController.php view/admin/parcelles view/farmer/parcelles
+git add FrontOffice/controllers/ParcelleController.php BackOffice/views/parcelles FrontOffice/views/parcelles
 git commit -m "feat(parcelles): complete CRUD and surface rules"
 
-git add config/helpers.php view/assets/js/app.js VALIDATION_SEANCE_CRUD.md README.md STRUCTURE_PROJET.txt GITHUB_PROJECT_TASKS.csv
+git add config/helpers.php FrontOffice/views/assets/js/app.js VALIDATION_SEANCE_CRUD.md README.md STRUCTURE_PROJET.txt GITHUB_PROJECT_TASKS.csv
 git commit -m "feat(validation): add form and business rule checks"
 
 git status

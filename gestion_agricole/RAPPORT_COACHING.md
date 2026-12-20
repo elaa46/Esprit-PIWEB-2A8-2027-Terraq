@@ -16,7 +16,7 @@ Les diagrammes de cas d'utilisation, de classes et ERD sont dans `DIAGRAMMES.md`
 
 ## 3. Architecture et POO
 
-Le projet suit une organisation MVC simplifiée avec quatre dossiers principaux : `view/`, `config/`, `controller/` et `model/`. Dans `view/`, `admin/` regroupe les pages de l’administrateur, `farmer/` celles de l’agriculteur, `shared/` les éléments communs et `assets/` les fichiers CSS/JavaScript.
+Le projet suit une organisation MVC simplifiée séparée en `FrontOffice/` (pages de l’agriculteur, avec `models/`, `views/` et `controllers/`) et `BackOffice/` (pages de l’administrateur, avec `views/` et `controllers/`). `config/` contient la connexion et les fonctions communes ; `FrontOffice/views/includes/` les éléments communs et `FrontOffice/views/assets/` les fichiers CSS/JavaScript.
 
 Les classes `User`, `Exploitation` et `Parcelle` sont des objets métier : propriétés privées, constructeur, getters et setters. Conformément au workshop décrit par la consigne, les requêtes PDO SQL sont placées dans les contrôleurs.
 
