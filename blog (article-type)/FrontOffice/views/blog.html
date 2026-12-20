@@ -6,25 +6,25 @@
 <!-- Intégration : polices + design commun TERRAQ -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="terraq-theme.css"><link rel="stylesheet" href="terraq-blog.css">
-<script src="blog-social.js" defer></script><script src="blog.js" defer></script></head>
+<script src="blog-commun.js" defer></script><script src="blog-social.js" defer></script><script src="blog.js" defer></script></head>
 <body>
 <!-- Intégration : barre commune TERRAQ (même liens que terraqBarre() dans assets/terraq.php) -->
 <nav class="terraq-bar" aria-label="Modules TERRAQ"><div class="terraq-bar__inner">
-  <a class="terraq-bar__logo" href="../index.php"><span class="terraq-bar__mark">T</span>TERRAQ</a>
+  <a class="terraq-bar__logo" href="../../index.php"><span class="terraq-bar__mark">T</span>TERRAQ</a>
   <div class="terraq-bar__links">
-    <a class="terraq-bar__link" href="../gestion_agricole/">Exploitations</a>
-    <a class="terraq-bar__link" href="../agriculture_durable/">Pratiques</a>
-    <a class="terraq-bar__link" href="../registre_recoltes/">Récoltes</a>
-    <a class="terraq-bar__link" href="../location_materiel/">Location</a>
-    <a class="terraq-bar__link" href="../produit_et_categorie/">Catalogue</a>
-    <a class="terraq-bar__link" href="../vente_et_ecommerce/">Boutique</a>
-    <a class="terraq-bar__link" href="../gestion_utilisateurs/">Utilisateurs</a>
+    <a class="terraq-bar__link" href="../../gestion_agricole/">Exploitations</a>
+    <a class="terraq-bar__link" href="../../agriculture_durable/">Pratiques</a>
+    <a class="terraq-bar__link" href="../../registre_recoltes/">Récoltes</a>
+    <a class="terraq-bar__link" href="../../location_materiel/">Location</a>
+    <a class="terraq-bar__link" href="../../produit_et_categorie/">Catalogue</a>
+    <a class="terraq-bar__link" href="../../vente_et_ecommerce/">Boutique</a>
+    <a class="terraq-bar__link" href="../../gestion_utilisateurs/">Utilisateurs</a>
     <a class="terraq-bar__link is-active" href="blog.html">Blog</a>
   </div>
 </div></nav>
 <header class="blog-header"><div class="header-inner">
   <a href="index.html" class="terraq-marque"><span class="terraq-marque__t" aria-hidden="true">T</span><span>Blog</span></a> <!-- marque commune TERRAQ (même « T » dans tous les modules) -->
-  <nav aria-label="Menu principal"><a href="index.html">Accueil</a><a class="current" href="blog.html">Le Blog</a><a href="index.html#exploitations">Exploitations</a><a href="index.html#compte">Mon profil</a></nav>
+  <nav aria-label="Menu principal"><a href="index.html">Accueil</a><a class="current" href="blog.html">Le Blog</a><a href="index.html#exploitations">Exploitations</a><a href="index.html#compte">Mon profil</a><a href="../BackOffice/index.php" id="lien-backoffice" hidden>BackOffice</a></nav>
   <a href="index.html#compte" class="header-cta">Mon espace <span aria-hidden="true">↗</span></a>
 </div></header>
 <main>
@@ -66,11 +66,6 @@
  <div class="blog-actions"><button class="action-primary" id="blog-save" type="submit">Publier mon article <span aria-hidden="true">↗</span></button><button class="action-secondary" type="reset">Réinitialiser</button></div>
 </form>
 <h3 class="subsection-title">Mes articles et brouillons</h3><div id="blog-my-articles"></div>
-</section>
-<section id="blog-admin" class="panel blog-panel" hidden><span class="section-kicker">ADMINISTRATION</span><h2>Back-office du Blog</h2><p>En tant qu'administrateur, vous pouvez modifier et supprimer toutes les publications et gérer les types.</p>
-<form id="blog-type-form" class="blog-editor-form"><h3>Gestion des types</h3><input type="hidden" name="id"><label>Nom de la catégorie<input name="nom" minlength="2" maxlength="80" required></label><label>Description<input name="description" maxlength="255"></label>
-<div class="blog-actions"><button class="action-primary" type="submit">Enregistrer la catégorie</button><button class="action-secondary" type="reset">Annuler</button></div></form>
-<h3 class="subsection-title">Catégories</h3><div id="blog-admin-types"></div><h3 class="subsection-title">Tous les articles</h3><div id="blog-admin-articles"></div>
 </section>
 </div>
 </main>

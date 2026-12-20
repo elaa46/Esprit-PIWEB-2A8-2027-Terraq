@@ -22,3 +22,10 @@ body header.bar { background: var(--t-blanc); color: var(--t-vert-900); border-b
 body header.bar nav a { color: var(--t-vert-900); }
 body header.bar nav a[aria-current] { color: var(--t-vert-900); font-weight: 700; text-decoration-color: var(--t-or-texte); }
 body header.bar .account-link { color: var(--t-vert-900); border-color: var(--t-bordure); }
+/* BackOffice du blog : même en-tête clair que l'espace du blog, avec le menu de l'administrateur */
+.blog-admin-entete { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px;
+  padding: 14px max(22px, calc((100% - 1160px) / 2)); background: var(--t-blanc); border-bottom: 1px solid var(--t-bordure); }
+.blog-admin-entete nav { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; }
+.blog-admin-entete nav a:not(.terraq-portal-link) { color: var(--t-vert-900); font-weight: 600; }
+.blog-admin-entete nav a[aria-current] { font-weight: 700; text-decoration: underline; text-decoration-color: var(--t-or-texte); text-underline-offset: 8px; }
+.blog-admin-page .editor-layout { padding-top: 34px; }

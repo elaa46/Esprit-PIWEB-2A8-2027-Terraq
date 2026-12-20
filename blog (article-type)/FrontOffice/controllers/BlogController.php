@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace App\Controllers;
 use App\Models\Blog;
-use App\Core\Audit;
+use App\Core\{Audit, Authz};
 
 final class BlogController
 {
@@ -18,10 +18,6 @@ final class BlogController
     public static function mine(array $ctx): void
     {
         send(200,['articles'=>Blog::articles(true,null,'',(int)$ctx['user']['id'])]);
-    }
-    public static function administration(array $ctx): void
-    {
-        send(200,['types'=>Blog::types(),'articles'=>Blog::articles(true)]);
     }
     public static function mutate(array $ctx): void
     {
@@ -48,6 +44,14 @@ final class BlogController
             throw $e;
         }
     }
+    // Envoi d'un média par le membre connecté (routes /api/blog/upload des deux espaces)
+    public static function uploadMembre(): void
+    {
+        $uploadUser=Authz::decorate(currentUser());
+        if ($uploadUser===null) send(401,['error'=>'Connectez-vous pour envoyer un média.']);
+        if ($uploadUser['must_change_password']) send(403,['error'=>'Changez votre mot de passe avant de publier.']);
+        self::upload($uploadUser);
+    }
     public static function upload(array $user): void
     {
         if (!in_array($user['role'],['agriculteur','administrateur'],true)) send(403,['error'=>'Accès refusé.']);
@@ -63,7 +67,7 @@ final class BlogController
         if (!isset($allowed[$mime])) send(422,['error'=>'Formats autorisés : JPG, PNG, WebP, MP4, WebM.']);
         [$ext,$kind,$max]=$allowed[$mime];
         if ($file['size']>$max) send(422,['error'=>'Image limitée à 5 Mo, vidéo limitée à 25 Mo.']);
-        $dir=dirname(__DIR__).'/View/media';
+        $dir=dirname(__DIR__).'/views/media';
         if (!is_dir($dir) && !mkdir($dir,0755,true) && !is_dir($dir)) throw new \RuntimeException('Impossible de créer le dossier des médias.');
         $name=bin2hex(random_bytes(16)).'.'.$ext;
         if (!move_uploaded_file($file['tmp_name'],$dir.'/'.$name)) throw new \RuntimeException('Échec du stockage du fichier.');

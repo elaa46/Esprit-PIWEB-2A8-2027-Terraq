@@ -7,11 +7,11 @@ function oauthConfigured(string $provider): bool {
 }
 
 function oauth(string $provider, bool $callback): never {
-    if (!oauthConfigured($provider)) go('/index.html#compte-indisponible');
+    if (!oauthConfigured($provider)) go(blogUrl('FrontOffice/index.html#compte-indisponible'));
     $key = strtoupper($provider);
     $params = [
         'client_id' => setting($key . '_CLIENT_ID'),
-        'redirect_uri' => origin() . '/auth/' . $provider . '/callback'
+        'redirect_uri' => origin() . blogUrl('FrontOffice/auth/' . $provider . '/callback')
     ];
     [$authorize, $token, $profile] = $provider === 'google'
         ? ['https://accounts.google.com/o/oauth2/v2/auth', 'https://oauth2.googleapis.com/token', 'https://openidconnect.googleapis.com/v1/userinfo']
@@ -29,7 +29,7 @@ function oauth(string $provider, bool $callback): never {
     unset($_SESSION['oauth']);
     if (($previous['provider'] ?? '') !== $provider || ($previous['expires'] ?? 0) < time() ||
         !hash_equals($previous['state'], clean($_GET['state'] ?? null)) || clean($_GET['code'] ?? null) === '') {
-        go('/index.html#compte-erreur');
+        go(blogUrl('FrontOffice/index.html#compte-erreur'));
     }
     try {
         $credentials = requestJson($token, ['Content-Type: application/x-www-form-urlencoded'], http_build_query($params + [
@@ -45,10 +45,10 @@ function oauth(string $provider, bool $callback): never {
         query('INSERT IGNORE INTO utilisateurs(identite,nom,email,fournisseur) VALUES (?,?,?,?)',
             [$identity, clean($info['name'] ?? null) ?: 'Agriculteur', clean($info['email'] ?? null), $provider]);
         $row = query('SELECT id,actif,version_session FROM utilisateurs WHERE identite=?', [$identity])->fetch();
-        if (!$row['actif']) go('/index.html#compte-desactive');
+        if (!$row['actif']) go(blogUrl('FrontOffice/index.html#compte-desactive'));
         signIn($row);
-        go('/index.html#compte');
+        go(blogUrl('FrontOffice/index.html#compte'));
     } catch (Throwable) {
-        go('/index.html#compte-erreur');
+        go(blogUrl('FrontOffice/index.html#compte-erreur'));
     }
 }

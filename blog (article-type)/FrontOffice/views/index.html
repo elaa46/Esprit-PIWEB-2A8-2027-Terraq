@@ -11,29 +11,27 @@
 <link rel="stylesheet" href="terraq-theme.css"><link rel="stylesheet" href="terraq-blog.css">
   <script src="validation.js" defer></script>
   <script src="portal.js" defer></script>
-  <!-- Intégration : users.js (gestion des comptes du blog) n'est plus chargé : les comptes sont gérés par le module Utilisateurs -->
   <script src="workspace.js" defer></script>
-  <script src="agriculture-admin.js" defer></script>
 </head>
 <body>
 <!-- Intégration : barre commune TERRAQ (même liens que terraqBarre() dans assets/terraq.php) -->
 <nav class="terraq-bar" aria-label="Modules TERRAQ"><div class="terraq-bar__inner">
-  <a class="terraq-bar__logo" href="../index.php"><span class="terraq-bar__mark">T</span>TERRAQ</a>
+  <a class="terraq-bar__logo" href="../../index.php"><span class="terraq-bar__mark">T</span>TERRAQ</a>
   <div class="terraq-bar__links">
-    <a class="terraq-bar__link" href="../gestion_agricole/">Exploitations</a>
-    <a class="terraq-bar__link" href="../agriculture_durable/">Pratiques</a>
-    <a class="terraq-bar__link" href="../registre_recoltes/">Récoltes</a>
-    <a class="terraq-bar__link" href="../location_materiel/">Location</a>
-    <a class="terraq-bar__link" href="../produit_et_categorie/">Catalogue</a>
-    <a class="terraq-bar__link" href="../vente_et_ecommerce/">Boutique</a>
-    <a class="terraq-bar__link" href="../gestion_utilisateurs/">Utilisateurs</a>
+    <a class="terraq-bar__link" href="../../gestion_agricole/">Exploitations</a>
+    <a class="terraq-bar__link" href="../../agriculture_durable/">Pratiques</a>
+    <a class="terraq-bar__link" href="../../registre_recoltes/">Récoltes</a>
+    <a class="terraq-bar__link" href="../../location_materiel/">Location</a>
+    <a class="terraq-bar__link" href="../../produit_et_categorie/">Catalogue</a>
+    <a class="terraq-bar__link" href="../../vente_et_ecommerce/">Boutique</a>
+    <a class="terraq-bar__link" href="../../gestion_utilisateurs/">Utilisateurs</a>
     <a class="terraq-bar__link is-active" href="blog.html">Blog</a>
   </div>
 </div></nav>
   <header class="bar">
     <a href="#tableau" class="terraq-marque"><span class="terraq-marque__t" aria-hidden="true">T</span>Blog</a> <!-- marque commune TERRAQ -->
     <nav aria-label="Navigation principale">
-      <a href="#tableau">Tableau de bord</a><a href="#exploitations">Exploitations</a><a href="#eau">Suivi de l’eau</a><a href="#durabilite">Pratiques durables</a><a href="#assistant-ia">Assistant IA</a><a href="blog.html">Blog</a><a href="#compte">Profil</a><a href="#compte" id="admin-nav" hidden>Back-office admin</a>
+      <a href="#tableau">Tableau de bord</a><a href="#exploitations">Exploitations</a><a href="#eau">Suivi de l’eau</a><a href="#durabilite">Pratiques durables</a><a href="#assistant-ia">Assistant IA</a><a href="blog.html">Blog</a><a href="#compte">Profil</a><a href="../BackOffice/index.php" id="admin-nav" hidden>Back-office admin</a>
     </nav>
     <a class="account-link" href="#compte" id="account-label">Connexion</a>
   </header>
@@ -51,8 +49,8 @@
         <article class="panel">
           <h2>Connexion TERRAQ</h2>
           <p>Votre compte TERRAQ sert dans tous les modules : exploitations, pratiques, récoltes, location, boutique et blog.</p>
-          <a class="primary" href="../gestion_utilisateurs/FrontOffice/views/connexion.php">Se connecter</a>
-          <a class="text-button" href="../gestion_utilisateurs/FrontOffice/views/inscription.php">Créer un compte</a>
+          <a class="primary" href="../../gestion_utilisateurs/FrontOffice/views/connexion.php">Se connecter</a>
+          <a class="text-button" href="../../gestion_utilisateurs/FrontOffice/views/inscription.php">Créer un compte</a>
         </article>
         <div hidden><!-- ancien formulaire du blog, gardé pour le script portal.js mais jamais affiché -->
         <article class="panel">
@@ -96,7 +94,7 @@
       </div>
       <article class="panel" id="profile" hidden>
         <div class="panel-heading"><h2>Mon profil</h2><button class="outline" id="logout">Se déconnecter</button></div>
-        <p class="hint">Compte commun TERRAQ : le mot de passe, les rôles et les comptes se gèrent dans le <a href="../gestion_utilisateurs/FrontOffice/views/profil.php">module Utilisateurs</a>.</p>
+        <p class="hint">Compte commun TERRAQ : le mot de passe, les rôles et les comptes se gèrent dans le <a href="../../gestion_utilisateurs/FrontOffice/views/profil.php">module Utilisateurs</a>.</p>
         <dl class="profile-details" id="profile-details"></dl>
         <details><summary>Modifier mon profil</summary><form id="profile-form"><label>Nom complet<input name="name" required minlength="2" maxlength="80"></label><label>Téléphone<input name="telephone" type="tel" maxlength="25" autocomplete="tel" inputmode="tel"></label><label>Région<input name="region" maxlength="80"></label><label>Langue préférée<select name="langue"><option>Français</option><option>العربية</option><option>English</option></select></label><button class="primary">Enregistrer le profil</button></form></details>
         <details id="password-box"><summary>Changer mon mot de passe</summary>
@@ -108,38 +106,6 @@
             <button class="primary">Modifier le mot de passe</button>
           </form>
         </details>
-      </article>
-      <article class="panel" id="admin" hidden aria-labelledby="admin-title">
-        <div class="panel-heading"><h2 id="admin-title">Gestion des utilisateurs</h2><button class="primary" id="user-new" type="button">Ajouter un utilisateur</button></div>
-        <div id="temp-password" class="notice" role="status" hidden></div>
-        <form id="user-form" class="module-form" hidden>
-          <h3 id="user-form-title">Nouvel utilisateur</h3>
-          <label>Nom complet<input name="name" required minlength="2" maxlength="80" autocomplete="off"></label>
-          <label>Adresse e-mail<input name="email" type="email" required maxlength="254" autocomplete="off"></label>
-          <label>Rôle<select name="role" required></select></label>
-          <label id="user-active-label">Compte actif<input name="active" type="checkbox"></label>
-          <label id="user-password-label">Mot de passe initial (facultatif)<input name="password" type="password" maxlength="72" autocomplete="new-password"></label>
-          <small class="hint" id="user-password-hint">Laissez vide pour générer un mot de passe temporaire. L’utilisateur devra le changer à sa première connexion.</small>
-          <div class="module-controls"><button class="primary" id="user-save">Enregistrer</button><button class="outline" type="button" id="user-cancel">Annuler</button></div>
-        </form>
-        <div class="filters">
-          <input id="filter" type="search" aria-label="Rechercher un utilisateur" placeholder="Rechercher (nom ou e-mail)" maxlength="80">
-          <select id="filter-role" aria-label="Filtrer par rôle"><option value="">Tous les rôles</option></select>
-          <select id="filter-active" aria-label="Filtrer par état"><option value="">Tous les états</option><option value="1">Actifs</option><option value="0">Désactivés</option></select>
-        </div>
-        <div class="table-scroll"><table><thead><tr><th>Nom</th><th>Compte</th><th>Rôle</th><th>État</th><th>Dernière connexion</th><th>Actions</th></tr></thead><tbody id="users"></tbody></table></div>
-        <div class="pager"><button class="outline" id="users-prev" type="button">Précédent</button><span id="users-page" role="status"></span><button class="outline" id="users-next" type="button">Suivant</button></div>
-      </article>
-      <article class="panel" id="agriculture-admin" hidden>
-        <h2>Back-office agricole : Exploitations et Parcelles</h2>
-        <p>Gérer deux entités liées par une jointure SQL. Réservé aux administrateurs.</p>
-        <p class="notice" id="agriculture-admin-status" role="status" hidden></p>
-        <div id="agriculture-admin-content"></div>
-      </article>
-      <article class="panel" id="audit-panel" hidden aria-labelledby="audit-title">
-        <div class="panel-heading"><h2 id="audit-title">Journal de sécurité</h2><button class="outline" id="audit-refresh" type="button">Actualiser</button></div>
-        <div class="table-scroll"><table><thead><tr><th>Date (UTC)</th><th>Acteur</th><th>Événement</th><th>Détails</th><th>IP</th></tr></thead><tbody id="audit-rows"></tbody></table></div>
-        <div class="pager"><button class="outline" id="audit-prev" type="button">Plus récents</button><span id="audit-page" role="status"></span><button class="outline" id="audit-next" type="button">Plus anciens</button></div>
       </article>
     </section>
   </main>

@@ -6,7 +6,7 @@ declare(strict_types=1);
 //   php admin.php adresse@example.com conseiller      -> attribue un autre rôle (agriculteur|conseiller|administrateur)
 //   php admin.php --create adresse@example.com "Nom Complet" "MotDePasse#2026"   -> crée un administrateur
 if (PHP_SAPI !== 'cli') exit;
-require __DIR__ . '/bootstrap.php';
+require __DIR__ . '/config.php';
 
 use App\Core\{Authz, Validator};
 use App\Models\User;

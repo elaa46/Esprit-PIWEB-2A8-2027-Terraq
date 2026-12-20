@@ -121,7 +121,7 @@ CREATE TABLE IF NOT EXISTS recuperations_mdp (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Blog : types d'articles + articles
--- Extension Blog TERRAQ (importer après Config/schema.sql)
+-- Extension Blog TERRAQ (importer après database/schema.sql)
 
 CREATE TABLE IF NOT EXISTS types_articles (
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

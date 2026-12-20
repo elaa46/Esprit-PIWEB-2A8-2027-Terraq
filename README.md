@@ -19,9 +19,9 @@ TERRAQ relie les agriculteurs tunisiens et les clients : gestion des exploitatio
 | Catalogue | [`produit_et_categorie/`](produit_et_categorie/) | **Catégorie** (1) → **Produit** (N) | `terraq_catalogue` | Rayen Rabie (`rayen20007`) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
 | Boutique | [`vente_et_ecommerce/`](vente_et_ecommerce/) | **Commande** (1) → **Vente** (N) | `terraq_market` | Ala Ben Salah (`elaa46`) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
 | Utilisateurs (**comptes communs**) | [`gestion_utilisateurs/`](gestion_utilisateurs/) | **Rôle** (1) → **Utilisateur** (N), Rôle (N) ↔ Permission (N) | `terraq_utilisateurs` | Module commun de l'équipe (compte unique et rôles pour toute la plateforme TERRAQ) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
-| Blog | [`blog (article-type)/`](<blog (article-type)/>) | **Type** (1) → **Article** (N) | `terraq` | Narto7 | `Model/` · `View/` · `Controller/` |
+| Blog | [`blog (article-type)/`](<blog (article-type)/>) | **Type** (1) → **Article** (N) | `terraq` | Narto7 | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
 
-Les noms des dossiers MVC ne sont pas les mêmes partout (`model/`, `models/`, `Model/`…) : chaque membre a gardé ceux de son module, car les renommer casserait les chemins du code. Le tableau ci-dessus et la section **« Architecture MVC »** du README de chaque module donnent les vrais chemins et l'auteur, avec les commits qui le prouvent.
+Les 8 modules ont la même organisation : un dossier `FrontOffice/` (`controllers/`, `models/`, `views/`) et un dossier `BackOffice/` (`controllers/`, `views/`), qui réutilise les modèles du FrontOffice. La section **« Architecture MVC »** du README de chaque module donne le détail et l'auteur, avec les commits qui le prouvent.
 
 Ce que chaque module doit avoir (mails des 16/11, 23/11 et 30/11) :
 - **CRUD** des deux entités liées par une **jointure**, en **FrontOffice** et **BackOffice** ;
@@ -66,6 +66,7 @@ Esprit-PIWEB-2A8-2027-Terraq/
 │   ├── agriculture_durable/   ← explication du projet (envoyée par le membre) et anciens fichiers
 │   ├── location_materiel/     ← première version du module (avant le PHP MVC), gardée pour l'historique
 │   ├── registre_recoltes/     ← fichiers de la première version du module, gardés pour l'historique
+│   ├── blog/                  ← anciens fichiers du module (gestion des comptes), gardés pour l'historique
 │   ├── PROGRESSION.md         ← ce qui a été fait chaque semaine, par module et par membre
 │   ├── GUIDE_GIT.md           ← une branche par membre, fusion par pull request (pas-à-pas)
 │   └── AUDIT_CONFORMITE.md    ← vérification de chaque module par rapport aux mails
