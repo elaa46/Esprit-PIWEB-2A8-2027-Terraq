@@ -11,8 +11,8 @@
 --   • Gestion des exploitations (gestion_agricole) ← gestion_agricole/database/gestion_agricole.sql
 --   • Registre des récoltes (registre_recoltes) ← registre_recoltes/database/terraq_recoltes.sql
 --   • Location de matériel (location_materiel) ← location_materiel/database/terraq_location.sql
---   • Blog : tables ← blog (article-type)/Config/schema.sql
---   • Blog : 5 articles d'exemple ← blog (article-type)/Config/blog-exemples.sql
+--   • Blog : tables ← blog (article-type)/database/schema.sql
+--   • Blog : 5 articles d'exemple ← blog (article-type)/database/blog-exemples.sql
 -- =========================================================
 
 
@@ -677,7 +677,7 @@ INSERT INTO location (idMateriel, idUtilisateur, nomClient, quantite, dateDebut,
 
 -- #########################################################
 -- Blog : tables
--- (copie de blog (article-type)/Config/schema.sql)
+-- (copie de blog (article-type)/database/schema.sql)
 -- #########################################################
 -- TERRAQ | Base MySQL 8 / MariaDB 10.4+ (phpMyAdmin / XAMPP)
 -- Importer ce fichier depuis phpMyAdmin (onglet Importer).
@@ -802,7 +802,7 @@ CREATE TABLE IF NOT EXISTS recuperations_mdp (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Blog : types d'articles + articles
--- Extension Blog TERRAQ (importer après Config/schema.sql)
+-- Extension Blog TERRAQ (importer après database/schema.sql)
 
 CREATE TABLE IF NOT EXISTS types_articles (
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -886,7 +886,7 @@ CREATE TABLE IF NOT EXISTS commentaires_articles (
 
 -- #########################################################
 -- Blog : 5 articles d'exemple
--- (copie de blog (article-type)/Config/blog-exemples.sql)
+-- (copie de blog (article-type)/database/blog-exemples.sql)
 -- #########################################################
 -- TERRAQ : 5 articles d'exemple (importer après les tables Blog)
 -- Les articles sont publiés par « Équipe TERRAQ » (auteur sans utilisateur associé).

@@ -16,7 +16,7 @@ $modules = [
     ['🥕', 'Catalogue', 'Les produits agricoles tunisiens classés par catégorie, avec leur saison et leur origine. Favoris.', 'Catégorie (1) → Produit (N)', 'rayen20007', 'produit_et_categorie/', 'produit_et_categorie/BackOffice/index.php', 'Tous · Admin'],
     ['🛒', 'Boutique', 'Panier, commandes et ventes des fermes, avec suivi de livraison et export Excel des ventes.', 'Commande (1) → Vente (N)', 'elaa46 (Ala Ben Salah)', 'vente_et_ecommerce/', 'vente_et_ecommerce/BackOffice/index.php', 'Tous · Admin'],
     ['👤', 'Utilisateurs', 'LE compte commun de TERRAQ : inscription, connexion, rôles et permissions, journal de sécurité.', 'Rôle (1) → Utilisateur (N)', 'à compléter', 'gestion_utilisateurs/', 'gestion_utilisateurs/BackOffice/index.php', 'Tous · Admin · Modérateur'],
-    ['📰', 'Blog', 'Articles agricoles avec images et vidéos, likes et commentaires.', 'Type (1) → Article (N)', 'Narto7', 'blog%20%28article-type%29/', 'blog%20%28article-type%29/index.html#compte', 'Tous · Admin'],
+    ['📰', 'Blog', 'Articles agricoles avec images et vidéos, likes et commentaires.', 'Type (1) → Article (N)', 'Narto7', 'blog%20%28article-type%29/', 'blog%20%28article-type%29/BackOffice/index.php', 'Tous · Admin'],
 ];
 
 // adresse complète d'un lien (le blog a déjà une adresse complète)

@@ -8,15 +8,15 @@
 
 - Relation **1 type → N articles** (`ON DELETE RESTRICT`).
 - Jointure : `Blog::articles()` fait `articles INNER JOIN types_articles` (nom du type) et `LEFT JOIN utilisateurs` (nom de l'auteur).
-- Classes **POO** avec attributs privés et getters/setters : `Model/Article.php`, `Model/TypeArticle.php` (utilisées par `Model/Blog.php` pour l'ajout et la modification).
+- Classes **POO** avec attributs privés et getters/setters : `FrontOffice/models/Article.php`, `FrontOffice/models/TypeArticle.php` (utilisées par `FrontOffice/models/Blog.php` pour l'ajout et la modification).
 
 ## 2. FrontOffice et BackOffice
 
 | Espace | Qui ? | Fonctions |
 |---|---|---|
-| FrontOffice `blog.html` | tout le monde | lecture des articles publiés, recherche par titre ou auteur, filtre par type, « Voir plus » (300 caractères) |
+| FrontOffice `FrontOffice/blog.html` | tout le monde | lecture des articles publiés, recherche par titre ou auteur, filtre par type, « Voir plus » (300 caractères) |
 | | membre connecté | écrire, modifier et supprimer **ses** articles, brouillon/publié, image et vidéo, likes et commentaires |
-| BackOffice (section administrateur) | rôle **Administrateur** | CRUD de **tous** les articles et des **types** |
+| BackOffice `BackOffice/index.php` | rôle **Administrateur** | CRUD de **tous** les articles et des **types** |
 
 Intégration : le compte vient du module **Utilisateurs** (connexion commune à tout TERRAQ). Le blog relie ce compte à sa table `utilisateurs` par l'e-mail pour garder les auteurs des articles.
 
@@ -27,8 +27,8 @@ Intégration : le compte vient du module **Utilisateurs** (connexion commune à 
 
 ## 4. Contrôle de saisie
 
-- **JavaScript** : `View/validation.js` et les contrôles des formulaires dans `View/blog.js`.
-- **PHP** : `Model/Blog.php` (`articleSave`, `typeSave`, `media`) et `Config/Core/Validator.php`.
+- **JavaScript** : `FrontOffice/views/validation.js` et les contrôles des formulaires dans `FrontOffice/views/blog-commun.js`.
+- **PHP** : `FrontOffice/models/Blog.php` (`articleSave`, `typeSave`, `media`) et `config/Core/Validator.php`.
 
 ## 5. Sécurité
 
