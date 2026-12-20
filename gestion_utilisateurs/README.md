@@ -15,7 +15,7 @@
 - Points d'entrée : `index.php` (FrontOffice) et `BackOffice/index.php` · configuration : `config.php` · sécurité : `Securite.php`
 - **Entités liées par jointure** : **Rôle** (1) → **Utilisateur** (N), clé étrangère `utilisateur.idRole` → `role.idRole` (et Rôle ↔ Permission par `role_permission`)
 - Base de données : `terraq_utilisateurs` (script `database/terraq_utilisateurs.sql`)
-- **Auteur** : *à compléter* — dans l'historique, le module arrive avec le commit initial `7e2ef83` (Ala Ben Salah, 29/11) ; la répartition des parties est dans [`EQUIPE.md`](EQUIPE.md).
+- **Auteur** : Module commun de l'équipe (compte unique et rôles pour toute la plateforme TERRAQ) — dans l'historique, le module arrive avec le commit initial `7e2ef83` (Ala Ben Salah, 29/11) ; la répartition des parties est dans [`EQUIPE.md`](EQUIPE.md).
 
 ## Table des matières
 - [Overview](#overview)
@@ -152,7 +152,7 @@ gestion_utilisateurs/
 
 | Membre | Partie | Branche Git |
 |--------|--------|-------------|
-| *(à compléter)* | gestion_utilisateurs | `feature/...` |
+| Module commun de l'équipe (compte unique et rôles pour toute la plateforme TERRAQ) | gestion_utilisateurs | branches `membre/<prenom-nom>` |
 
 Les tâches de chaque membre sont suivies dans le **GitHub Project Board** du dépôt (À faire → En cours → En revue → Terminé).
 

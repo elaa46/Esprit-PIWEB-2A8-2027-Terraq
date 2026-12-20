@@ -15,10 +15,10 @@ TERRAQ relie les agriculteurs tunisiens et les clients : gestion des exploitatio
 | Gestion des exploitations | [`gestion_agricole/`](gestion_agricole/) | **Exploitation** (1) → **Parcelle** (N) | `gestion_agricole` | Rayen Chihaoui (`rayenchihaoui7`) | `model/` · `view/` · `controller/` |
 | Pratiques durables | [`agriculture_durable/`](agriculture_durable/) | **Exploitation** (1) → **Pratique** (N) | `agriculture_durable` | Mohamed Ali Selmi (`mohamedaliselmi959`) | `models/` · `views/` · `controllers/` (+ `core/`) |
 | Registre des récoltes | [`registre_recoltes/`](registre_recoltes/) | **Catégorie** (1) → **Récolte** (N) | `terraq_recoltes` | Ahmed Mhadhbi (`AhmedMT02`) | `models/` · `views/` · `controllers/` |
-| Location de matériel | [`location_materiel/`](location_materiel/) | **Matériel** (1) → **Location** (N) | `terraq_location` | *(à compléter)* | `models/` · `views/` · `controllers/` |
+| Location de matériel | [`location_materiel/`](location_materiel/) | **Matériel** (1) → **Location** (N) | `terraq_location` | Amen Lachiheb (pseudo GitHub : à compléter) | `models/` · `views/` · `controllers/` |
 | Catalogue | [`produit_et_categorie/`](produit_et_categorie/) | **Catégorie** (1) → **Produit** (N) | `terraq_catalogue` | Rayen Rabie (`rayen20007`) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
 | Boutique | [`vente_et_ecommerce/`](vente_et_ecommerce/) | **Commande** (1) → **Vente** (N) | `terraq_market` | Ala Ben Salah (`elaa46`) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
-| Utilisateurs (**comptes communs**) | [`gestion_utilisateurs/`](gestion_utilisateurs/) | **Rôle** (1) → **Utilisateur** (N), Rôle (N) ↔ Permission (N) | `terraq_utilisateurs` | *(à compléter)* | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
+| Utilisateurs (**comptes communs**) | [`gestion_utilisateurs/`](gestion_utilisateurs/) | **Rôle** (1) → **Utilisateur** (N), Rôle (N) ↔ Permission (N) | `terraq_utilisateurs` | Module commun de l'équipe (compte unique et rôles pour toute la plateforme TERRAQ) | `FrontOffice/models/` · `FrontOffice/views/` + `BackOffice/views/` · `FrontOffice/controllers/` + `BackOffice/controllers/` |
 | Blog | [`blog (article-type)/`](<blog (article-type)/>) | **Type** (1) → **Article** (N) | `terraq` | Narto7 | `Model/` · `View/` · `Controller/` |
 
 Les noms des dossiers MVC ne sont pas les mêmes partout (`model/`, `models/`, `Model/`…) : chaque membre a gardé ceux de son module, car les renommer casserait les chemins du code. Le tableau ci-dessus et la section **« Architecture MVC »** du README de chaque module donnent les vrais chemins et l'auteur, avec les commits qui le prouvent.
@@ -135,10 +135,10 @@ Les diagrammes de **cas d'utilisation** et de **classes** sont dans [`docs/diagr
 | Rayen Chihaoui | `rayenchihaoui7` | gestion_agricole | `membre/rayen-chihaoui` |
 | Mohamed Ali Selmi | `mohamedaliselmi959` | agriculture_durable | `membre/mohamed-ali-selmi` |
 | Ahmed Mhadhbi | `AhmedMT02` | registre_recoltes | `membre/ahmed-mhadhbi` |
-| *(à compléter)* | | location_materiel | *(à créer : `membre/<prenom-nom>`)* |
+| Amen Lachiheb | *(pseudo à compléter)* | location_materiel | `membre/amen-lachiheb` |
 | Rayen Rabie | `rayen20007` | produit_et_categorie | `membre/rayen-rabie` |
 | Ala Ben Salah | `elaa46` | vente_et_ecommerce · intégration (portail, thème, compte commun) | `membre/ala-ben-salah` |
-| *(à compléter)* | | gestion_utilisateurs | *(à créer : `membre/<prenom-nom>`)* |
+| Toute l'équipe (module commun) | | gestion_utilisateurs | branche `membre/...` de chacun |
 | Narto7 | `Narto7` | blog | `membre/narto7` |
 
 Les tâches sont suivies dans le **GitHub Project Board** : [TERRAQ – Project Board (PIWEB 2A8)](https://github.com/users/elaa46/projects/2) (Todo → In Progress → Done). Chaque tâche est une issue du dépôt.

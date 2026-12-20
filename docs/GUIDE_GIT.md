@@ -3,6 +3,20 @@
 Règle : **une branche par membre**, et tout arrive dans `main` par une **pull request**.
 `main` est protégée : un `git push` direct sur `main` est refusé par GitHub.
 
+## Les branches de l'équipe
+
+| Membre | Branche | Module |
+|--------|---------|--------|
+| Rayen Chihaoui | `membre/rayen-chihaoui` | `gestion_agricole/` |
+| Mohamed Ali Selmi | `membre/mohamed-ali-selmi` | `agriculture_durable/` |
+| Ahmed Mhadhbi | `membre/ahmed-mhadhbi` | `registre_recoltes/` |
+| Amen Lachiheb | `membre/amen-lachiheb` | `location_materiel/` |
+| Rayen Rabie | `membre/rayen-rabie` | `produit_et_categorie/` |
+| Ala Ben Salah | `membre/ala-ben-salah` | `vente_et_ecommerce/` et intégration |
+| Narto7 | `membre/narto7` | `blog (article-type)/` |
+
+Le module `gestion_utilisateurs/` est commun à toute l'équipe : on prévient les autres avant de le modifier.
+
 ## 1. Une seule fois, sur votre PC
 
 ```bash
