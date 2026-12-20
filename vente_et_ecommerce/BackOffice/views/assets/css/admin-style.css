@@ -757,6 +757,7 @@ main {
 
 .form-group {
     display: flex; /* type d'affichage */
+    min-width: 0; /* le champ peut rétrécir : une longue liste ne fait plus déborder la page sur mobile */
     flex-direction: column; /* sens des éléments (ligne ou colonne) */
     gap: 6px; /* espace entre les éléments */
     margin-bottom: 16px; /* marge en bas */

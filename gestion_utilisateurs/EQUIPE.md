@@ -1,20 +1,20 @@
 # Répartition du travail – Module Gestion des utilisateurs
 
-7 membres, 7 parties de taille équivalente. Chaque partie touche **le modèle, le contrôleur et les vues**
+**Module commun de l'équipe** : compte unique et rôles pour toute la plateforme TERRAQ. Il n'appartient pas à un seul membre.
+
+Le module est découpé en 7 parties. Chaque partie touche **le modèle, le contrôleur et les vues**
 (MVC complet), contient **un contrôle de saisie** et **au moins une règle métier** : chacun peut présenter
-« sa » fonctionnalité de bout en bout pendant la validation.
+une fonctionnalité de bout en bout pendant la validation.
 
-> Remplissez la colonne « Membre » avec vos noms, puis créez une carte par tâche dans le GitHub Project Board.
-
-| # | Partie | Membre | Branche Git |
-|---|--------|--------|-------------|
-| 1 | Base de données, tableau de bord & journal | | `feature/base-dashboard` |
-| 2 | Inscription | | `feature/inscription` |
-| 3 | Connexion & sessions sécurisées | | `feature/connexion-sessions` |
-| 4 | Mots de passe (oublié, réinitialisation, changement) | | `feature/mots-de-passe` |
-| 5 | Profil utilisateur (FrontOffice) | | `feature/profil` |
-| 6 | CRUD des utilisateurs (BackOffice) | | `feature/crud-utilisateurs` |
-| 7 | Rôles, permissions & contrôle d'accès | | `feature/roles-permissions` |
+| # | Partie |
+|---|--------|
+| 1 | Base de données, tableau de bord & journal |
+| 2 | Inscription |
+| 3 | Connexion & sessions sécurisées |
+| 4 | Mots de passe (oublié, réinitialisation, changement) |
+| 5 | Profil utilisateur (FrontOffice) |
+| 6 | CRUD des utilisateurs (BackOffice) |
+| 7 | Rôles, permissions & contrôle d'accès |
 
 ---
 
@@ -80,47 +80,19 @@ chacun ajoute ce qui concerne sa partie.
 
 ## Travailler avec Git
 
-Chaque membre travaille **sur sa branche, depuis son propre compte GitHub**, pour que ses commits soient à son nom.
+Les règles sont les mêmes pour tout le dépôt : une branche par membre (`membre/<prenom-nom>`) et fusion dans `main` par pull request.
+Le pas-à-pas est dans [`docs/GUIDE_GIT.md`](../docs/GUIDE_GIT.md).
 
-```bash
-# 1. Une seule fois : récupérer le dépôt
-git clone https://github.com/<organisation>/<depot>.git
-cd <depot>
-
-# 2. Créer sa branche
-git checkout -b feature/inscription
-
-# 3. Travailler, puis enregistrer régulièrement (petits commits clairs)
-git add FrontOffice/views/inscription.php FrontOffice/models/Utilisateur.php
-git commit -m "Inscription : contrôle de saisie PHP du formulaire"
-git push -u origin feature/inscription
-
-# 4. Avant de fusionner : récupérer le travail des autres
-git checkout main
-git pull
-git checkout feature/inscription
-git merge main          # régler les conflits s'il y en a, puis commit
-
-# 5. Ouvrir une Pull Request sur GitHub : feature/inscription → main
-```
-
-**Ordre de fusion conseillé** (chaque étape laisse l'application fonctionnelle) :
-1 → 3 → 7 → 2 → 4 → 5 → 6.
-
-**Exemples de bons messages de commit** : « Connexion : verrouillage après 5 erreurs »,
-« Rôles : matrice des permissions », « Profil : upload de la photo ». À éviter : « update », « modif ».
-
-**Le jour de la validation** : sur la machine choisie, `git pull` sur `main`, importer le fichier SQL,
-lancer XAMPP, et tester les comptes de démo du README.
+Comme ce module est commun, on prévient l'équipe dans la pull request avant de le modifier.
 
 ---
 
 ## GitHub Project Board
 
 Colonnes : **À faire** → **En cours** → **En revue** → **Terminé**.
-Une carte (issue) par tâche, assignée au membre et liée à sa branche :
+Une carte (issue) par tâche, assignée au membre qui la réalise :
 
-| Membre | Cartes |
+| Partie | Cartes |
 |--------|--------|
 | 1 | Script SQL et données de démo · Connexion PDO · Tableau de bord · Journal des connexions · README · Fusion des branches |
 | 2 | Modèle Utilisateur + validerUtilisateur() · Formulaire d'inscription · Contrôle de saisie JS · Jauge du mot de passe · Règle « agriculteur en attente » |

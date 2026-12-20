@@ -13,7 +13,7 @@ Les agriculteurs et les clients louent du **matériel agricole** (tracteurs, dro
 - Points d'entrée : `index.php` (FrontOffice) et `admin.php` (BackOffice) · configuration : `config.php`
 - **Entités liées par jointure** : **Matériel** (1) → **Location** (N), clé étrangère `location.idMateriel` → `materiel.idMateriel`
 - Base de données : `terraq_location` (script `database/terraq_location.sql`)
-- **Auteur** : *à compléter* — dans l'historique, le module est ajouté par `f92083f` (fichiers envoyés par les membres) puis reconstruit en MVC dans `d3a22fb`.
+- **Auteur** : Amen Lachiheb (pseudo GitHub : à compléter) — dans l'historique, le module est ajouté par `f92083f` (fichiers envoyés par les membres) puis reconstruit en MVC dans `d3a22fb`.
 
 ## Les deux entités (jointure)
 
