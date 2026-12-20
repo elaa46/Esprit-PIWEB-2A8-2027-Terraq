@@ -29,6 +29,7 @@ h2{color:var(--t-vert-900);font-size:20px;margin:0 0 16px}
 form{display:grid;gap:14px}
 label{display:grid;gap:6px;font-size:14px;color:var(--t-or-texte)}
 input,select{font:inherit;padding:10px 12px;border:1px solid var(--t-bordure);border-radius:10px;background:var(--t-blanc);color:var(--t-texte)}
+.two>label{min-width:0}label input,label select{min-width:0;max-width:100%}   /* sur mobile, une longue option de liste n'élargit plus la page */
 .btn{font:inherit;font-weight:600;background:var(--t-vert-700);color:var(--t-blanc);border:0;border-radius:10px;padding:12px;cursor:pointer}
 .btn:hover{background:var(--t-vert-900)}
 .preview{width:100%;max-height:160px;object-fit:cover;border-radius:10px}
