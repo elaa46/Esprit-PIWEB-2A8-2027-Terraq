@@ -81,7 +81,7 @@ chacun ajoute ce qui concerne sa partie.
 ## Travailler avec Git
 
 Les règles sont les mêmes pour tout le dépôt : une branche par membre (`membre/<prenom-nom>`) et fusion dans `main` par pull request.
-Le pas-à-pas est dans [`docs/GUIDE_GIT.md`](../docs/GUIDE_GIT.md).
+Le pas-à-pas est dans [`docs/GUIDE_GIT.md`](../GUIDE_GIT.md).
 
 Comme ce module est commun, on prévient l'équipe dans la pull request avant de le modifier.
 
