@@ -27,7 +27,7 @@ class SigninUtilisateursController extends ControllerUtilisateurs
 
         // la page de connexion n'utilise pas le layout (pas de sidebar)
         $title = $this->title;  // titre de l'onglet
-        require __DIR__ . '/../../views/BackOffice/utilisateurs/pages/signin.php';  // on charge le fichier signin.php
+        require __DIR__ . '/../../../views/BackOffice/utilisateurs/pages/signin.php';  // on charge le fichier signin.php
     }
 
     public function logout()

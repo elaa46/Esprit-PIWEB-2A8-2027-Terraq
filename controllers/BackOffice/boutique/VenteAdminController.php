@@ -3,8 +3,8 @@
 // VenteAdminController : CRUD des ventes dans l'administration
 // =========================================================
 
-require_once __DIR__ . '/../FrontOffice/VenteController.php';   // logique des ventes
-require_once __DIR__ . '/../FrontOffice/VendeurController.php'; // filtre par ferme
+require_once __DIR__ . '/../../FrontOffice/boutique/VenteController.php';   // logique des ventes
+require_once __DIR__ . '/../../FrontOffice/boutique/VendeurController.php'; // filtre par ferme
 
 class VenteAdminController extends ControllerBoutique
 {

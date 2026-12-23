@@ -4,8 +4,8 @@
 // Construit en suivant l'atelier "Sessions et Sécurité" (Parties 3 à 7)
 // =========================================================
 
-require_once __DIR__ . '/../../config/boutique.php';                           // connexion PDO + session sécurisée
-require_once __DIR__ . '/../../models/CompteBoutique.php';                    // le modèle d'un compte
+require_once __DIR__ . '/../../../config/boutique.php';                           // connexion PDO + session sécurisée
+require_once __DIR__ . '/../../../models/boutique/CompteBoutique.php';                    // le modèle d'un compte
 
 class AuthBoutiqueController
 {
@@ -47,7 +47,7 @@ class AuthBoutiqueController
         self::requireAuth($pageConnexion);                            // d'abord : être connecté
         if (($_SESSION['role'] ?? null) !== $role) {                  // ensuite : avoir le bon rôle
             http_response_code(403);                                  // code HTTP 403 = accès interdit
-            require __DIR__ . '/../../views/FrontOffice/boutique/403.php';                    // on affiche la page "accès refusé"
+            require __DIR__ . '/../../../views/FrontOffice/boutique/403.php';                    // on affiche la page "accès refusé"
             exit;                                                     // et on arrête tout
         }
     }

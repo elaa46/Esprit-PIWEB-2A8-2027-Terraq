@@ -9,7 +9,7 @@ declare(strict_types=1);                                              // contrô
 require_once __DIR__ . '/../../../config/boutique.php';                              // session sécurisée, expiration, en-têtes HTTP
 require_once __DIR__ . '/../../FrontOffice/boutique/includes/icons.php';    // icon() et badgeStatut()
 require_once __DIR__ . '/helpers.php';                                // isActive(), url(), erreurChamp()
-require_once __DIR__ . '/../../../controllers/BackOffice/ControllerBoutique.php';                 // contrôleur de base
+require_once __DIR__ . '/../../../controllers/BackOffice/boutique/ControllerBoutique.php';                 // contrôleur de base
 
 $routes = require __DIR__ . '/routes.php';                            // page => [Contrôleur, méthode]
 
@@ -22,7 +22,7 @@ if (!isset($routes[$page])) {                                         // page in
 
 [$classe, $methode] = $routes[$page];                                 // ex : ['VenteAdminController', 'index']
 
-require_once __DIR__ . '/../../../controllers/BackOffice/' . $classe . '.php';            // fichier du contrôleur
+require_once __DIR__ . '/../../../controllers/BackOffice/boutique/' . $classe . '.php';            // fichier du contrôleur
 
 $controleur = new $classe();                                          // le constructeur vérifie l'accès admin
 $controleur->$methode();                                              // on affiche la page

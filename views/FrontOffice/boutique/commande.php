@@ -7,9 +7,9 @@
 // =========================================================
 require_once __DIR__ . '/../../../config/boutique.php';  // on charge le fichier config.php
 require_once __DIR__ . '/includes/icons.php';  // on inclut le bloc commun « icons »
-require_once __DIR__ . '/../../../controllers/FrontOffice/ECommerceController.php';  // on charge le contrôleur ECommerceController
-require_once __DIR__ . '/../../../controllers/FrontOffice/AuthBoutiqueController.php';          // jeton CSRF
-require_once __DIR__ . '/../../../controllers/FrontOffice/VendeurController.php';  // on charge le contrôleur VendeurController
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/ECommerceController.php';  // on charge le contrôleur ECommerceController
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/AuthBoutiqueController.php';          // jeton CSRF
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/VendeurController.php';  // on charge le contrôleur VendeurController
 
 $ecommerceC = new ECommerceController();  // nouvel objet ECommerceController
 $panier = $ecommerceC->contenuPanier();  // on demande au contrôleur : contenuPanier()

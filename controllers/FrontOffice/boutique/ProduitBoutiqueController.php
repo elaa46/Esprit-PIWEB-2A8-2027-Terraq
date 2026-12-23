@@ -3,8 +3,8 @@
 // ProduitBoutiqueController : les offres (produits) vendues sur la boutique
 // =========================================================
 
-require_once __DIR__ . '/../../config/boutique.php';                           // connexion PDO
-require_once __DIR__ . '/../../models/ProduitBoutique.php';                      // modèle Produit
+require_once __DIR__ . '/../../../config/boutique.php';                           // connexion PDO
+require_once __DIR__ . '/../../../models/boutique/ProduitBoutique.php';                      // modèle Produit
 
 class ProduitBoutiqueController
 {

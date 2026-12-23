@@ -3,7 +3,7 @@
 // ProduitBoutiqueAdminController : modération des offres publiées par les fermes
 // =========================================================
 
-require_once __DIR__ . '/../FrontOffice/ProduitBoutiqueController.php'; // logique des produits
+require_once __DIR__ . '/../../FrontOffice/boutique/ProduitBoutiqueController.php'; // logique des produits
 
 class ProduitBoutiqueAdminController extends ControllerBoutique
 {

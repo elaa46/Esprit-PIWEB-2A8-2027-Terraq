@@ -5,8 +5,8 @@
 // =========================================================
 require_once __DIR__ . '/../../../config/boutique.php';                           // session sécurisée
 require_once __DIR__ . '/includes/icons.php';                         // icônes + badgeStatut()
-require_once __DIR__ . '/../../../controllers/FrontOffice/AuthBoutiqueController.php';          // comptes
-require_once __DIR__ . '/../../../controllers/FrontOffice/ECommerceController.php';     // commandes
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/AuthBoutiqueController.php';          // comptes
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/ECommerceController.php';     // commandes
 
 AuthBoutiqueController::requireAuth('connexion.php');                         // page protégée
 

@@ -5,7 +5,7 @@
 // Il fait le lien entre la page (views/pages/...) et le layout commun.
 // =========================================================
 
-require_once __DIR__ . '/../FrontOffice/AuthBoutiqueController.php'; // sessions, rôles et jeton CSRF
+require_once __DIR__ . '/../../FrontOffice/boutique/AuthBoutiqueController.php'; // sessions, rôles et jeton CSRF
 
 abstract class ControllerBoutique
 {
@@ -27,10 +27,10 @@ abstract class ControllerBoutique
      */
     protected function render($view, $data = [])
     {
-        $content = $this->capture(__DIR__ . '/../../views/BackOffice/boutique/pages/' . $view . '.php', $data); // HTML de la page, gardé dans $content
+        $content = $this->capture(__DIR__ . '/../../../views/BackOffice/boutique/pages/' . $view . '.php', $data); // HTML de la page, gardé dans $content
         $title = $this->title;                                        // titre pour le layout
         $currentPage = $this->page;                                   // page active pour la sidebar
-        require_once __DIR__ . '/../../views/BackOffice/boutique/layout.php';                // le layout assemble head + sidebar + header + $content + footer
+        require_once __DIR__ . '/../../../views/BackOffice/boutique/layout.php';                // le layout assemble head + sidebar + header + $content + footer
     }
 
     // Exécute un fichier de vue et récupère le HTML produit dans une variable

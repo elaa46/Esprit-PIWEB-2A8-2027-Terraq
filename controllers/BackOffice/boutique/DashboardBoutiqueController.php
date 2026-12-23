@@ -3,8 +3,8 @@
 // DashboardBoutiqueController : vue d'ensemble des ventes et des commandes
 // =========================================================
 
-require_once __DIR__ . '/../FrontOffice/VenteController.php';     // statistiques des ventes
-require_once __DIR__ . '/../FrontOffice/ECommerceController.php'; // statistiques des commandes
+require_once __DIR__ . '/../../FrontOffice/boutique/VenteController.php';     // statistiques des ventes
+require_once __DIR__ . '/../../FrontOffice/boutique/ECommerceController.php'; // statistiques des commandes
 
 class DashboardBoutiqueController extends ControllerBoutique
 {

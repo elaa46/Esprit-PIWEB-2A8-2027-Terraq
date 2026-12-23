@@ -3,7 +3,7 @@
 // includes/navbar.php : barre de navigation (Étape 5 de l'atelier)
 // Partie dynamique : lien actif + pastille du panier + liens selon la session
 // =========================================================
-require_once __DIR__ . '/../../../../controllers/FrontOffice/AuthBoutiqueController.php';       // pour savoir qui est connecté
+require_once __DIR__ . '/../../../../controllers/FrontOffice/boutique/AuthBoutiqueController.php';       // pour savoir qui est connecté
 
 $nbPanier = isset($_SESSION['panier']) ? array_sum($_SESSION['panier']) : 0; // nombre d'articles dans le panier
 $pageActive = basename($_SERVER['PHP_SELF'], '.php');                 // nom du fichier affiché (ex : "boutique")

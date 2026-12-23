@@ -3,7 +3,7 @@
 // VendeurController : lecture des vendeurs (fermes) + liste des villes
 // =========================================================
 
-require_once __DIR__ . '/../../config/boutique.php';                           // connexion PDO
+require_once __DIR__ . '/../../../config/boutique.php';                           // connexion PDO
 
 class VendeurController
 {

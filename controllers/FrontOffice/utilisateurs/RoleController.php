@@ -1,7 +1,7 @@
 <?php
 
-require_once __DIR__ . '/../../config/utilisateurs.php';  // on charge le fichier config.php
-require_once __DIR__ . '/../../models/Role.php';  // on charge le fichier Role.php
+require_once __DIR__ . '/../../../config/utilisateurs.php';  // on charge le fichier config.php
+require_once __DIR__ . '/../../../models/utilisateurs/Role.php';  // on charge le fichier Role.php
 
 // Toutes les requêtes SQL sur les rôles et leurs permissions
 class RoleController

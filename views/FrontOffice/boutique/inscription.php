@@ -10,8 +10,8 @@ exit;
 // =========================================================
 require_once __DIR__ . '/../../../config/boutique.php';                           // session sécurisée + fonctions utiles
 require_once __DIR__ . '/includes/icons.php';                         // icônes SVG
-require_once __DIR__ . '/../../../controllers/FrontOffice/AuthBoutiqueController.php';          // inscription
-require_once __DIR__ . '/../../../controllers/FrontOffice/ECommerceController.php';     // panier (session)
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/AuthBoutiqueController.php';          // inscription
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/ECommerceController.php';     // panier (session)
 
 if (AuthBoutiqueController::isAuthenticated()) {                              // déjà connecté ?
     rediriger('mon-espace.php');                                      // pas besoin de s'inscrire

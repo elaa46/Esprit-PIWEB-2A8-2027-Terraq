@@ -1,7 +1,7 @@
 <?php
 
-require_once __DIR__ . '/../../config/utilisateurs.php';  // on charge le fichier config.php
-require_once __DIR__ . '/../../config/Securite.php';  // on charge le fichier Securite.php
+require_once __DIR__ . '/../../../config/utilisateurs.php';  // on charge le fichier config.php
+require_once __DIR__ . '/../../../config/Securite.php';  // on charge le fichier Securite.php
 require_once __DIR__ . '/UtilisateurController.php';  // on charge le contrôleur UtilisateurController
 require_once __DIR__ . '/RoleController.php';  // on charge le contrôleur RoleController
 require_once __DIR__ . '/JournalController.php';  // on charge le contrôleur JournalController
@@ -135,7 +135,7 @@ class AuthController
         }
         session_destroy();  // on supprime la session côté serveur
         // nouvelle session vide pour afficher le message
-        demarrerSession();
+        terraqDemarrerSession();
         session_regenerate_id(true);  // nouvel identifiant de session (anti fixation de session)
         flash($message, $type);  // message affiché une seule fois sur la page suivante
     }

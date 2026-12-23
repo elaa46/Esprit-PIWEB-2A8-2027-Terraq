@@ -1,8 +1,8 @@
 <?php
 require_once __DIR__ . '/../../../config/boutique.php';  // on charge le fichier config.php
 require_once __DIR__ . '/includes/icons.php';  // on inclut le bloc commun « icons »
-require_once __DIR__ . '/../../../controllers/FrontOffice/ProduitBoutiqueController.php';  // on charge le contrôleur ProduitBoutiqueController
-require_once __DIR__ . '/../../../controllers/FrontOffice/VenteController.php';  // on charge le contrôleur VenteController
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/ProduitBoutiqueController.php';  // on charge le contrôleur ProduitBoutiqueController
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/VenteController.php';  // on charge le contrôleur VenteController
 
 $produitC = new ProduitBoutiqueController();  // nouvel objet ProduitBoutiqueController
 $venteC = new VenteController();  // nouvel objet VenteController

@@ -4,9 +4,9 @@
 // Entité "E-Commerce" = la commande. Elle est liée aux ventes par une jointure.
 // =========================================================
 
-require_once __DIR__ . '/../../config/boutique.php';                           // connexion PDO + session
-require_once __DIR__ . '/../../models/ECommerce.php';                    // modèle de la commande
-require_once __DIR__ . '/../../models/Vente.php';                        // modèle de la vente (une ligne de commande)
+require_once __DIR__ . '/../../../config/boutique.php';                           // connexion PDO + session
+require_once __DIR__ . '/../../../models/boutique/ECommerce.php';                    // modèle de la commande
+require_once __DIR__ . '/../../../models/boutique/Vente.php';                        // modèle de la vente (une ligne de commande)
 
 class ECommerceController
 {

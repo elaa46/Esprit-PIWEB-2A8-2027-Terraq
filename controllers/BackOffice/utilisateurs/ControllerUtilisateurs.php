@@ -54,11 +54,11 @@ abstract class ControllerUtilisateurs
      */
     protected function render($view, $data = [])
     {
-        $content = $this->capture(__DIR__ . '/../../views/BackOffice/utilisateurs/pages/' . $view . '.php', $data);
+        $content = $this->capture(__DIR__ . '/../../../views/BackOffice/utilisateurs/pages/' . $view . '.php', $data);
         $title = $this->title;  // titre de l'onglet
         $currentPage = $this->page;  // page courante (lien actif du menu)
         $moi = AuthController::utilisateur();
-        require __DIR__ . '/../../views/BackOffice/utilisateurs/layout.php';  // on charge le fichier layout.php
+        require __DIR__ . '/../../../views/BackOffice/utilisateurs/layout.php';  // on charge le fichier layout.php
     }
 
     // Exécute une vue et récupère le HTML produit dans une variable

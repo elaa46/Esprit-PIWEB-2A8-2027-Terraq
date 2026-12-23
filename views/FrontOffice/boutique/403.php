@@ -6,7 +6,7 @@
 // =========================================================
 require_once __DIR__ . '/../../../config/boutique.php';                           // fonctions utiles
 require_once __DIR__ . '/includes/icons.php';                         // icônes
-require_once __DIR__ . '/../../../controllers/FrontOffice/AuthBoutiqueController.php';          // navbar
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/AuthBoutiqueController.php';          // navbar
 
 http_response_code(403);                                              // code HTTP "interdit"
 $pageTitle = "Accès refusé";                                          // titre de l'onglet

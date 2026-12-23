@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../../config/boutique.php';  // on charge le fichier config.php
 require_once __DIR__ . '/includes/icons.php';  // on inclut le bloc commun « icons »
-require_once __DIR__ . '/../../../controllers/FrontOffice/ECommerceController.php';  // on charge le contrôleur ECommerceController
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/ECommerceController.php';  // on charge le contrôleur ECommerceController
 
 $ecommerceC = new ECommerceController();  // nouvel objet ECommerceController
 $reference = $_GET['ref'] ?? '';  // valeur lue dans l'adresse (?...=)

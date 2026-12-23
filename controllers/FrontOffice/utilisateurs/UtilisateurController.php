@@ -1,7 +1,7 @@
 <?php
 
-require_once __DIR__ . '/../../config/utilisateurs.php';  // on charge le fichier config.php
-require_once __DIR__ . '/../../models/Utilisateur.php';  // on charge le fichier Utilisateur.php
+require_once __DIR__ . '/../../../config/utilisateurs.php';  // on charge le fichier config.php
+require_once __DIR__ . '/../../../models/utilisateurs/Utilisateur.php';  // on charge le fichier Utilisateur.php
 
 // Toutes les requêtes SQL sur la table utilisateur (CRUD + statistiques)
 class UtilisateurController

@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../../config/boutique.php';  // on charge le fichier config.php
 require_once __DIR__ . '/includes/icons.php';  // on inclut le bloc commun « icons »
-require_once __DIR__ . '/../../../controllers/FrontOffice/VenteController.php';  // on charge le contrôleur VenteController
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/VenteController.php';  // on charge le contrôleur VenteController
 
 $venteC = new VenteController();  // nouvel objet VenteController
 $top = $venteC->meilleuresVentes(10);  // on demande au contrôleur : meilleuresVentes()

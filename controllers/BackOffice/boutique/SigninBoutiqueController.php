@@ -34,19 +34,19 @@ class SigninBoutiqueController extends ControllerBoutique
                     $this->retour('dashboard', "Bienvenue dans l'administration, " . $_SESSION['username'] . ".");  // retour vers une autre page avec un message
                 }
                 $auth->logout();                                      // compte "user" : pas le droit d'entrer ici
-                demarrerSession();                                    // nouvelle session vide pour le message
+                terraqDemarrerSession();                                    // nouvelle session vide pour le message
                 $erreurs[] = "Ce compte n'a pas accès à l'administration.";
             }
         }
 
         $title = $this->title;                                        // la page de connexion n'utilise pas le layout (pas de sidebar)
-        require __DIR__ . '/../../views/BackOffice/boutique/pages/signin.php';               // on affiche le formulaire
+        require __DIR__ . '/../../../views/BackOffice/boutique/pages/signin.php';               // on affiche le formulaire
     }
 
     public function logout()
     {
         (new AuthBoutiqueController())->logout();                             // on détruit la session
-        demarrerSession();                                            // on rouvre une session vide pour le message
+        terraqDemarrerSession();                                            // on rouvre une session vide pour le message
         $this->retour('signin', "Vous êtes déconnecté.");             // retour à la connexion
     }
 }

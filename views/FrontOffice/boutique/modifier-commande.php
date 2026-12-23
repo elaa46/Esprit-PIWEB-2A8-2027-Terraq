@@ -5,9 +5,9 @@
 // =========================================================
 require_once __DIR__ . '/../../../config/boutique.php';                           // session sécurisée + fonctions utiles
 require_once __DIR__ . '/includes/icons.php';                         // icônes + badgeStatut()
-require_once __DIR__ . '/../../../controllers/FrontOffice/ECommerceController.php';     // contrôleur des commandes
-require_once __DIR__ . '/../../../controllers/FrontOffice/AuthBoutiqueController.php';          // jeton CSRF
-require_once __DIR__ . '/../../../controllers/FrontOffice/VendeurController.php';       // liste des villes
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/ECommerceController.php';     // contrôleur des commandes
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/AuthBoutiqueController.php';          // jeton CSRF
+require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/VendeurController.php';       // liste des villes
 
 $ecommerceC = new ECommerceController();                              // nouvel objet ECommerceController
 $reference = trim($_GET['ref'] ?? '');                                // référence lue dans l'adresse (?ref=TQ-1002)

@@ -4,8 +4,8 @@
 // Une vente appartient à une commande (jointure vente.idCommande -> commande.idCommande)
 // =========================================================
 
-require_once __DIR__ . '/../../config/boutique.php';                           // connexion PDO
-require_once __DIR__ . '/../../models/Vente.php';                        // modèle Vente
+require_once __DIR__ . '/../../../config/boutique.php';                           // connexion PDO
+require_once __DIR__ . '/../../../models/boutique/Vente.php';                        // modèle Vente
 require_once __DIR__ . '/ECommerceController.php';                    // pour recalculer les totaux de la commande
 
 class VenteController

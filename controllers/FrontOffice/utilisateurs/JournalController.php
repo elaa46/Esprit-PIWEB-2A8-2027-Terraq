@@ -1,7 +1,7 @@
 <?php
 
-require_once __DIR__ . '/../../config/utilisateurs.php';  // on charge le fichier config.php
-require_once __DIR__ . '/../../config/Securite.php';  // on charge le fichier Securite.php
+require_once __DIR__ . '/../../../config/utilisateurs.php';  // on charge le fichier config.php
+require_once __DIR__ . '/../../../config/Securite.php';  // on charge le fichier Securite.php
 
 // Journal des connexions : chaque tentative (réussie ou non) est enregistrée
 class JournalController

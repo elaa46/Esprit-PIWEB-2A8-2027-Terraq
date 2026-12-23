@@ -3,8 +3,8 @@
 // CommandeAdminController : CRUD des commandes (entité E-Commerce)
 // =========================================================
 
-require_once __DIR__ . '/../FrontOffice/ECommerceController.php'; // logique des commandes
-require_once __DIR__ . '/../FrontOffice/VendeurController.php';   // liste des villes
+require_once __DIR__ . '/../../FrontOffice/boutique/ECommerceController.php'; // logique des commandes
+require_once __DIR__ . '/../../FrontOffice/boutique/VendeurController.php';   // liste des villes
 
 class CommandeAdminController extends ControllerBoutique
 {
