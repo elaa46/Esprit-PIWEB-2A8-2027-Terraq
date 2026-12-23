@@ -9,15 +9,17 @@ Le dépôt contient seulement `main` et ces 7 branches. On ne crée pas d'autre 
 
 | Membre | Branche | Module |
 |--------|---------|--------|
-| Rayen Chihaoui | `membre/rayen-chihaoui` | `gestion_agricole/` |
-| Mohamed Ali Selmi | `membre/mohamed-ali-selmi` | `agriculture_durable/` |
-| Ahmed Mhadhbi | `membre/ahmed-mhadhbi` | `registre_recoltes/` |
-| Amen Lachiheb | `membre/amen-lachiheb` | `location_materiel/` |
-| Rayen Rabie | `membre/rayen-rabie` | `produit_et_categorie/` |
-| Ala Ben Salah | `membre/ala-ben-salah` | `vente_et_ecommerce/` et intégration |
-| Narto7 | `membre/narto7` | `blog (article-type)/` |
+| Rayen Chihaoui | `membre/rayen-chihaoui` | `exploitations` |
+| Mohamed Ali Selmi | `membre/mohamed-ali-selmi` | `pratiques` |
+| Ahmed Mhadhbi | `membre/ahmed-mhadhbi` | `recoltes` |
+| Amen Lachiheb | `membre/amen-lachiheb` | `location` |
+| Rayen Rabie | `membre/rayen-rabie` | `catalogue` |
+| Ala Ben Salah | `membre/ala-ben-salah` | `boutique` et intégration |
+| Narto7 | `membre/narto7` | `blog` |
 
-Le module `gestion_utilisateurs/` est commun à toute l'équipe : on prévient les autres avant de le modifier.
+Le module `utilisateurs` est commun à toute l'équipe : on prévient les autres avant de le modifier.
+
+**Pour déposer son module dans le MVC unique : [`GUIDE_INTEGRATION.md`](GUIDE_INTEGRATION.md).**
 
 ## 1. Une seule fois, sur votre PC
 

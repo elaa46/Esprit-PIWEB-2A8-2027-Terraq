@@ -41,8 +41,8 @@ Rayen Rabie (`rayen20007`), Ala Ben Salah (`elaa46`), Narto7 (`Narto7`).
 
 | Module | Ce qui a été fait | Auteur | Commits |
 |--------|-------------------|--------|---------|
-| Pratiques durables | Explication du projet (rangée dans `docs/agriculture_durable/`) | Mohamed Ali Selmi | `29decfb` |
-| Exploitations | Description de la tâche (rangée dans `docs/gestion_agricole/`) | Rayen Chihaoui | `a06bad6` |
+| Pratiques durables | Explication du projet (dans l'historique : `docs/agriculture_durable/`) | Mohamed Ali Selmi | `29decfb` |
+| Exploitations | Description de la tâche (dans l'historique : `docs/gestion_agricole/`) | Rayen Chihaoui | `a06bad6` |
 
 ## Semaine 51 (14 → 20 décembre 2026) — en cours, le tag `semaine-51` sera posé en fin de semaine
 
@@ -61,6 +61,13 @@ Rayen Rabie (`rayen20007`), Ala Ben Salah (`elaa46`), Narto7 (`Narto7`).
 | Catalogue ↔ Boutique | Liaison : bouton « Acheter dans la boutique », API JSON du catalogue, encadré « Infos du catalogue » | Ala Ben Salah | `c2f5ab3`, `984756b`, `8148572`, `cbe6952` |
 | Dépôt | Organisation du dépôt : racine rangée, README « Architecture MVC », tags de semaine, ce fichier | Ala Ben Salah | branche `module/organisation-depot` |
 | Dépôt | Une branche par membre (`membre/<prenom-nom>`), fusion par pull request, `main` protégée, guide Git de l'équipe | Ala Ben Salah | branche `membre/ala-ben-salah` (pull request) |
+
+## Semaine 52 (21 → 27 décembre 2026)
+
+| Module | Ce qui a été fait | Auteur | Commits |
+|--------|-------------------|--------|---------|
+| Dépôt | Un seul MVC pour tout le projet (`models/`, `controllers/`, `views/`, `config/`), noms de classes en double réglés, guide pour déposer chaque module | Ala Ben Salah | `cac5d7b`, `ae803ba` |
+| Boutique, Utilisateurs | Rangés dans le MVC unique | Ala Ben Salah | `ae803ba` |
 
 ---
 

@@ -8,13 +8,13 @@
 
 | Couche | Dossier | Fichiers principaux |
 |--------|---------|---------------------|
-| **Modèle** | `FrontOffice/models/` | `Utilisateur.php`, `Role.php` |
-| **Vue** | `FrontOffice/views/` et `BackOffice/views/` | FrontOffice : `inscription.php`, `connexion.php`, `profil.php`, `profil-modifier.php`, `mot-de-passe-oublie.php`, `reinitialiser.php` · BackOffice : `pages/` (utilisateurs, rôles, journal, tableau de bord) |
-| **Contrôleur** | `FrontOffice/controllers/` et `BackOffice/controllers/` | `UtilisateurController.php`, `RoleController.php`, `AuthController.php`, `JournalController.php` · `UtilisateurAdminController.php`, `RoleAdminController.php`, `JournalAdminController.php`, `DashboardController.php` |
+| **Modèle** | `models/` | `Utilisateur.php`, `Role.php` |
+| **Vue** | `views/FrontOffice/utilisateurs/` et `views/BackOffice/utilisateurs/` | FrontOffice : `inscription.php`, `connexion.php`, `profil.php`, `profil-modifier.php`, `mot-de-passe-oublie.php`, `reinitialiser.php` · BackOffice : `pages/` (utilisateurs, rôles, journal, tableau de bord) |
+| **Contrôleur** | `controllers/FrontOffice/` et `controllers/BackOffice/` | `UtilisateurController.php`, `RoleController.php`, `AuthController.php`, `JournalController.php` · `UtilisateurAdminController.php`, `RoleAdminController.php`, `JournalAdminController.php`, `DashboardUtilisateursController.php` |
 
-- Points d'entrée : `index.php` (FrontOffice) et `BackOffice/index.php` · configuration : `config.php` · sécurité : `Securite.php`
+- Points d'entrée : `views/FrontOffice/utilisateurs/index.php` (FrontOffice) et `views/BackOffice/utilisateurs/index.php` · configuration : `config/utilisateurs.php` et `config/config.php` · sécurité : `config/Securite.php`
 - **Entités liées par jointure** : **Rôle** (1) → **Utilisateur** (N), clé étrangère `utilisateur.idRole` → `role.idRole` (et Rôle ↔ Permission par `role_permission`)
-- Base de données : `terraq_utilisateurs` (script `database/terraq_utilisateurs.sql`)
+- Base de données : `terraq_utilisateurs` (script `database/utilisateurs.sql`)
 - **Auteur** : Module commun de l'équipe (compte unique et rôles pour toute la plateforme TERRAQ) — dans l'historique, le module arrive avec le commit initial `7e2ef83` (Ala Ben Salah, 29/11) ; la répartition des parties est dans [`EQUIPE.md`](EQUIPE.md).
 
 ## Table des matières
@@ -41,7 +41,7 @@ utilisateur (1) ────< (N) journal_connexion
 
 ## Features
 
-### FrontOffice (site public) — `FrontOffice/views/`
+### FrontOffice (site public) — `views/FrontOffice/utilisateurs/`
 | Page | Rôle |
 |------|------|
 | `index.php` | Accueil : présentation des rôles (Agriculteur, Client, Conseiller) et de leurs accès |
@@ -53,7 +53,7 @@ utilisateur (1) ────< (N) journal_connexion
 | `mot-de-passe.php` | Changer son mot de passe (l'ancien est demandé) |
 | `403.php`, `404.php` | Accès refusé / page introuvable |
 
-### BackOffice (administration) — `BackOffice/index.php?page=...`
+### BackOffice (administration) — `views/BackOffice/utilisateurs/index.php?page=...`
 | Page | Permission demandée |
 |------|---------------------|
 | `dashboard` : chiffres clés, inscriptions 7 jours, utilisateurs par rôle, comptes à valider | `dashboard.voir` |
@@ -85,18 +85,18 @@ utilisateur (1) ────< (N) journal_connexion
 |-----------|-----------------|
 | Mots de passe chiffrés (`password_hash` / `password_verify`) | `UtilisateurController::ajouter()`, `AuthController::connecter()` |
 | Injection SQL : requêtes préparées PDO (vraies, `EMULATE_PREPARES = false`) | tous les contrôleurs |
-| XSS : `htmlspecialchars` via la fonction `e()` | `config.php`, toutes les vues |
-| CSRF : jeton secret dans chaque formulaire POST | `Securite.php` (`champCsrf()`, `exigerCsrf()`) |
-| Cookie de session `HttpOnly`, `SameSite=Strict`, mode strict | `config.php` → `demarrerSession()` |
+| XSS : `htmlspecialchars` via la fonction `e()` | `config/utilisateurs.php` et `config/config.php`, toutes les vues |
+| CSRF : jeton secret dans chaque formulaire POST | `config/Securite.php` (`champCsrf()`, `exigerCsrf()`) |
+| Cookie de session `HttpOnly`, `SameSite=Strict`, mode strict | `config/terraq_compte.php` → `terraqDemarrerSession()` |
 | Nouvel identifiant de session à la connexion (`session_regenerate_id`) | `AuthController::connecter()` |
 | Déconnexion après 30 min d'inactivité | `AuthController::verifierSession()` |
 | Détection de vol de session (empreinte du navigateur) | `Securite::empreinte()`, `verifierSession()` |
-| Contrôle d'accès par rôle et permission | `AuthController::peut()`, `exigerPermission()`, `BackOffice/controllers/Controller.php` |
+| Contrôle d'accès par rôle et permission | `AuthController::peut()`, `exigerPermission()`, `controllers/BackOffice/ControllerUtilisateurs.php` |
 | Journal de toutes les connexions (réussies et échouées) | `JournalController` |
 | Lien « mot de passe oublié » : jeton aléatoire, stocké haché, 30 min, usage unique | `AuthController::demanderReinitialisation()` |
 | Upload de photo : vrai type vérifié, 1 Mo max, nom aléatoire | `UtilisateurController::uploadAvatar()` |
 | Redirection après connexion limitée au site (pas de redirection ouverte) | `connexion.php` |
-| En-têtes `X-Frame-Options`, `X-Content-Type-Options`, `Content-Security-Policy` | `config.php` → `entetesSecurite()` |
+| En-têtes `X-Frame-Options`, `X-Content-Type-Options`, `Content-Security-Policy` | `config/config.php` → `entetesSecurite()` |
 
 ### Contrôle de saisie
 - **JavaScript** : chaque champ déclare ses règles (`data-rules="required|email|min:3"`), l'erreur s'affiche sous le champ.
@@ -120,39 +120,28 @@ utilisateur (1) ────< (N) journal_connexion
 Organisation imposée par l'atelier **« Intégration Template »** (Front Office : `includes/` ; Back Office : `partials/` + `layout.php` + point d'entrée unique `index.php?page=`) et l'atelier **« Sessions et Sécurité »** (modèles = attributs + getters/setters + `fromArray()` ; toute la logique dans les contrôleurs).
 
 ```
-gestion_utilisateurs/
-├── config.php                    connexion PDO + session sécurisée + fonctions utiles
-├── Securite.php                  CSRF, IP, navigateur, empreinte de session
-├── database/terraq_utilisateurs.sql
-├── FrontOffice/
-│   ├── models/                   Utilisateur.php, Role.php  (attributs + getters/setters + fromArray)
-│   ├── controllers/              UtilisateurController, RoleController, JournalController (SQL + contrôle de saisie)
-│   │                             AuthController (inscription, connexion, session, accès)
-│   └── views/
-│       ├── includes/             init, head, spinner, navbar ($currentPage + navActive), footer, scripts,
-│       │                         icons, helpers (avatar, badges)
-│       ├── assets/               css/style.css, js/validation.js, js/main.js, img/
-│       └── index, inscription, connexion, deconnexion, mot-de-passe-oublie, reinitialiser,
-│           profil, profil-modifier, mot-de-passe, 403, 404
-└── BackOffice/
-    ├── index.php                 point d'entrée unique : ?page=...
-    ├── routes.php                page => [Contrôleur, méthode]
-    ├── helpers.php               isActive(), url()
-    ├── controllers/              Controller (render + contrôle d'accès), SigninController, DashboardController,
-    │                             UtilisateurAdminController, RoleAdminController, JournalAdminController
-    └── views/
-        ├── layout.php            head + sidebar + header + $content + footer + scripts
-        ├── partials/             head (+ preloader), sidebar (liens selon les permissions), header, footer, scripts
-        ├── pages/                dashboard, utilisateurs, utilisateur-voir, utilisateur-form,
-        │                         roles, role-form, journal, signin, 403
-        └── assets/               css/admin-style.css, js/admin.js
+config/utilisateurs.php            base terraq_utilisateurs, règles de sécurité, photos de profil
+config/Securite.php                CSRF, IP, navigateur, empreinte de session
+database/utilisateurs.sql
+models/                            Utilisateur, Role (attributs + getters/setters + fromArray)
+controllers/FrontOffice/           AuthController, UtilisateurController, RoleController, JournalController
+controllers/BackOffice/            ControllerUtilisateurs (base), SigninUtilisateurs, DashboardUtilisateurs, UtilisateurAdmin, RoleAdmin, JournalAdmin
+views/FrontOffice/utilisateurs/
+├── includes/                      init, head, spinner, navbar, footer, scripts, icons, helpers (avatar, badges)
+└── index, inscription, connexion, profil, profil-modifier, mot-de-passe, mot-de-passe-oublie, reinitialiser...
+views/BackOffice/utilisateurs/
+├── index.php                      point d'entrée unique : ?page=...
+├── routes.php, helpers.php        page => [Contrôleur, méthode] ; isActive(), url()
+├── layout.php, partials/          head + sidebar (liens selon les permissions) + header + $content + footer + scripts
+└── pages/                         dashboard, utilisateurs, utilisateur-voir, utilisateur-form, roles, role-form, journal
+assets/utilisateurs/               css/, js/, img/ (avatars/ : photos envoyées, non versionnées)
 ```
 
 ## Contributors
 
 | Membre | Partie | Branche Git |
 |--------|--------|-------------|
-| Module commun de l'équipe (compte unique et rôles pour toute la plateforme TERRAQ) | gestion_utilisateurs | branches `membre/<prenom-nom>` |
+| Module commun de l'équipe (compte unique et rôles pour toute la plateforme TERRAQ) | utilisateurs | branches `membre/<prenom-nom>` |
 
 Les tâches de chaque membre sont suivies dans le **GitHub Project Board** du dépôt (À faire → En cours → En revue → Terminé).
 
@@ -168,11 +157,11 @@ Projet Technologies Web – 2A | 2026–2027
    ```bash
    git clone https://github.com/elaa46/Esprit-PIWEB-2A8-2027-Terraq.git
    ```
-3. Ouvrez phpMyAdmin (http://localhost/phpmyadmin) → **Importer** → `database/terraq_utilisateurs.sql`.
-4. Si votre MySQL a un mot de passe, modifiez-le dans `config.php` (méthode `config::getConnexion()`).
-5. Ouvrez le site (l'adresse s'adapte toute seule au dossier, grâce à `calculerBaseUrl()` dans `config.php`) :
-   - FrontOffice : `http://localhost/<dossier>/gestion_utilisateurs/`
-   - BackOffice : `http://localhost/<dossier>/gestion_utilisateurs/BackOffice/index.php`
+3. Ouvrez phpMyAdmin (http://localhost/phpmyadmin) → **Importer** → `database/utilisateurs.sql`.
+4. Si votre MySQL a un mot de passe, modifiez-le dans `config/config.php` (méthode `config::getConnexion()`).
+5. Ouvrez le site (l'adresse s'adapte toute seule au dossier, grâce à `terraqUrl()` dans `config/terraq.php`) :
+   - FrontOffice : `http://localhost/<dossier>/views/FrontOffice/utilisateurs/`
+   - BackOffice : `http://localhost/<dossier>/views/BackOffice/utilisateurs/index.php`
 
 ### Comptes de démonstration
 

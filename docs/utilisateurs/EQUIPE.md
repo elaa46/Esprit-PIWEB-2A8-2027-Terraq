@@ -21,26 +21,26 @@ une fonctionnalité de bout en bout pendant la validation.
 ## Détail des 7 parties
 
 ### 1. Base de données, tableau de bord & journal
-- `database/terraq_utilisateurs.sql` (tables `role`, `permission`, `role_permission`, `utilisateur`, `journal_connexion` + données de démo)
-- `config.php` : classe `config` (PDO), fonctions `e()`, `flash()`, `rediriger()`, `ilYa()`
-- `FrontOffice/controllers/JournalController.php`
-- `BackOffice/controllers/DashboardController.php`, `JournalAdminController.php`
-- Vues : `BackOffice/views/pages/dashboard.php`, `journal.php`
+- `database/utilisateurs.sql` (tables `role`, `permission`, `role_permission`, `utilisateur`, `journal_connexion` + données de démo)
+- `config/utilisateurs.php` et `config/config.php` : classe `config` (PDO), fonctions `e()`, `flash()`, `rediriger()`, `ilYa()`
+- `controllers/FrontOffice/JournalController.php`
+- `controllers/BackOffice/DashboardUtilisateursController.php`, `JournalAdminController.php`
+- Vues : `views/BackOffice/utilisateurs/pages/dashboard.php`, `journal.php`
 - Règle : chaque tentative de connexion est enregistrée (réussie ou non, avec le motif)
 - Intégration : `README.md`, fusion des branches sur `main`
 
 ### 2. Inscription
-- `FrontOffice/models/Utilisateur.php` : attributs + getters/setters ; `UtilisateurController::validerUtilisateur()`, `verifierMotDePasse()`
+- `models/Utilisateur.php` : attributs + getters/setters ; `UtilisateurController::validerUtilisateur()`, `verifierMotDePasse()`
 - `AuthController::inscrire()`
-- Vue : `FrontOffice/views/inscription.php` (choix Agriculteur / Client, jauge de force)
+- Vue : `views/FrontOffice/utilisateurs/inscription.php` (choix Agriculteur / Client, jauge de force)
 - `validation.js` : règles `nom`, `email`, `telephone`, `motdepasse`, `same`, `checked`, jauge de force
 - Règles : e-mail unique ; un compte Agriculteur est créé « en attente » de validation
 
 ### 3. Connexion & sessions sécurisées
-- `config.php` → `demarrerSession()` (cookie HttpOnly / SameSite), `entetesSecurite()`
-- `Securite.php` : `ip()`, `navigateur()`, `empreinte()`
+- `config/utilisateurs.php` et `config/config.php` → `terraqDemarrerSession()` (cookie HttpOnly / SameSite), `entetesSecurite()`
+- `config/Securite.php` : `ip()`, `navigateur()`, `empreinte()`
 - `AuthController::connecter()`, `deconnecter()`, `verifierSession()`
-- Vues : `connexion.php`, `deconnexion.php`, `BackOffice/views/pages/signin.php`, `SigninController`
+- Vues : `connexion.php`, `deconnexion.php`, `views/BackOffice/utilisateurs/pages/signin.php`, `SigninUtilisateursController`
 - Règles : verrouillage 15 min après 5 erreurs ; déconnexion après 30 min ; compte bloqué / en attente refusé ;
   session refusée si le navigateur change
 
@@ -53,23 +53,23 @@ une fonctionnalité de bout en bout pendant la validation.
 
 ### 5. Profil utilisateur (FrontOffice)
 - `UtilisateurController::modifier()`, `modifierAvatar()`, `uploadAvatar()`, `completionProfil()`
-- `FrontOffice/views/includes/helpers.php` (avatar à initiales, badges)
+- `views/FrontOffice/utilisateurs/includes/helpers.php` (avatar à initiales, badges)
 - Vues : `index.php` (accueil), `profil.php` (« Mon espace », mes accès, dernières connexions), `profil-modifier.php`
 - Règles : l'utilisateur ne peut pas changer son rôle ni son statut ; photo JPG/PNG/WEBP de 1 Mo maximum
 
 ### 6. CRUD des utilisateurs (BackOffice)
 - `UtilisateurController` : `lister()` (filtres + jointure sur `role`), `getUtilisateur()`, `ajouter()`,
   `changerStatut()`, `supprimer()`, `statistiques()`
-- `BackOffice/controllers/UtilisateurAdminController.php`
+- `controllers/BackOffice/UtilisateurAdminController.php`
 - Vues : `utilisateurs.php`, `utilisateur-voir.php`, `utilisateur-form.php`
 - Règles : toujours un administrateur actif ; on ne se supprime / bloque pas soi-même ;
   un modérateur ne touche pas aux administrateurs
 
 ### 7. Rôles, permissions & contrôle d'accès
-- `FrontOffice/models/Role.php`, `FrontOffice/controllers/RoleController.php`
+- `models/Role.php`, `controllers/FrontOffice/RoleController.php`
 - `AuthController::peut()`, `exigerConnexion()`, `exigerPermission()`
-- `BackOffice/controllers/Controller.php` (contrôle d'accès commun), `RoleAdminController.php`
-- `Securite.php` : jeton CSRF
+- `controllers/BackOffice/ControllerUtilisateurs.php` (contrôle d'accès commun), `RoleAdminController.php`
+- `config/Securite.php` : jeton CSRF
 - Vues : `roles.php` (cartes + matrice), `role-form.php`, `403.php` (FO et BO), `partials/sidebar.php`
 - Règles : rôle de base non supprimable ; rôle utilisé non supprimable ; accès administration ⇒ « Voir le tableau de bord »
 

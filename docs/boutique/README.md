@@ -8,13 +8,13 @@
 
 | Couche | Dossier | Fichiers principaux |
 |--------|---------|---------------------|
-| **Modèle** | `FrontOffice/models/` | `ECommerce.php` (commande), `Vente.php`, `Produit.php`, `UserModel.php` |
-| **Vue** | `FrontOffice/views/` et `BackOffice/views/` | FrontOffice : `boutique.php`, `produit.php`, `panier.php`, `commande.php`, `confirmation.php`, `ecommerce.php` (mes commandes), `modifier-commande.php` · BackOffice : `pages/commandes.php`, `pages/commande-form.php`, `pages/ventes.php`, `pages/vente-form.php`, `pages/dashboard.php` |
-| **Contrôleur** | `FrontOffice/controllers/` et `BackOffice/controllers/` | `ECommerceController.php`, `VenteController.php`, `ProduitController.php`, `VendeurController.php`, `AuthController.php` · `CommandeAdminController.php`, `VenteAdminController.php`, `ProduitAdminController.php`, `DashboardController.php` |
+| **Modèle** | `models/` | `ECommerce.php` (commande), `Vente.php`, `ProduitBoutique.php`, `CompteBoutique.php` |
+| **Vue** | `views/FrontOffice/boutique/` et `views/BackOffice/boutique/` | FrontOffice : `boutique.php`, `produit.php`, `panier.php`, `commande.php`, `confirmation.php`, `ecommerce.php` (mes commandes), `modifier-commande.php` · BackOffice : `pages/commandes.php`, `pages/commande-form.php`, `pages/ventes.php`, `pages/vente-form.php`, `pages/dashboard.php` |
+| **Contrôleur** | `controllers/FrontOffice/` et `controllers/BackOffice/` | `ECommerceController.php`, `VenteController.php`, `ProduitBoutiqueController.php`, `VendeurController.php`, `AuthBoutiqueController.php` · `CommandeAdminController.php`, `VenteAdminController.php`, `ProduitBoutiqueAdminController.php`, `DashboardBoutiqueController.php` |
 
-- Points d'entrée : `index.php` (FrontOffice) et `BackOffice/index.php` · configuration : `config.php`
+- Points d'entrée : `views/FrontOffice/boutique/index.php` (FrontOffice) et `views/BackOffice/boutique/index.php` · configuration : `config/boutique.php` et `config/config.php`
 - **Entités liées par jointure** : **Commande** (1) → **Vente** (N), clé étrangère `vente.idCommande` → `commande.idCommande`
-- Base de données : `terraq_market` (script `database/terraq_market.sql`)
+- Base de données : `terraq_market` (script `database/boutique.sql`)
 - **Auteur** : Ala Ben Salah (`elaa46`) — preuves dans l'historique : `7e2ef83` (commit initial, 29/11), `342dc16`, `3067d89`, `41a105b` (03/12), puis les commits `feat(vente)` de la semaine 51.
 
 ## Table des matières
@@ -35,13 +35,13 @@ Ce module de la plateforme TERRAQ gère la **boutique en ligne** : deux entités
 
 ## Features
 
-**FrontOffice** (`FrontOffice/views/`)
+**FrontOffice** (`views/FrontOffice/boutique/`)
 - `home.php` : accueil ; `boutique.php` : offres (recherche, tri, bio) ; `produit.php` : fiche produit
 - `panier.php` : panier en session (ajout en AJAX, quantités) ; `commande.php` → `confirmation.php`
 - `ecommerce.php` : *Mes commandes* (frise de statut, annulation, modification) ; `modifier-commande.php` : le client modifie la livraison et le paiement d'une commande **En attente** ; `meilleures-ventes.php` : podium et top 10
 - `inscription.php`, `connexion.php`, `mon-espace.php` (commandes du compte), `deconnexion.php`, `403.php`
 
-**BackOffice** (`BackOffice/index.php?page=...`, réservé au rôle `admin`)
+**BackOffice** (`views/BackOffice/boutique/index.php?page=...`, réservé au rôle `admin`)
 - `dashboard` : chiffre d'affaires, graphique 7 jours, ventes par catégorie, top produits
 - CRUD **commandes** : `commandes`, `commande-voir` (détail + ventes = jointure), `commande-ajouter`, `commande-modifier`, `commande-statut`, `commande-supprimer`
 - CRUD **ventes** : `ventes`, `vente-ajouter`, `vente-modifier`, `vente-statut`, `vente-supprimer`
@@ -67,16 +67,16 @@ Ce module de la plateforme TERRAQ gère la **boutique en ligne** : deux entités
 
 | Protection | Où dans le code |
 |-----------|-----------------|
-| Mots de passe hachés (`password_hash` / `password_verify`) | `AuthController` |
+| Mots de passe hachés (`password_hash` / `password_verify`) | `AuthBoutiqueController` |
 | Injection SQL : requêtes préparées PDO | tous les contrôleurs |
-| XSS : `htmlspecialchars` via `e()` + en-tête `Content-Security-Policy` | `config.php`, toutes les vues |
-| CSRF : jeton secret dans chaque formulaire POST, vérifié avec `hash_equals` | `AuthController::getCsrfToken()` / `verifyCsrfToken()` |
-| Session : `use_strict_mode`, cookie `HttpOnly` + `SameSite`, nom propre au module | `config.php` → `demarrerSession()` |
-| Fixation de session : `session_regenerate_id(true)` à la connexion | `AuthController::login()` |
-| Expiration après 30 min d'inactivité | `config.php` |
-| Contrôle du rôle à **chaque** page de l'administration (erreur 403 sinon) | `BackOffice/controllers/Controller.php` |
-| Rôle forcé à `user` à l'inscription (pas d'auto-promotion admin) | `AuthController::register()` |
-| En-têtes `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` | `config.php` → `entetesSecurite()` |
+| XSS : `htmlspecialchars` via `e()` + en-tête `Content-Security-Policy` | `config/boutique.php` et `config/config.php`, toutes les vues |
+| CSRF : jeton secret dans chaque formulaire POST, vérifié avec `hash_equals` | `AuthBoutiqueController::getCsrfToken()` / `verifyCsrfToken()` |
+| Session : `use_strict_mode`, cookie `HttpOnly` + `SameSite`, session commune `TERRAQ` | `config/terraq_compte.php` → `terraqDemarrerSession()` |
+| Fixation de session : `session_regenerate_id(true)` à la connexion | `AuthBoutiqueController::login()` |
+| Expiration après 30 min d'inactivité | `config/boutique.php` et `config/config.php` |
+| Contrôle du rôle à **chaque** page de l'administration (erreur 403 sinon) | `controllers/BackOffice/ControllerBoutique.php` |
+| Rôle forcé à `user` à l'inscription (pas d'auto-promotion admin) | `AuthBoutiqueController::register()` |
+| En-têtes `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` | `config/config.php` → `entetesSecurite()` |
 
 ### Contrôle de saisie
 - **JavaScript** : chaque champ déclare ses règles (`data-rules="required|email|min:3"`), l'erreur s'affiche sous le champ.
@@ -100,34 +100,27 @@ Ce module de la plateforme TERRAQ gère la **boutique en ligne** : deux entités
 Organisation imposée par l'atelier **« Intégration Template »** (Front Office : `includes/` ; Back Office : `partials/` + `layout.php` + point d'entrée unique `index.php?page=`) et l'atelier **« Sessions et Sécurité »** (modèles = attributs + getters/setters + `fromArray()` ; toute la logique dans les contrôleurs).
 
 ```
-vente_et_ecommerce/
-├── config.php                     PDO (Singleton) + session sécurisée + en-têtes + règles de livraison
-├── database/terraq_market.sql     tables vendeur, produit, commande, vente, users + données de démo
-├── FrontOffice/
-│   ├── models/                    ECommerce, Vente, Produit, UserModel (attributs + getters/setters + fromArray)
-│   ├── controllers/               ECommerceController, VenteController, ProduitController, VendeurController, AuthController
-│   └── views/
-│       ├── includes/              head, navbar (panier + session), footer, scripts, icons, carte-produit
-│       ├── assets/                css/style.css, js/ (main.js, validation.js), img/
-│       └── home, boutique, produit, panier, commande, confirmation, ecommerce, meilleures-ventes,
-│           inscription, connexion, mon-espace, deconnexion, 403
-└── BackOffice/
-    ├── index.php                  point d'entrée unique : ?page=...
-    ├── routes.php                 page => [Contrôleur, méthode]
-    ├── helpers.php                isActive(), url(), erreurChamp()
-    ├── controllers/               Controller, Signin, Dashboard, VenteAdmin, CommandeAdmin, ProduitAdmin
-    └── views/
-        ├── layout.php             head + sidebar + header + $content + footer + scripts
-        ├── partials/              head (+ preloader), sidebar, header, footer, scripts
-        ├── pages/                 dashboard, ventes, vente-form, commandes, commande-voir, commande-form, produits, signin
-        └── assets/                css/admin-style.css, js/admin.js
+config/boutique.php                base terraq_market, règles de livraison, lien avec le compte commun
+database/boutique.sql              tables vendeur, produit, commande, vente, users + données de démo
+models/                            ECommerce, Vente, ProduitBoutique, CompteBoutique (attributs + getters/setters + fromArray)
+controllers/FrontOffice/           ECommerceController, VenteController, ProduitBoutiqueController, VendeurController, AuthBoutiqueController
+controllers/BackOffice/            ControllerBoutique (base), SigninBoutique, DashboardBoutique, VenteAdmin, CommandeAdmin, ProduitBoutiqueAdmin
+views/FrontOffice/boutique/
+├── includes/                      head, navbar (panier + session), footer, scripts, icons, carte-produit
+└── home, boutique, produit, panier, commande, confirmation, ecommerce, meilleures-ventes, mon-espace...
+views/BackOffice/boutique/
+├── index.php                      point d'entrée unique : ?page=...
+├── routes.php, helpers.php        page => [Contrôleur, méthode] ; isActive(), url(), erreurChamp()
+├── layout.php, partials/          head + sidebar + header + $content + footer + scripts
+└── pages/                         dashboard, ventes, vente-form, commandes, commande-voir, commande-form, produits
+assets/boutique/                   css/ (style, admin-style), js/ (main, validation, paiement, infos-catalogue, admin), img/
 ```
 
 ## Contributors
 
 | Membre | Partie | Branche Git |
 |--------|--------|-------------|
-| Ala Ben Salah (`elaa46`) | vente_et_ecommerce | `membre/ala-ben-salah` |
+| Ala Ben Salah (`elaa46`) | boutique | `membre/ala-ben-salah` |
 
 Les tâches de chaque membre sont suivies dans le **GitHub Project Board** du dépôt (À faire → En cours → En revue → Terminé).
 
@@ -143,18 +136,20 @@ Projet Technologies Web – 2A | 2026–2027
    ```bash
    git clone https://github.com/elaa46/Esprit-PIWEB-2A8-2027-Terraq.git
    ```
-3. Ouvrez phpMyAdmin (http://localhost/phpmyadmin) → **Importer** → `database/terraq_market.sql`.
-4. Si votre MySQL a un mot de passe, modifiez-le dans `config.php` (méthode `config::getConnexion()`).
-5. Ouvrez le site (l'adresse s'adapte toute seule au dossier, grâce à `calculerBaseUrl()` dans `config.php`) :
-   - FrontOffice : `http://localhost/<dossier>/vente_et_ecommerce/`
-   - BackOffice : `http://localhost/<dossier>/vente_et_ecommerce/BackOffice/index.php`
+3. Ouvrez phpMyAdmin (http://localhost/phpmyadmin) → **Importer** → `database/boutique.sql`.
+4. Si votre MySQL a un mot de passe, modifiez-le dans `config/config.php` (méthode `config::getConnexion()`).
+5. Ouvrez le site (l'adresse s'adapte toute seule au dossier, grâce à `terraqUrl()` dans `config/terraq.php`) :
+   - FrontOffice : `http://localhost/<dossier>/views/FrontOffice/boutique/`
+   - BackOffice : `http://localhost/<dossier>/views/BackOffice/boutique/index.php`
 
 ### Comptes de démonstration
 
 | Rôle | E-mail | Mot de passe |
 |------|--------|--------------|
-| Administrateur (BackOffice) | admin@terraq.tn | Admin@2026 |
-| Client (FrontOffice) | karim@mail.tn | User@2026 |
+| Administrateur (BackOffice) | admin@terraq.tn | Terraq@2026 |
+| Client (FrontOffice) | mariem@mail.tn | Terraq@2026 |
+
+La connexion est celle du module Utilisateurs : importez aussi `database/utilisateurs.sql`.
 
 Pour remettre les données à zéro : réimportez le fichier SQL.
 
