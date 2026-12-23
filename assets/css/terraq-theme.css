@@ -373,3 +373,6 @@
 }
 .terraq-pastille--bio { --pastille: var(--t-vert-600); }
 .terraq-pastille--saison { --pastille: var(--t-or-texte); }
+
+/* Portail : module pas encore déposé par son auteur */
+.portail-attente { display: inline-block; padding: 9px 18px; border: 1px dashed var(--t-bordure); border-radius: var(--t-pilule); color: var(--t-texte); font-size: .9rem; }
