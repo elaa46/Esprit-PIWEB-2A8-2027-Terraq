@@ -20,9 +20,9 @@ $currentPage = '404';  // page courante (lien actif du menu)
 
 <main id="contenu" class="container notfound"> <!-- contenu principal de la page -->
     <div class="big fade-in">404</div> <!-- bloc « big » -->
-    <h1 class="fade-in" style="--i:1">Cette page n'existe pas</h1> <!-- titre principal -->
-    <p class="fade-in" style="--i:2">Le lien est peut-être incorrect ou la page a été déplacée.</p> <!-- paragraphe -->
-    <div class="hero-actions fade-in" style="--i:3; justify-content:center"> <!-- bloc « hero-actions » -->
+    <h1 class="fade-in delai-1">Cette page n'existe pas</h1> <!-- titre principal -->
+    <p class="fade-in delai-2">Le lien est peut-être incorrect ou la page a été déplacée.</p> <!-- paragraphe -->
+    <div class="hero-actions fade-in delai-3"> <!-- bloc « hero-actions » -->
         <a href="index.php" class="btn btn-primary"><?php echo icon('home', 18); ?> Retour à l'accueil</a> <!-- lien en forme de bouton -->
     </div>
 </main> <!-- fin de main -->

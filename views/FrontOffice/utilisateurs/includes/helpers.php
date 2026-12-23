@@ -9,13 +9,21 @@ function avatar($u, $classe = '')
         return '<img class="avatar ' . $classe . '" src="' . AVATAR_URL . e($u['avatar']) . '" alt="' . $nom . '">';
     }
     $initiales = mb_strtoupper(mb_substr($u['prenom'], 0, 1) . mb_substr($u['nom'], 0, 1));
-    return '<span class="avatar ' . $classe . '" style="--role: ' . e($u['couleurRole'] ?? '#15803D') . '" aria-label="' . $nom . '">' . e($initiales) . '</span>';
+    $classe .= ' role-' . (int) ($u['idRole'] ?? 0);                  // ex : role-3 (sa couleur est dans couleurs-roles.php)
+    return '<span class="avatar ' . $classe . '" aria-label="' . $nom . '">' . e($initiales) . '</span>';
 }
 
 // Étiquette du rôle, dans la couleur du rôle
-function badgeRole($nom, $couleur)
+function badgeRole($nom, $idRole)
 {
-    return '<span class="role-pill" style="--role: ' . e($couleur) . '">' . e($nom) . '</span>';
+    return '<span class="role-pill role-' . (int) $idRole . '">' . e($nom) . '</span>';
+}
+
+// Arrondit un pourcentage au multiple de 5 le plus proche : 67 donne 65.
+// Le CSS contient une classe par valeur : largeur-65, hauteur-65, rempli-65...
+function arrondiA5($pourcentage)
+{
+    return round($pourcentage / 5) * 5;
 }
 
 function badgeStatut($statut)

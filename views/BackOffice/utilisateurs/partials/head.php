@@ -11,6 +11,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
     <link rel="stylesheet" href="<?php echo ASSETS_URL; ?>css/admin-style.css?v=<?php echo filemtime(__DIR__ . '/../../../../assets/utilisateurs/css/admin-style.css'); ?>"> <!-- élément de liste -->
+    <!-- Couleurs des rôles : feuille de style écrite par PHP, car l'administrateur choisit ces couleurs -->
+    <link rel="stylesheet" href="<?php echo FO_URL; ?>couleurs-roles.php">
     <?php require_once __DIR__ . '/../../../../config/terraq.php'; terraqHead('utilisateurs'); ?> <!-- intégration : design commun TERRAQ -->
 </head>
 <body>

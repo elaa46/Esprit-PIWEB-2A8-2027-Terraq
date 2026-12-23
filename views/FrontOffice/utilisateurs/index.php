@@ -37,12 +37,12 @@ $currentPage = 'index';  // page courante (lien actif du menu)
         <div class="container hero-grid"> <!-- bloc « container » -->
             <div class="hero-text"> <!-- bloc « hero-text » -->
                 <span class="eyebrow fade-in"><?php echo icon('users', 16); ?> La communauté TERRAQ</span> <!-- élément « eyebrow » -->
-                <h1 class="fade-in" style="--i:1">Un compte, et toute la ferme <span>vous ouvre ses portes</span></h1> <!-- titre principal -->
-                <p class="fade-in" style="--i:2"> <!-- paragraphe -->
+                <h1 class="fade-in delai-1">Un compte, et toute la ferme <span>vous ouvre ses portes</span></h1> <!-- titre principal -->
+                <p class="fade-in delai-2"> <!-- paragraphe -->
                     Agriculteurs, clients et conseillers : chacun a son espace sur TERRAQ,
                     avec les accès qui correspondent à son rôle. Vos données restent protégées.
                 </p>
-                <div class="hero-actions fade-in" style="--i:3"> <!-- bloc « hero-actions » -->
+                <div class="hero-actions fade-in delai-3"> <!-- bloc « hero-actions » -->
                     <?php if ($moi): ?> <!-- affiché seulement si la condition est vraie -->
                         <a href="profil.php" class="btn btn-primary"><?php echo icon('user', 18); ?> Aller à mon espace</a> <!-- lien en forme de bouton -->
                     <?php else: ?> <!-- sinon -->
@@ -50,14 +50,14 @@ $currentPage = 'index';  // page courante (lien actif du menu)
                         <a href="connexion.php" class="btn btn-outline"><?php echo icon('login', 18); ?> J'ai déjà un compte</a> <!-- lien en forme de bouton -->
                     <?php endif; ?> <!-- fin de la condition -->
                 </div>
-                <div class="hero-stats fade-in" style="--i:4"> <!-- bloc « hero-stats » -->
+                <div class="hero-stats fade-in delai-4"> <!-- bloc « hero-stats » -->
                     <div><strong data-count="<?php echo $stats['actif']; ?>">0</strong><span>membres actifs</span></div>
                     <div><strong data-count="<?php echo count($roles); ?>">0</strong><span>types de comptes</span></div>
                     <div><strong data-count="<?php echo $stats['nouveaux7j']; ?>">0</strong><span>inscrits cette semaine</span></div>
                 </div>
             </div>
 
-            <div class="hero-visual fade-in" style="--i:2"> <!-- bloc « hero-visual » -->
+            <div class="hero-visual fade-in delai-2"> <!-- bloc « hero-visual » -->
                 <div class="hero-img"> <!-- bloc « hero-img » -->
                     <img src="<?php echo IMG_URL; ?>etal.jpg" alt="Agriculteurs sur un marché de légumes frais" width="800" height="800"> <!-- image (alt = texte pour l'accessibilité) -->
                 </div>
@@ -94,7 +94,7 @@ $currentPage = 'index';  // page courante (lien actif du menu)
             </div>
             <div class="role-cards"> <!-- bloc « role-cards » -->
                 <?php foreach ($roles as $i => $r): ?> <!-- boucle : un passage par élément de $roles -->
-                    <article class="role-card reveal" style="--i: <?php echo $i; ?>; --role: <?php echo e($r['couleur']); ?>"> <!-- carte -->
+                    <article class="role-card reveal delai-<?php echo $i; ?> role-<?php echo $r['idRole']; ?>"> <!-- carte -->
                         <span class="ic"><?php echo icon($icones[$r['code']] ?? 'user', 26); ?></span> <!-- élément « ic » -->
                         <h3><?php echo e($r['nom']); ?></h3> <!-- sous-titre -->
                         <span class="count"><?php echo (int) $r['nbUtilisateurs']; ?> membre<?php echo $r['nbUtilisateurs'] > 1 ? 's' : ''; ?></span> <!-- élément « count » -->
@@ -110,7 +110,7 @@ $currentPage = 'index';  // page courante (lien actif du menu)
     </section> <!-- fin de section -->
 
     <!-- ÉTAPES -->
-    <section class="section" style="background: var(--sable)"> <!-- section « section » -->
+    <section class="section section-sable"> <!-- section « section » -->
         <div class="container"> <!-- bloc « container » -->
             <div class="section-head reveal"> <!-- bloc « section-head » -->
                 <div>
@@ -119,17 +119,17 @@ $currentPage = 'index';  // page courante (lien actif du menu)
                 </div>
             </div>
             <div class="steps"> <!-- bloc « steps » -->
-                <div class="step reveal" style="--i:0"> <!-- bloc « step » -->
+                <div class="step reveal"> <!-- bloc « step » -->
                     <span class="ic"><?php echo icon('user', 26); ?></span> <!-- élément « ic » -->
                     <h3>Créez votre compte</h3> <!-- sous-titre -->
                     <p>Choisissez « Agriculteur » ou « Client », puis un mot de passe solide.</p> <!-- paragraphe -->
                 </div>
-                <div class="step reveal" style="--i:1"> <!-- bloc « step » -->
+                <div class="step reveal delai-1"> <!-- bloc « step » -->
                     <span class="ic"><?php echo icon('shield', 26); ?></span> <!-- élément « ic » -->
                     <h3>Faites-vous valider</h3> <!-- sous-titre -->
                     <p>Les comptes agriculteurs sont vérifiés par un modérateur. Les clients entrent tout de suite.</p> <!-- paragraphe -->
                 </div>
-                <div class="step reveal" style="--i:2"> <!-- bloc « step » -->
+                <div class="step reveal delai-2"> <!-- bloc « step » -->
                     <span class="ic"><?php echo icon('sprout', 26); ?></span> <!-- élément « ic » -->
                     <h3>Complétez votre profil</h3> <!-- sous-titre -->
                     <p>Ajoutez une photo, votre ville et quelques mots : votre profil inspire confiance.</p> <!-- paragraphe -->
@@ -148,20 +148,20 @@ $currentPage = 'index';  // page courante (lien actif du menu)
                 </div>
             </div>
             <div class="security-grid"> <!-- bloc « security-grid » -->
-                <div class="security-item reveal" style="--i:0"><span class="ic"><?php echo icon('lock', 22); ?></span><h3>Mot de passe chiffré</h3><p>Personne ne peut le lire, même pas l'administrateur.</p></div> <!-- bloc « security-item » -->
-                <div class="security-item reveal" style="--i:1"><span class="ic"><?php echo icon('shield', 22); ?></span><h3>Anti force brute</h3><p>Après <?php echo MAX_TENTATIVES; ?> erreurs, le compte est verrouillé <?php echo DUREE_BLOCAGE_MINUTES; ?> minutes.</p></div> <!-- bloc « security-item » -->
-                <div class="security-item reveal" style="--i:2"><span class="ic"><?php echo icon('clock', 22); ?></span><h3>Session limitée</h3><p>Déconnexion automatique après 30 minutes d'inactivité.</p></div> <!-- bloc « security-item » -->
-                <div class="security-item reveal" style="--i:3"><span class="ic"><?php echo icon('key', 22); ?></span><h3>Lien temporaire</h3><p>Le lien « mot de passe oublié » ne marche que <?php echo DUREE_LIEN_RESET_MINUTES; ?> minutes.</p></div> <!-- bloc « security-item » -->
+                <div class="security-item reveal"><span class="ic"><?php echo icon('lock', 22); ?></span><h3>Mot de passe chiffré</h3><p>Personne ne peut le lire, même pas l'administrateur.</p></div> <!-- bloc « security-item » -->
+                <div class="security-item reveal delai-1"><span class="ic"><?php echo icon('shield', 22); ?></span><h3>Anti force brute</h3><p>Après <?php echo MAX_TENTATIVES; ?> erreurs, le compte est verrouillé <?php echo DUREE_BLOCAGE_MINUTES; ?> minutes.</p></div> <!-- bloc « security-item » -->
+                <div class="security-item reveal delai-2"><span class="ic"><?php echo icon('clock', 22); ?></span><h3>Session limitée</h3><p>Déconnexion automatique après 30 minutes d'inactivité.</p></div> <!-- bloc « security-item » -->
+                <div class="security-item reveal delai-3"><span class="ic"><?php echo icon('key', 22); ?></span><h3>Lien temporaire</h3><p>Le lien « mot de passe oublié » ne marche que <?php echo DUREE_LIEN_RESET_MINUTES; ?> minutes.</p></div> <!-- bloc « security-item » -->
             </div>
         </div>
     </section> <!-- fin de section -->
 
     <?php if (!$moi): ?> <!-- affiché seulement si la condition est vraie -->
-    <section class="section" style="padding-top:0"> <!-- section « section » -->
+    <section class="section section-suite"> <!-- section « section » -->
         <div class="container"> <!-- bloc « container » -->
             <div class="promo reveal"> <!-- bloc « promo » -->
                 <div>
-                    <span class="eyebrow" style="color: var(--or-clair)"><?php echo icon('sprout', 16); ?> Agriculteurs</span> <!-- élément « eyebrow » -->
+                    <span class="eyebrow eyebrow-clair"><?php echo icon('sprout', 16); ?> Agriculteurs</span> <!-- élément « eyebrow » -->
                     <h2>Vendez votre récolte sans intermédiaire</h2> <!-- titre de section -->
                     <p>Créez votre compte agriculteur : après validation, vous pourrez vendre sur TERRAQ et demander des conseils.</p> <!-- paragraphe -->
                     <a href="inscription.php?type=AGRICULTEUR" class="btn btn-or">Je suis agriculteur <?php echo icon('arrow', 18); ?></a> <!-- lien en forme de bouton -->

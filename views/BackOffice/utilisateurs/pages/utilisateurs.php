@@ -62,7 +62,7 @@
                                 <div><strong><?php echo e($u['prenom'] . ' ' . $u['nom']); ?><?php echo $estMoi ? ' <span class="badge badge-info">Vous</span>' : ''; ?></strong><span><?php echo e($u['email']); ?></span></div>
                             </a>
                         </td>
-                        <td><?php echo badgeRole($u['nomRole'], $u['couleurRole']); ?></td> <!-- cellule -->
+                        <td><?php echo badgeRole($u['nomRole'], $u['idRole']); ?></td> <!-- cellule -->
                         <td><?php echo $u['ville'] ? e($u['ville']) : '<span class="muted">—</span>'; ?></td> <!-- cellule -->
                         <td><?php echo badgeStatut($u['statut']); ?></td> <!-- cellule -->
                         <td><?php echo date('d/m/Y', strtotime($u['dateInscription'])); ?></td> <!-- cellule -->

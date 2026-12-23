@@ -39,13 +39,13 @@ $currentPage = 'profil';  // page courante (lien actif du menu)
 <main id="contenu" class="container"> <!-- contenu principal de la page -->
 
     <!-- Bandeau du profil -->
-    <section class="profile-hero fade-in" style="--role: <?php echo e($moi['couleurRole']); ?>"> <!-- section « profile-hero » -->
+    <section class="profile-hero fade-in role-<?php echo $moi['idRole']; ?>"> <!-- section « profile-hero » -->
         <div class="profile-cover"></div> <!-- bloc « profile-cover » -->
         <div class="profile-head"> <!-- bloc « profile-head » -->
             <?php echo avatar($moi, 'avatar-xl'); ?> <!-- valeur affichée par PHP -->
             <div class="who"> <!-- bloc « who » -->
                 <h1><?php echo e($moi['prenom'] . ' ' . $moi['nom']); ?></h1> <!-- titre principal -->
-                <?php echo badgeRole($moi['nomRole'], $moi['couleurRole']); ?> <!-- valeur affichée par PHP -->
+                <?php echo badgeRole($moi['nomRole'], $moi['idRole']); ?> <!-- valeur affichée par PHP -->
                 <div class="meta"> <!-- bloc « meta » -->
                     <span><?php echo icon('mail', 15); ?> <?php echo e($moi['email']); ?></span>
                     <?php if ($moi['ville']): ?><span><?php echo icon('pin', 15); ?> <?php echo e($moi['ville']); ?></span><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
@@ -71,7 +71,7 @@ $currentPage = 'profil';  // page courante (lien actif du menu)
                     <div><span>Ville</span><strong class="<?php echo $moi['ville'] ? '' : 'vide'; ?>"><?php echo $moi['ville'] ? e($moi['ville']) : 'Non renseignée'; ?></strong></div>
                     <div><span>Rôle</span><strong><?php echo e($moi['nomRole']); ?></strong></div>
                 </div>
-                <?php if ($moi['bio']): ?><p style="margin-top:16px" class="muted">« <?php echo e($moi['bio']); ?> »</p><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
+                <?php if ($moi['bio']): ?><p class="muted bio">« <?php echo e($moi['bio']); ?> »</p><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
             </section> <!-- fin de section -->
 
             <section class="panel reveal"> <!-- section « panel » -->
@@ -88,7 +88,7 @@ $currentPage = 'profil';  // page courante (lien actif du menu)
                     <?php endforeach; ?> <!-- fin de la boucle -->
                 </div>
                 <?php if (AuthController::peut('dashboard.voir')): ?> <!-- affiché seulement si la condition est vraie -->
-                    <a href="<?php echo BO_URL; ?>" class="btn btn-outline" style="margin-top:16px"><?php echo icon('dashboard', 18); ?> Ouvrir l'administration</a> <!-- lien -->
+                    <a href="<?php echo BO_URL; ?>" class="btn btn-outline btn-suite"><?php echo icon('dashboard', 18); ?> Ouvrir l'administration</a> <!-- lien -->
                 <?php endif; ?> <!-- fin de la condition -->
             </section> <!-- fin de section -->
         </div>
@@ -97,7 +97,7 @@ $currentPage = 'profil';  // page courante (lien actif du menu)
             <section class="panel reveal"> <!-- section « panel » -->
                 <div class="panel-head"><h2>Profil complété</h2></div> <!-- bloc « panel-head » -->
                 <div class="completion"> <!-- bloc « completion » -->
-                    <div class="ring" style="--p: <?php echo $completion; ?>"><?php echo $completion; ?>%</div> <!-- bloc « ring » -->
+                    <div class="ring rempli-<?php echo arrondiA5($completion); ?>"><?php echo $completion; ?>%</div> <!-- bloc « ring » -->
                     <ul> <!-- liste -->
                         <?php foreach ($aFaire as $champ => $texte): ?> <!-- boucle : un passage par élément de $aFaire -->
                             <li class="<?php echo !empty($moi[$champ]) ? 'ok' : ''; ?>"><?php echo icon(!empty($moi[$champ]) ? 'check' : 'plus', 14); ?> <?php echo $texte; ?></li> <!-- élément de liste -->
