@@ -7,9 +7,9 @@ L'ancien code n'est pas perdu : il est dans l'historique Git, au commit `d057221
 ## 1. Où va chaque fichier
 
 ```
-models/                         ← TOUS les modèles (un nom unique par classe)
-controllers/FrontOffice/        ← TOUS les contrôleurs du site public
-controllers/BackOffice/         ← TOUS les contrôleurs de l'administration
+models/<module>/                ← vos modèles (un nom unique par classe)
+controllers/FrontOffice/<module>/ ← vos contrôleurs du site public
+controllers/BackOffice/<module>/  ← vos contrôleurs de l'administration
 views/FrontOffice/<module>/     ← vos pages publiques      (entrée : index.php)
 views/BackOffice/<module>/      ← vos pages d'administration (entrée : index.php)
 assets/<module>/                ← vos css/, js/, img/
@@ -20,9 +20,9 @@ docs/<module>/                  ← votre README
 
 | Votre ancien fichier | Sa nouvelle place |
 |---|---|
-| `FrontOffice/models/X.php` | `models/X.php` |
-| `FrontOffice/controllers/X.php` | `controllers/FrontOffice/X.php` |
-| `BackOffice/controllers/X.php` | `controllers/BackOffice/X.php` |
+| `FrontOffice/models/X.php` | `models/<module>/X.php` |
+| `FrontOffice/controllers/X.php` | `controllers/FrontOffice/<module>/X.php` |
+| `BackOffice/controllers/X.php` | `controllers/BackOffice/<module>/X.php` |
 | `FrontOffice/index.php` et `FrontOffice/views/...` | `views/FrontOffice/<module>/...` |
 | `BackOffice/index.php` et `BackOffice/views/...` | `views/BackOffice/<module>/...` |
 | `FrontOffice/views/assets/...` | `assets/<module>/...` |
@@ -66,6 +66,8 @@ Dans un seul MVC, deux classes ne peuvent pas avoir le même nom. Le premier pro
 
 ## 4. Les étapes (pareilles pour tous)
 
+**Module déjà préparé ?** Si vous avez reçu le zip de votre module, les étapes 1 à 4 et 6 sont automatiques : extraire le zip, puis double-cliquer sur `DOUBLE-CLIQUEZ-ICI.bat`. Il reste à cliquer sur « Create pull request » dans la page qui s'ouvre.
+
 ### Étape 1 : se mettre à jour
 
 Dans **Git Bash**, à la racine du projet :
@@ -102,11 +104,11 @@ Ensuite :
 | Depuis | Pour charger | Écrire |
 |---|---|---|
 | `views/FrontOffice/<module>/index.php` | la configuration | `__DIR__ . '/../../../config/<module>.php'` |
-| `views/FrontOffice/<module>/index.php` | un contrôleur | `__DIR__ . '/../../../controllers/FrontOffice/X.php'` |
-| `views/BackOffice/<module>/index.php` | un contrôleur | `__DIR__ . '/../../../controllers/BackOffice/X.php'` |
-| `controllers/FrontOffice/X.php` | un modèle | `__DIR__ . '/../../models/Y.php'` |
-| `controllers/BackOffice/X.php` | un contrôleur du FrontOffice | `__DIR__ . '/../FrontOffice/Y.php'` |
-| un contrôleur | une vue | `__DIR__ . '/../../views/FrontOffice/<module>/page.php'` |
+| `views/FrontOffice/<module>/index.php` | un contrôleur | `__DIR__ . '/../../../controllers/FrontOffice/<module>/X.php'` |
+| `views/BackOffice/<module>/index.php` | un contrôleur | `__DIR__ . '/../../../controllers/BackOffice/<module>/X.php'` |
+| `controllers/FrontOffice/<module>/X.php` | un modèle | `__DIR__ . '/../../../models/<module>/Y.php'` |
+| `controllers/BackOffice/<module>/X.php` | un contrôleur du FrontOffice | `__DIR__ . '/../../FrontOffice/<module>/Y.php'` |
+| un contrôleur | une vue | `__DIR__ . '/../../../views/FrontOffice/<module>/page.php'` |
 | une vue | une image, un css, un js | `<?php echo ASSETS_URL; ?>css/style.css` |
 
 - `assets/terraq.php` et `assets/terraq_compte.php` sont maintenant dans `config/` : `config.php` les charge déjà, on peut supprimer ces `require`.
@@ -149,13 +151,14 @@ Ces blocs déplacent les fichiers et règlent les noms de fichiers. Il reste ens
 ```bash
 A=gestion_agricole; M=exploitations
 git checkout d057221 -- "$A"
-git mv "$A"/FrontOffice/models/{Exploitation,Parcelle}.php models/
-git mv "$A"/FrontOffice/models/User.php models/UserExploitations.php
-git mv "$A"/FrontOffice/controllers/AuthController.php controllers/FrontOffice/AuthExploitationsController.php
-git mv "$A"/FrontOffice/controllers/DashboardController.php controllers/FrontOffice/DashboardExploitationsController.php
-git mv "$A"/FrontOffice/controllers/{ExploitationController,ParcelleController,ReportsController}.php controllers/FrontOffice/
-git mv "$A"/BackOffice/controllers/DashboardAdminController.php controllers/BackOffice/DashboardExploitationsAdminController.php
-git mv "$A"/BackOffice/controllers/UserController.php controllers/BackOffice/
+mkdir -p models/$M controllers/{FrontOffice,BackOffice}/$M
+git mv "$A"/FrontOffice/models/{Exploitation,Parcelle}.php models/$M/
+git mv "$A"/FrontOffice/models/User.php models/$M/UserExploitations.php
+git mv "$A"/FrontOffice/controllers/AuthController.php controllers/FrontOffice/$M/AuthExploitationsController.php
+git mv "$A"/FrontOffice/controllers/DashboardController.php controllers/FrontOffice/$M/DashboardExploitationsController.php
+git mv "$A"/FrontOffice/controllers/{ExploitationController,ParcelleController,ReportsController}.php controllers/FrontOffice/$M/
+git mv "$A"/BackOffice/controllers/DashboardAdminController.php controllers/BackOffice/$M/DashboardExploitationsAdminController.php
+git mv "$A"/BackOffice/controllers/UserController.php controllers/BackOffice/$M/
 git mv "$A"/FrontOffice/views/assets/* assets/$M/
 git mv "$A"/FrontOffice/views/{auth,dashboard,exploitations,includes,parcelles,reports,layout.php} "$A"/FrontOffice/index.php views/FrontOffice/$M/
 git mv "$A"/BackOffice/views/* "$A"/BackOffice/index.php views/BackOffice/$M/
@@ -175,13 +178,14 @@ find "$A" -type d -empty -delete 2>/dev/null
 ```bash
 A=agriculture_durable; M=pratiques
 git checkout d057221 -- "$A"
-git mv "$A"/FrontOffice/models/{Pratique,PratiqueEntite}.php models/
-git mv "$A"/FrontOffice/models/Exploitation.php models/ExploitationDurable.php
-git mv "$A"/FrontOffice/models/ExploitationEntite.php models/ExploitationDurableEntite.php
-git mv "$A"/FrontOffice/controllers/AuthController.php controllers/FrontOffice/AuthPratiquesController.php
-git mv "$A"/FrontOffice/controllers/ExploitationController.php controllers/FrontOffice/ExploitationDurableController.php
-git mv "$A"/FrontOffice/controllers/PratiqueController.php controllers/FrontOffice/
-git mv "$A"/BackOffice/controllers/DashboardController.php controllers/BackOffice/DashboardPratiquesController.php
+mkdir -p models/$M controllers/{FrontOffice,BackOffice}/$M
+git mv "$A"/FrontOffice/models/{Pratique,PratiqueEntite}.php models/$M/
+git mv "$A"/FrontOffice/models/Exploitation.php models/$M/ExploitationDurable.php
+git mv "$A"/FrontOffice/models/ExploitationEntite.php models/$M/ExploitationDurableEntite.php
+git mv "$A"/FrontOffice/controllers/AuthController.php controllers/FrontOffice/$M/AuthPratiquesController.php
+git mv "$A"/FrontOffice/controllers/ExploitationController.php controllers/FrontOffice/$M/ExploitationDurableController.php
+git mv "$A"/FrontOffice/controllers/PratiqueController.php controllers/FrontOffice/$M/
+git mv "$A"/BackOffice/controllers/DashboardController.php controllers/BackOffice/$M/DashboardPratiquesController.php
 git mv "$A"/FrontOffice/views/assets/* assets/$M/
 git mv "$A"/FrontOffice/views/{exploitations,includes,pratiques,layout.php} "$A"/FrontOffice/index.php views/FrontOffice/$M/
 git mv "$A"/BackOffice/views/* "$A"/BackOffice/index.php views/BackOffice/$M/
@@ -195,17 +199,18 @@ git rm -rqf "$A" views/FrontOffice/$M/.gitkeep views/BackOffice/$M/.gitkeep asse
 find "$A" -type d -empty -delete 2>/dev/null
 ```
 
-À savoir : `spl_autoload_register` cherche les classes dans une liste de dossiers. Mettre les nouveaux : `models/`, `controllers/FrontOffice/`, `controllers/BackOffice/`, `config/pratiques/`.
+À savoir : `spl_autoload_register` cherche les classes dans une liste de dossiers. Mettre les nouveaux : `models/pratiques/`, `controllers/FrontOffice/pratiques/`, `controllers/BackOffice/pratiques/`, `config/pratiques/`.
 
 ### Ahmed Mhadhbi : `recoltes`
 
 ```bash
 A=registre_recoltes; M=recoltes
 git checkout d057221 -- "$A"
-git mv "$A"/FrontOffice/models/Recolte.php models/
-git mv "$A"/FrontOffice/models/Categorie.php models/CategorieRecolte.php
-git mv "$A"/FrontOffice/controllers/{EspaceController,RegistreController}.php controllers/FrontOffice/
-git mv "$A"/BackOffice/controllers/AdministrationController.php controllers/BackOffice/
+mkdir -p models/$M controllers/{FrontOffice,BackOffice}/$M
+git mv "$A"/FrontOffice/models/Recolte.php models/$M/
+git mv "$A"/FrontOffice/models/Categorie.php models/$M/CategorieRecolte.php
+git mv "$A"/FrontOffice/controllers/{EspaceController,RegistreController}.php controllers/FrontOffice/$M/
+git mv "$A"/BackOffice/controllers/AdministrationController.php controllers/BackOffice/$M/
 git mv "$A"/FrontOffice/views/assets/* assets/$M/
 git mv "$A"/FrontOffice/views/{includes,pages,layout.php} "$A"/FrontOffice/index.php views/FrontOffice/$M/
 git mv "$A"/BackOffice/views/* "$A"/BackOffice/index.php views/BackOffice/$M/
@@ -224,10 +229,11 @@ find "$A" -type d -empty -delete 2>/dev/null
 ```bash
 A=location_materiel; M=location
 git checkout d057221 -- "$A"
-git mv "$A"/FrontOffice/models/{Location,Materiel}.php models/
-git mv "$A"/FrontOffice/controllers/{LocationController,MaterielController}.php controllers/FrontOffice/
-git mv "$A"/BackOffice/controllers/DashboardController.php controllers/BackOffice/DashboardLocationController.php
-git mv "$A"/BackOffice/controllers/{LocationAdminController,MaterielAdminController}.php controllers/BackOffice/
+mkdir -p models/$M controllers/{FrontOffice,BackOffice}/$M
+git mv "$A"/FrontOffice/models/{Location,Materiel}.php models/$M/
+git mv "$A"/FrontOffice/controllers/{LocationController,MaterielController}.php controllers/FrontOffice/$M/
+git mv "$A"/BackOffice/controllers/DashboardController.php controllers/BackOffice/$M/DashboardLocationController.php
+git mv "$A"/BackOffice/controllers/{LocationAdminController,MaterielAdminController}.php controllers/BackOffice/$M/
 git mv "$A"/FrontOffice/views/assets/* assets/$M/
 git mv "$A"/FrontOffice/views/{catalogue,layout,louer,mes-locations}.php "$A"/FrontOffice/views/includes "$A"/FrontOffice/index.php views/FrontOffice/$M/
 git mv "$A"/BackOffice/views/* "$A"/BackOffice/index.php views/BackOffice/$M/
@@ -246,14 +252,15 @@ find "$A" -type d -empty -delete 2>/dev/null
 ```bash
 A=produit_et_categorie; M=catalogue
 git checkout d057221 -- "$A"
-git mv "$A"/FrontOffice/models/{Categorie,Produit}.php models/
-git mv "$A"/FrontOffice/models/UserModel.php models/CompteCatalogue.php
-git mv "$A"/FrontOffice/controllers/AuthController.php controllers/FrontOffice/AuthCatalogueController.php
-git mv "$A"/FrontOffice/controllers/{CategorieController,FavorisController,ProduitController}.php controllers/FrontOffice/
-git mv "$A"/BackOffice/controllers/Controller.php controllers/BackOffice/ControllerCatalogue.php
-git mv "$A"/BackOffice/controllers/DashboardController.php controllers/BackOffice/DashboardCatalogueController.php
-git mv "$A"/BackOffice/controllers/SigninController.php controllers/BackOffice/SigninCatalogueController.php
-git mv "$A"/BackOffice/controllers/{CategorieAdminController,ProduitAdminController}.php controllers/BackOffice/
+mkdir -p models/$M controllers/{FrontOffice,BackOffice}/$M
+git mv "$A"/FrontOffice/models/{Categorie,Produit}.php models/$M/
+git mv "$A"/FrontOffice/models/UserModel.php models/$M/CompteCatalogue.php
+git mv "$A"/FrontOffice/controllers/AuthController.php controllers/FrontOffice/$M/AuthCatalogueController.php
+git mv "$A"/FrontOffice/controllers/{CategorieController,FavorisController,ProduitController}.php controllers/FrontOffice/$M/
+git mv "$A"/BackOffice/controllers/Controller.php controllers/BackOffice/$M/ControllerCatalogue.php
+git mv "$A"/BackOffice/controllers/DashboardController.php controllers/BackOffice/$M/DashboardCatalogueController.php
+git mv "$A"/BackOffice/controllers/SigninController.php controllers/BackOffice/$M/SigninCatalogueController.php
+git mv "$A"/BackOffice/controllers/{CategorieAdminController,ProduitAdminController}.php controllers/BackOffice/$M/
 git mv "$A"/FrontOffice/views/assets/* assets/$M/
 git mv "$A"/BackOffice/views/assets/css/admin-style.css assets/$M/css/
 git mv "$A"/BackOffice/views/assets/js/admin.js assets/$M/js/
@@ -274,11 +281,12 @@ find "$A" -type d -empty -delete 2>/dev/null
 ```bash
 A="blog (article-type)"; M=blog
 git checkout d057221 -- "$A"
-git mv "$A"/FrontOffice/models/{Agriculture,Article,Blog,BlogSocial,Profile,TypeArticle}.php models/
-git mv "$A"/FrontOffice/models/User.php models/UserBlog.php
-git mv "$A"/FrontOffice/controllers/AuthController.php controllers/FrontOffice/AuthBlogController.php
-git mv "$A"/FrontOffice/controllers/{BlogController,BlogSocialController,ProfileController,assistant,oauth,workspace}.php controllers/FrontOffice/
-git mv "$A"/BackOffice/controllers/{AgricultureController,BlogAdminController}.php controllers/BackOffice/
+mkdir -p models/$M controllers/{FrontOffice,BackOffice}/$M
+git mv "$A"/FrontOffice/models/{Agriculture,Article,Blog,BlogSocial,Profile,TypeArticle}.php models/$M/
+git mv "$A"/FrontOffice/models/User.php models/$M/UserBlog.php
+git mv "$A"/FrontOffice/controllers/AuthController.php controllers/FrontOffice/$M/AuthBlogController.php
+git mv "$A"/FrontOffice/controllers/{BlogController,BlogSocialController,ProfileController,assistant,oauth,workspace}.php controllers/FrontOffice/$M/
+git mv "$A"/BackOffice/controllers/{AgricultureController,BlogAdminController}.php controllers/BackOffice/$M/
 git mv "$A"/FrontOffice/views/* "$A"/FrontOffice/index.php views/FrontOffice/$M/
 git mv "$A"/BackOffice/views/* "$A"/BackOffice/index.php views/BackOffice/$M/
 mkdir -p config/$M database/$M docs/$M
@@ -291,4 +299,4 @@ git rm -rqf "$A" views/FrontOffice/$M/.gitkeep views/BackOffice/$M/.gitkeep asse
 find "$A" -type d -empty -delete 2>/dev/null
 ```
 
-À savoir : c'est le module le plus différent (pages HTML + API). Le chargement automatique (`config/blog/bootstrap.php`) doit chercher dans `models/`, `controllers/FrontOffice/`, `controllers/BackOffice/` et `config/blog/Core/`. L'ancien `.htaccess` et les adresses `/api/...` sont à adapter au nouveau dossier. Les CSS, JS et images peuvent passer ensuite dans `assets/blog/`.
+À savoir : c'est le module le plus différent (pages HTML + API). Le chargement automatique (`config/blog/bootstrap.php`) doit chercher dans `models/blog/`, `controllers/FrontOffice/blog/`, `controllers/BackOffice/blog/` et `config/blog/Core/`. L'ancien `.htaccess` et les adresses `/api/...` sont à adapter au nouveau dossier. Les CSS, JS et images peuvent passer ensuite dans `assets/blog/`.

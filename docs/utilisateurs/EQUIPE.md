@@ -23,14 +23,14 @@ une fonctionnalité de bout en bout pendant la validation.
 ### 1. Base de données, tableau de bord & journal
 - `database/utilisateurs.sql` (tables `role`, `permission`, `role_permission`, `utilisateur`, `journal_connexion` + données de démo)
 - `config/utilisateurs.php` et `config/config.php` : classe `config` (PDO), fonctions `e()`, `flash()`, `rediriger()`, `ilYa()`
-- `controllers/FrontOffice/JournalController.php`
-- `controllers/BackOffice/DashboardUtilisateursController.php`, `JournalAdminController.php`
+- `controllers/FrontOffice/utilisateurs/JournalController.php`
+- `controllers/BackOffice/utilisateurs/DashboardUtilisateursController.php`, `JournalAdminController.php`
 - Vues : `views/BackOffice/utilisateurs/pages/dashboard.php`, `journal.php`
 - Règle : chaque tentative de connexion est enregistrée (réussie ou non, avec le motif)
 - Intégration : `README.md`, fusion des branches sur `main`
 
 ### 2. Inscription
-- `models/Utilisateur.php` : attributs + getters/setters ; `UtilisateurController::validerUtilisateur()`, `verifierMotDePasse()`
+- `models/utilisateurs/Utilisateur.php` : attributs + getters/setters ; `UtilisateurController::validerUtilisateur()`, `verifierMotDePasse()`
 - `AuthController::inscrire()`
 - Vue : `views/FrontOffice/utilisateurs/inscription.php` (choix Agriculteur / Client, jauge de force)
 - `validation.js` : règles `nom`, `email`, `telephone`, `motdepasse`, `same`, `checked`, jauge de force
@@ -60,15 +60,15 @@ une fonctionnalité de bout en bout pendant la validation.
 ### 6. CRUD des utilisateurs (BackOffice)
 - `UtilisateurController` : `lister()` (filtres + jointure sur `role`), `getUtilisateur()`, `ajouter()`,
   `changerStatut()`, `supprimer()`, `statistiques()`
-- `controllers/BackOffice/UtilisateurAdminController.php`
+- `controllers/BackOffice/utilisateurs/UtilisateurAdminController.php`
 - Vues : `utilisateurs.php`, `utilisateur-voir.php`, `utilisateur-form.php`
 - Règles : toujours un administrateur actif ; on ne se supprime / bloque pas soi-même ;
   un modérateur ne touche pas aux administrateurs
 
 ### 7. Rôles, permissions & contrôle d'accès
-- `models/Role.php`, `controllers/FrontOffice/RoleController.php`
+- `models/utilisateurs/Role.php`, `controllers/FrontOffice/utilisateurs/RoleController.php`
 - `AuthController::peut()`, `exigerConnexion()`, `exigerPermission()`
-- `controllers/BackOffice/ControllerUtilisateurs.php` (contrôle d'accès commun), `RoleAdminController.php`
+- `controllers/BackOffice/utilisateurs/ControllerUtilisateurs.php` (contrôle d'accès commun), `RoleAdminController.php`
 - `config/Securite.php` : jeton CSRF
 - Vues : `roles.php` (cartes + matrice), `role-form.php`, `403.php` (FO et BO), `partials/sidebar.php`
 - Règles : rôle de base non supprimable ; rôle utilisé non supprimable ; accès administration ⇒ « Voir le tableau de bord »

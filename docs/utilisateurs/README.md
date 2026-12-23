@@ -8,9 +8,9 @@
 
 | Couche | Dossier | Fichiers principaux |
 |--------|---------|---------------------|
-| **Modèle** | `models/` | `Utilisateur.php`, `Role.php` |
+| **Modèle** | `models/utilisateurs/` | `Utilisateur.php`, `Role.php` |
 | **Vue** | `views/FrontOffice/utilisateurs/` et `views/BackOffice/utilisateurs/` | FrontOffice : `inscription.php`, `connexion.php`, `profil.php`, `profil-modifier.php`, `mot-de-passe-oublie.php`, `reinitialiser.php` · BackOffice : `pages/` (utilisateurs, rôles, journal, tableau de bord) |
-| **Contrôleur** | `controllers/FrontOffice/` et `controllers/BackOffice/` | `UtilisateurController.php`, `RoleController.php`, `AuthController.php`, `JournalController.php` · `UtilisateurAdminController.php`, `RoleAdminController.php`, `JournalAdminController.php`, `DashboardUtilisateursController.php` |
+| **Contrôleur** | `controllers/FrontOffice/utilisateurs/` et `controllers/BackOffice/utilisateurs/` | `UtilisateurController.php`, `RoleController.php`, `AuthController.php`, `JournalController.php` · `UtilisateurAdminController.php`, `RoleAdminController.php`, `JournalAdminController.php`, `DashboardUtilisateursController.php` |
 
 - Points d'entrée : `views/FrontOffice/utilisateurs/index.php` (FrontOffice) et `views/BackOffice/utilisateurs/index.php` · configuration : `config/utilisateurs.php` et `config/config.php` · sécurité : `config/Securite.php`
 - **Entités liées par jointure** : **Rôle** (1) → **Utilisateur** (N), clé étrangère `utilisateur.idRole` → `role.idRole` (et Rôle ↔ Permission par `role_permission`)
@@ -91,7 +91,7 @@ utilisateur (1) ────< (N) journal_connexion
 | Nouvel identifiant de session à la connexion (`session_regenerate_id`) | `AuthController::connecter()` |
 | Déconnexion après 30 min d'inactivité | `AuthController::verifierSession()` |
 | Détection de vol de session (empreinte du navigateur) | `Securite::empreinte()`, `verifierSession()` |
-| Contrôle d'accès par rôle et permission | `AuthController::peut()`, `exigerPermission()`, `controllers/BackOffice/ControllerUtilisateurs.php` |
+| Contrôle d'accès par rôle et permission | `AuthController::peut()`, `exigerPermission()`, `controllers/BackOffice/utilisateurs/ControllerUtilisateurs.php` |
 | Journal de toutes les connexions (réussies et échouées) | `JournalController` |
 | Lien « mot de passe oublié » : jeton aléatoire, stocké haché, 30 min, usage unique | `AuthController::demanderReinitialisation()` |
 | Upload de photo : vrai type vérifié, 1 Mo max, nom aléatoire | `UtilisateurController::uploadAvatar()` |
@@ -123,9 +123,9 @@ Organisation imposée par l'atelier **« Intégration Template »** (Front Offic
 config/utilisateurs.php            base terraq_utilisateurs, règles de sécurité, photos de profil
 config/Securite.php                CSRF, IP, navigateur, empreinte de session
 database/utilisateurs.sql
-models/                            Utilisateur, Role (attributs + getters/setters + fromArray)
-controllers/FrontOffice/           AuthController, UtilisateurController, RoleController, JournalController
-controllers/BackOffice/            ControllerUtilisateurs (base), SigninUtilisateurs, DashboardUtilisateurs, UtilisateurAdmin, RoleAdmin, JournalAdmin
+models/utilisateurs/                            Utilisateur, Role (attributs + getters/setters + fromArray)
+controllers/FrontOffice/utilisateurs/           AuthController, UtilisateurController, RoleController, JournalController
+controllers/BackOffice/utilisateurs/            ControllerUtilisateurs (base), SigninUtilisateurs, DashboardUtilisateurs, UtilisateurAdmin, RoleAdmin, JournalAdmin
 views/FrontOffice/utilisateurs/
 ├── includes/                      init, head, spinner, navbar, footer, scripts, icons, helpers (avatar, badges)
 └── index, inscription, connexion, profil, profil-modifier, mot-de-passe, mot-de-passe-oublie, reinitialiser...

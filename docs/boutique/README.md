@@ -8,9 +8,9 @@
 
 | Couche | Dossier | Fichiers principaux |
 |--------|---------|---------------------|
-| **Modèle** | `models/` | `ECommerce.php` (commande), `Vente.php`, `ProduitBoutique.php`, `CompteBoutique.php` |
+| **Modèle** | `models/boutique/` | `ECommerce.php` (commande), `Vente.php`, `ProduitBoutique.php`, `CompteBoutique.php` |
 | **Vue** | `views/FrontOffice/boutique/` et `views/BackOffice/boutique/` | FrontOffice : `boutique.php`, `produit.php`, `panier.php`, `commande.php`, `confirmation.php`, `ecommerce.php` (mes commandes), `modifier-commande.php` · BackOffice : `pages/commandes.php`, `pages/commande-form.php`, `pages/ventes.php`, `pages/vente-form.php`, `pages/dashboard.php` |
-| **Contrôleur** | `controllers/FrontOffice/` et `controllers/BackOffice/` | `ECommerceController.php`, `VenteController.php`, `ProduitBoutiqueController.php`, `VendeurController.php`, `AuthBoutiqueController.php` · `CommandeAdminController.php`, `VenteAdminController.php`, `ProduitBoutiqueAdminController.php`, `DashboardBoutiqueController.php` |
+| **Contrôleur** | `controllers/FrontOffice/boutique/` et `controllers/BackOffice/boutique/` | `ECommerceController.php`, `VenteController.php`, `ProduitBoutiqueController.php`, `VendeurController.php`, `AuthBoutiqueController.php` · `CommandeAdminController.php`, `VenteAdminController.php`, `ProduitBoutiqueAdminController.php`, `DashboardBoutiqueController.php` |
 
 - Points d'entrée : `views/FrontOffice/boutique/index.php` (FrontOffice) et `views/BackOffice/boutique/index.php` · configuration : `config/boutique.php` et `config/config.php`
 - **Entités liées par jointure** : **Commande** (1) → **Vente** (N), clé étrangère `vente.idCommande` → `commande.idCommande`
@@ -74,7 +74,7 @@ Ce module de la plateforme TERRAQ gère la **boutique en ligne** : deux entités
 | Session : `use_strict_mode`, cookie `HttpOnly` + `SameSite`, session commune `TERRAQ` | `config/terraq_compte.php` → `terraqDemarrerSession()` |
 | Fixation de session : `session_regenerate_id(true)` à la connexion | `AuthBoutiqueController::login()` |
 | Expiration après 30 min d'inactivité | `config/boutique.php` et `config/config.php` |
-| Contrôle du rôle à **chaque** page de l'administration (erreur 403 sinon) | `controllers/BackOffice/ControllerBoutique.php` |
+| Contrôle du rôle à **chaque** page de l'administration (erreur 403 sinon) | `controllers/BackOffice/boutique/ControllerBoutique.php` |
 | Rôle forcé à `user` à l'inscription (pas d'auto-promotion admin) | `AuthBoutiqueController::register()` |
 | En-têtes `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` | `config/config.php` → `entetesSecurite()` |
 
@@ -102,9 +102,9 @@ Organisation imposée par l'atelier **« Intégration Template »** (Front Offic
 ```
 config/boutique.php                base terraq_market, règles de livraison, lien avec le compte commun
 database/boutique.sql              tables vendeur, produit, commande, vente, users + données de démo
-models/                            ECommerce, Vente, ProduitBoutique, CompteBoutique (attributs + getters/setters + fromArray)
-controllers/FrontOffice/           ECommerceController, VenteController, ProduitBoutiqueController, VendeurController, AuthBoutiqueController
-controllers/BackOffice/            ControllerBoutique (base), SigninBoutique, DashboardBoutique, VenteAdmin, CommandeAdmin, ProduitBoutiqueAdmin
+models/boutique/                            ECommerce, Vente, ProduitBoutique, CompteBoutique (attributs + getters/setters + fromArray)
+controllers/FrontOffice/boutique/           ECommerceController, VenteController, ProduitBoutiqueController, VendeurController, AuthBoutiqueController
+controllers/BackOffice/boutique/            ControllerBoutique (base), SigninBoutique, DashboardBoutique, VenteAdmin, CommandeAdmin, ProduitBoutiqueAdmin
 views/FrontOffice/boutique/
 ├── includes/                      head, navbar (panier + session), footer, scripts, icons, carte-produit
 └── home, boutique, produit, panier, commande, confirmation, ecommerce, meilleures-ventes, mon-espace...

@@ -67,7 +67,7 @@ Rayen Rabie (`rayen20007`), Ala Ben Salah (`elaa46`), Narto7 (`Narto7`).
 | Module | Ce qui a été fait | Auteur | Commits |
 |--------|-------------------|--------|---------|
 | Dépôt | Un seul MVC pour tout le projet (`models/`, `controllers/`, `views/`, `config/`), noms de classes en double réglés, guide pour déposer chaque module | Ala Ben Salah | `cac5d7b`, `ae803ba` |
-| Boutique, Utilisateurs | Rangés dans le MVC unique | Ala Ben Salah | `ae803ba` |
+| Boutique, Utilisateurs | Rangés dans le MVC unique, puis `models/` et `controllers/` rangés par module | Ala Ben Salah | `ae803ba` |
 
 ---
 

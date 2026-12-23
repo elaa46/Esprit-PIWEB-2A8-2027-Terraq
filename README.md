@@ -21,7 +21,7 @@ TERRAQ relie les agriculteurs tunisiens et les clients : gestion des exploitatio
 | Catalogue | `catalogue` | **Catégorie** (1) → **Produit** (N) | `terraq_catalogue` | Rayen Rabie (`rayen20007`) | à déposer |
 | Blog | `blog` | **Type** (1) → **Article** (N) | `terraq` | Narto7 | à déposer |
 
-**Un seul MVC pour tout le projet** : tous les modèles sont dans `models/`, tous les contrôleurs dans `controllers/`, toutes les vues dans `views/`. Chaque membre dépose son module depuis sa branche en suivant [`docs/GUIDE_INTEGRATION.md`](docs/GUIDE_INTEGRATION.md). Les anciennes versions des modules restent dans l'historique Git (commit `d057221`).
+**Un seul MVC pour tout le projet** : les modèles sont dans `models/`, les contrôleurs dans `controllers/`, les vues dans `views/`, et chaque module y a son propre dossier. Chaque membre dépose son module depuis sa branche en suivant [`docs/GUIDE_INTEGRATION.md`](docs/GUIDE_INTEGRATION.md). Les anciennes versions des modules restent dans l'historique Git (commit `d057221`).
 
 Ce que chaque module doit avoir (mails des 16/11, 23/11 et 30/11) :
 - **CRUD** des deux entités liées par une **jointure**, en **FrontOffice** et **BackOffice** ;
@@ -56,10 +56,10 @@ Esprit-PIWEB-2A8-2027-Terraq/
 │   ├── terraq_compte.php          ← COMPTE COMMUN : session TERRAQ, terraqCompte(), terraqExigerRole()
 │   ├── Securite.php               ← jeton CSRF et outils de sécurité du module Utilisateurs
 │   └── boutique.php, utilisateurs.php ← réglages de chaque module (sa base, ses constantes)
-├── models/                        ← M : tous les modèles (un nom unique par classe)
+├── models/<module>/               ← M : modèles de chaque module (un nom unique par classe)
 ├── controllers/
-│   ├── FrontOffice/               ← C : contrôleurs du site public
-│   └── BackOffice/                ← C : contrôleurs de l'administration
+│   ├── FrontOffice/<module>/      ← C : contrôleurs du site public
+│   └── BackOffice/<module>/       ← C : contrôleurs de l'administration
 ├── views/
 │   ├── FrontOffice/<module>/      ← V : pages publiques de chaque module (+ commun/ : 403, déconnexion)
 │   └── BackOffice/<module>/       ← V : pages d'administration (index.php = routeur ?page=...)
