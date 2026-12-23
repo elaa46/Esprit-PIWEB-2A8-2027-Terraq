@@ -27,7 +27,7 @@ $pageTitle = "Accès refusé";                                          // titre
         <span class="eyebrow"><?php echo icon('shield', 16); ?> Erreur 403</span> <!-- élément « eyebrow » -->
         <h1>Accès refusé</h1> <!-- titre principal -->
         <p class="muted">Votre compte n'a pas le rôle nécessaire. L'administration est réservée aux administrateurs.</p> <!-- texte secondaire -->
-        <p style="margin-top:20px"> <!-- paragraphe -->
+        <p class="marge-haut"> <!-- paragraphe -->
             <a href="<?php echo FO_URL; ?>home.php" class="btn btn-primary"><?php echo icon('home', 16); ?> Retour à la boutique</a> <!-- lien -->
             <a href="<?php echo FO_URL; ?>deconnexion.php" class="btn btn-ghost">Changer de compte</a> <!-- lien -->
         </p>

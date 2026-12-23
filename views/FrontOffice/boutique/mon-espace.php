@@ -50,7 +50,7 @@ $pageTitle = "Mon espace";                                            // titre d
             </div>
 
             <!-- commandes du compte -->
-            <div class="auth-card wide reveal" style="margin-top:28px"> <!-- bloc « auth-card » -->
+            <div class="auth-card wide bloc-suivant reveal"> <!-- bloc « auth-card » -->
                 <h2>Mes commandes (<?php echo count($commandes); ?>)</h2> <!-- titre de section -->
                 <?php if (!$commandes): ?> <!-- affiché seulement si la condition est vraie -->
                     <p class="muted">Aucune commande pour le moment. <a href="boutique.php">Découvrir la boutique</a></p> <!-- texte secondaire -->
@@ -61,7 +61,7 @@ $pageTitle = "Mon espace";                                            // titre d
                         <span><?php echo badgeStatut($c['statutCommande']); ?> <strong><?php echo prix($c['total']); ?></strong><?php if ($c['statutCommande'] === 'En attente'): ?> · <a href="modifier-commande.php?ref=<?php echo urlencode($c['reference']); ?>">Modifier</a><?php endif; ?></span> <!-- lien Modifier si encore « En attente » -->
                     </div>
                 <?php endforeach; ?> <!-- fin de la boucle -->
-                <?php if ($commandes): ?><a href="ecommerce.php" class="btn btn-primary" style="margin-top:16px"><?php echo icon('package', 16); ?> Suivre mes commandes</a><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
+                <?php if ($commandes): ?><a href="ecommerce.php" class="btn btn-primary marge-haut"><?php echo icon('package', 16); ?> Suivre mes commandes</a><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
             </div>
         </div>
     </section> <!-- fin de section -->

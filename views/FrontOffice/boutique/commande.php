@@ -19,63 +19,91 @@ if (empty($panier['lignes'])) {
 }
 
 // Valeurs de départ : le compte connecté remplit ce qu'il connaît
-$compte = $ecommerceC->coordonneesDuCompte();                          // [] si le visiteur n'est pas connecté
-$donnees = array_merge([
-    'nomClient' => '', 'emailClient' => $_SESSION['emailClient'] ?? '', 'telephoneClient' => '',
-    'adresseLivraison' => '', 'ville' => '', 'modePaiement' => 'Carte bancaire'
-], $compte);
-$connecte = !empty($compte['emailClient']);                            // compte TERRAQ connecté ?
-$coordonneesCompletes = $connecte && !empty($compte['telephoneClient']); // tout est connu : on affiche un résumé
+$donnees = $ecommerceC->coordonneesDuCompte();                        // nom, e-mail, téléphone, adresse, ville ('' si inconnu)
+$donnees['modePaiement'] = 'Carte bancaire';
+$adresseConnue = $donnees['adresseLivraison'] !== '';                 // reprise de la dernière commande ?
+$emailCompte = $donnees['emailClient'];                               // '' pour un visiteur
+$connecte = $emailCompte !== '';
+if (!$connecte) {
+    $donnees['emailClient'] = $_SESSION['emailClient'] ?? '';         // visiteur : l'e-mail de sa dernière recherche
+}
+$coordonneesCompletes = $connecte && $donnees['telephoneClient'] !== ''; // si oui, le bloc « coordonnées » est replié
 
 // Champs du paiement : jamais pré-remplis avec le numéro de carte, le CVV ou le RIB (sécurité)
-$paiement = ['carteTitulaire' => $donnees['nomClient'], 'carteExpiration' => '',
-             'virementTitulaire' => $donnees['nomClient'], 'd17Numero' => $donnees['telephoneClient']];
-$erreurs = [];  // pas d'erreur au départ
-$erreurGenerale = '';
+$paiement = [
+    'carteTitulaire' => $donnees['nomClient'],
+    'carteExpiration' => '',
+    'virementTitulaire' => $donnees['nomClient'],
+    'd17Numero' => $donnees['telephoneClient']
+];
+$erreurs = [];                                                        // [champ => message]
+$erreurGenerale = '';                                                 // ex : stock insuffisant
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {  // le formulaire a été envoyé
-    if (!AuthBoutiqueController::verifyCsrfToken($_POST['csrf_token'] ?? null)) {   // contrôle CSRF
-        flash('Session expirée, réessayez.', 'error');  // message affiché une seule fois sur la page suivante
-        rediriger('commande.php');  // redirection vers une autre page
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!AuthBoutiqueController::verifyCsrfToken($_POST['csrf_token'] ?? null)) {
+        flash('Session expirée, réessayez.', 'error');
+        rediriger('commande.php');
     }
-    foreach ($donnees as $champ => $v) {  // on relit chaque champ de la commande
+
+    // 1. on lit les champs du formulaire
+    foreach ($donnees as $champ => $valeur) {
         $donnees[$champ] = trim($_POST[$champ] ?? '');
     }
     if ($connecte) {
-        $donnees['emailClient'] = $compte['emailClient'];             // connecté : l'e-mail est celui du compte (lien avec « Mes commandes »)
+        $donnees['emailClient'] = $emailCompte;                       // l'e-mail du compte ne se change pas ici
     }
-    foreach (['carteTitulaire', 'carteExpiration', 'virementTitulaire', 'd17Numero'] as $champ) {
-        $paiement[$champ] = trim($_POST[$champ] ?? '');               // champs réaffichés en cas d'erreur (pas la carte ni le RIB)
+    foreach ($paiement as $champ => $valeur) {
+        $paiement[$champ] = trim($_POST[$champ] ?? '');
     }
 
-    $erreurs = $ecommerceC->validerFormulaire($donnees);              // coordonnées + livraison
-    [$erreursPaiement, $resumePaiement] = $ecommerceC->validerPaiement($donnees['modePaiement'], $_POST); // champs du mode choisi
-    $erreurs = array_merge($erreurs, $erreursPaiement);
+    // 2. on contrôle les coordonnées, puis le paiement
+    $erreurs = $ecommerceC->validerFormulaire($donnees);
+    if (isset($erreurs['nomClient']) || isset($erreurs['telephoneClient'])) {
+        $coordonneesCompletes = false;                                // une erreur dans ce bloc : on l'ouvre
+    }
+    $controle = $ecommerceC->validerPaiement($donnees['modePaiement'], $_POST);
+    foreach ($controle['erreurs'] as $champ => $message) {
+        $erreurs[$champ] = $message;
+    }
 
-    if (empty($erreurs)) {  // aucune erreur : on peut enregistrer
+    // 3. tout est bon : on enregistre la commande
+    if (empty($erreurs)) {
         $commande = new ECommerce(
             $donnees['nomClient'], $donnees['emailClient'], $donnees['telephoneClient'],
             $donnees['adresseLivraison'], $donnees['ville'], $donnees['modePaiement'],
             $panier['sousTotal'], $panier['frais']
         );
-        [$ok, $resultat] = $ecommerceC->passerCommande($commande);
-        if ($ok) {
-            $_SESSION['paiementResume'][$resultat] = $resumePaiement;  // ex : « Visa •••• 4242 » pour la confirmation
-            rediriger('confirmation.php?ref=' . urlencode($resultat));  // redirection vers une autre page
+        $resultat = $ecommerceC->passerCommande($commande);
+        if ($resultat['ok']) {
+            $reference = $resultat['reference'];
+            $_SESSION['paiementResume'][$reference] = $controle['resume']; // ex : Visa •••• 4242
+            rediriger('confirmation.php?ref=' . $reference);
         }
-        $erreurGenerale = $resultat;
-        $panier = $ecommerceC->contenuPanier();  // on relit le panier (stock changé ?)
+        $erreurGenerale = $resultat['message'];
+        $panier = $ecommerceC->contenuPanier();                       // le stock a peut-être changé
     }
-    $coordonneesCompletes = $coordonneesCompletes && !array_intersect_key($erreurs, array_flip(['nomClient', 'telephoneClient'])); // erreur : on ouvre
 }
 
-// affiche l'erreur sous un champ
-function erreur($champ, $erreurs)
+// Affiche l'erreur sous un champ ; s'il n'y en a pas, affiche le texte d'aide (facultatif)
+function erreur($champ, $erreurs, $aide = '')
 {
     if (isset($erreurs[$champ])) {
         return '<p class="field-error" id="err-' . $champ . '">' . icon('x', 14) . e($erreurs[$champ]) . '</p>';
     }
+    if ($aide !== '') {
+        return '<p class="helper">' . $aide . '</p>';
+    }
     return '';
+}
+
+// Textes d'aide qui dépendent du client
+$aideEmail = 'Pour suivre votre commande.';
+if ($connecte) {
+    $aideEmail = 'E-mail de votre compte : vos commandes y sont rattachées.';
+}
+$aideAdresse = '';
+if ($adresseConnue) {
+    $aideAdresse = 'Reprise de votre dernière commande.';
 }
 
 // Texte et icône de chaque mode de paiement (affichés dans les tuiles)
@@ -85,7 +113,11 @@ $modes = [
     'Virement bancaire'       => ['icone' => 'bank',  'texte' => 'Depuis votre banque'],
     'Paiement à la livraison' => ['icone' => 'cash',  'texte' => 'En espèces'],
 ];
-$mode = $donnees['modePaiement'];  // mode actuellement choisi
+$mode = $donnees['modePaiement'];                                      // mode sélectionné
+$texteBouton = 'Confirmer la commande';
+if ($mode === 'Carte bancaire' || $mode === 'D17 / e-Dinar') {        // paiement immédiat
+    $texteBouton = 'Payer ' . prix($panier['total']);
+}
 $pageTitle = "Finaliser ma commande";  // titre de l'onglet
 ?>
 <!DOCTYPE html>
@@ -149,12 +181,12 @@ $pageTitle = "Finaliser ma commande";  // titre de l'onglet
                         <div class="form-group <?php echo isset($erreurs['emailClient']) ? 'has-error' : ''; ?>">
                             <label for="emailClient">E-mail</label>
                             <input type="email" id="emailClient" name="emailClient" value="<?php echo e($donnees['emailClient']); ?>" autocomplete="email" placeholder="vous@exemple.tn" data-rules="required|email" <?php echo $connecte ? 'readonly' : ''; ?>> <!-- connecté : e-mail du compte, non modifiable -->
-                            <?php echo erreur('emailClient', $erreurs) ?: '<p class="helper">' . ($connecte ? 'E-mail de votre compte : vos commandes y sont rattachées.' : 'Pour suivre votre commande.') . '</p>'; ?>
+                            <?php echo erreur('emailClient', $erreurs, $aideEmail); ?>
                         </div>
                         <div class="form-group <?php echo isset($erreurs['telephoneClient']) ? 'has-error' : ''; ?>">
                             <label for="telephoneClient">Téléphone</label>
                             <input type="tel" id="telephoneClient" name="telephoneClient" value="<?php echo e($donnees['telephoneClient']); ?>" autocomplete="tel" placeholder="20 123 456" inputmode="numeric" data-rules="required|phone">
-                            <?php echo erreur('telephoneClient', $erreurs) ?: '<p class="helper">Le livreur vous appelle avant de passer.</p>'; ?>
+                            <?php echo erreur('telephoneClient', $erreurs, 'Le livreur vous appelle avant de passer.'); ?>
                         </div>
                     </div>
                 </details>
@@ -167,7 +199,7 @@ $pageTitle = "Finaliser ma commande";  // titre de l'onglet
                     <div class="form-group <?php echo isset($erreurs['adresseLivraison']) ? 'has-error' : ''; ?>">
                         <label for="adresseLivraison">Adresse</label>
                         <input type="text" id="adresseLivraison" name="adresseLivraison" value="<?php echo e($donnees['adresseLivraison']); ?>" autocomplete="street-address" placeholder="N°, rue, quartier" data-rules="required|min:5">
-                        <?php echo erreur('adresseLivraison', $erreurs) ?: (!empty($compte['adresseLivraison']) ? '<p class="helper">Reprise de votre dernière commande.</p>' : ''); ?>
+                        <?php echo erreur('adresseLivraison', $erreurs, $aideAdresse); ?>
                     </div>
                     <div class="form-group <?php echo isset($erreurs['ville']) ? 'has-error' : ''; ?>">
                         <label for="ville">Ville</label>
@@ -209,8 +241,8 @@ $pageTitle = "Finaliser ma commande";  // titre de l'onglet
                             <div class="cv-top"><span class="cv-chip"></span><span class="cv-brand" data-cv-brand>Carte</span></div>
                             <div class="cv-number" data-cv-number>•••• •••• •••• ••••</div>
                             <div class="cv-bottom">
-                                <span><small>Titulaire</small><b data-cv-name><?php echo e($paiement['carteTitulaire'] ?: 'VOTRE NOM'); ?></b></span>
-                                <span><small>Expire</small><b data-cv-exp><?php echo e($paiement['carteExpiration'] ?: 'MM/AA'); ?></b></span>
+                                <span><small>Titulaire</small><b data-cv-name>VOTRE NOM</b></span>
+                                <span><small>Expire</small><b data-cv-exp>MM/AA</b></span>
                             </div>
                         </div>
                         <div class="card-fields">
@@ -233,7 +265,7 @@ $pageTitle = "Finaliser ma commande";  // titre de l'onglet
                                 <div class="form-group <?php echo isset($erreurs['carteCvv']) ? 'has-error' : ''; ?>">
                                     <label for="carteCvv">Code CVV</label>
                                     <input type="password" id="carteCvv" name="carteCvv" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="123" data-rules="required|cvv">
-                                    <?php echo erreur('carteCvv', $erreurs) ?: '<p class="helper">3 chiffres au dos.</p>'; ?>
+                                    <?php echo erreur('carteCvv', $erreurs, '3 chiffres au dos.'); ?>
                                 </div>
                             </div>
                         </div>
@@ -287,7 +319,7 @@ $pageTitle = "Finaliser ma commande";  // titre de l'onglet
                         <div class="form-group <?php echo isset($erreurs['virementRib']) ? 'has-error' : ''; ?>">
                             <label for="virementRib">Votre RIB (20 chiffres)</label>
                             <input type="text" id="virementRib" name="virementRib" inputmode="numeric" maxlength="26" placeholder="Ex : 08 006 0123456789012 34" data-rules="required|rib">
-                            <?php echo erreur('virementRib', $erreurs) ?: '<p class="helper">Pour reconnaître votre virement. Il n\'est pas enregistré.</p>'; ?>
+                            <?php echo erreur('virementRib', $erreurs, "Pour reconnaître votre virement. Il n'est pas enregistré."); ?>
                         </div>
                     </div>
                 </fieldset>
@@ -311,12 +343,12 @@ $pageTitle = "Finaliser ma commande";  // titre de l'onglet
                     <strong><?php echo prix($l['totalLigne']); ?></strong>
                 </div>
             <?php endforeach; ?>
-            <div class="summary-line" style="margin-top:10px"><span>Sous-total</span><strong><?php echo prix($panier['sousTotal']); ?></strong></div>
+            <div class="summary-line marge-haut-petite"><span>Sous-total</span><strong><?php echo prix($panier['sousTotal']); ?></strong></div>
             <div class="summary-line"><span>Livraison</span><strong><?php echo $panier['frais'] ? prix($panier['frais']) : 'Gratuite'; ?></strong></div>
             <div class="summary-line summary-total"><span>Total</span><strong><?php echo prix($panier['total']); ?></strong></div>
             <!-- le texte du bouton suit le mode choisi (paiement.js) -->
-            <button type="submit" class="btn btn-primary btn-block pay-submit" data-total="<?php echo e(prix($panier['total'])); ?>"><?php echo icon('lock', 18); ?> <span data-submit-label><?php echo in_array($mode, ['Carte bancaire', 'D17 / e-Dinar'], true) ? 'Payer ' . prix($panier['total']) : 'Confirmer la commande'; ?></span></button>
-            <a href="panier.php" class="btn btn-ghost btn-block" style="margin-top:10px">Modifier le panier</a>
+            <button type="submit" class="btn btn-primary btn-block pay-submit" data-total="<?php echo e(prix($panier['total'])); ?>"><?php echo icon('lock', 18); ?> <span data-submit-label><?php echo $texteBouton; ?></span></button>
+            <a href="panier.php" class="btn btn-ghost btn-block marge-haut-petite">Modifier le panier</a>
         </aside>
     </form>
 

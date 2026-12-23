@@ -30,7 +30,7 @@ $joursFr = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];         // noms co
             <?php foreach ($parJour as $j): ?> <!-- boucle : un passage par élément de $parJour -->
                 <div class="col"> <!-- bloc « col » -->
                     <span class="val"><?php echo $j['chiffre'] > 0 ? round($j['chiffre']) : ''; ?></span> <!-- élément « val » -->
-                    <span class="bar" style="height: <?php echo max(2, round($j['chiffre'] / $maxJour * 100)); ?>%" title="<?php echo prix($j['chiffre']); ?>"></span> <!-- élément « bar » -->
+                    <span class="bar hauteur-<?php echo pourcentage($j['chiffre'], $maxJour); ?>" title="<?php echo prix($j['chiffre']); ?>"></span> <!-- élément « bar » -->
                 </div>
             <?php endforeach; ?> <!-- fin de la boucle -->
         </div>
@@ -48,7 +48,7 @@ $joursFr = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];         // noms co
         <?php foreach ($parCategorie as $c): ?> <!-- boucle : un passage par élément de $parCategorie -->
             <div class="hbar"> <!-- bloc « hbar » -->
                 <div class="hbar-top"><span><?php echo e($c['categorie']); ?></span><strong><?php echo prix($c['chiffre']); ?></strong></div> <!-- bloc « hbar-top » -->
-                <div class="hbar-track"><span style="width: <?php echo round($c['chiffre'] / $maxCat * 100); ?>%"></span></div> <!-- bloc « hbar-track » -->
+                <div class="hbar-track"><span class="largeur-<?php echo pourcentage($c['chiffre'], $maxCat); ?>"></span></div> <!-- bloc « hbar-track » -->
             </div>
         <?php endforeach; ?> <!-- fin de la boucle -->
     </section> <!-- fin de section -->

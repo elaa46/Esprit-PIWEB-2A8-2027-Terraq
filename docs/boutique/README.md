@@ -36,9 +36,12 @@ Ce module de la plateforme TERRAQ gère la **boutique en ligne** : deux entités
 ## Features
 
 **FrontOffice** (`views/FrontOffice/boutique/`)
-- `home.php` : accueil ; `boutique.php` : offres (recherche, tri, bio) ; `produit.php` : fiche produit
+- `home.php` : accueil ; `boutique.php` : offres (recherche, tri, bio, prix maximum) ; `produit.php` : fiche produit
 - `panier.php` : panier en session (ajout en AJAX, quantités) ; `commande.php` → `confirmation.php`
 - `ecommerce.php` : *Mes commandes* (frise de statut, annulation, modification) ; `modifier-commande.php` : le client modifie la livraison et le paiement d'une commande **En attente** ; `meilleures-ventes.php` : podium et top 10
+- `favoris.php` : les produits marqués d'un cœur (gardés en session) ; fiche produit : bloc **Vus récemment** (4 derniers)
+- **Commander à nouveau** (*Mes commandes*) : remet les produits d'une ancienne commande dans le panier, si le stock le permet
+- **Imprimer le reçu** (`confirmation.php`) : mise en page dans `@media print` de `style.css`
 - `inscription.php`, `connexion.php`, `mon-espace.php` (commandes du compte), `deconnexion.php`, `403.php`
 
 **BackOffice** (`views/BackOffice/boutique/index.php?page=...`, réservé au rôle `admin`)
@@ -85,8 +88,9 @@ Ce module de la plateforme TERRAQ gère la **boutique en ligne** : deux entités
 ## Tech Stack
 
 ### Frontend
+- Le CSS est **séparé du code** : aucun `style="..."` ni `<style>` dans les pages, tout est dans `assets/boutique/css/`
 - HTML5, CSS3 (variables, Flexbox, Grid, animations `@keyframes`, `prefers-reduced-motion`)
-- JavaScript (sans framework) : contrôle de saisie `data-rules`, animations au défilement, AJAX (`fetch`)
+- JavaScript (sans framework) : contrôle de saisie `data-rules`, animations au défilement, AJAX avec `XMLHttpRequest` (atelier 6)
 - Polices Google Fonts : Plus Jakarta Sans + DM Sans
 
 ### Backend
@@ -106,8 +110,8 @@ models/boutique/                            ECommerce, Vente, ProduitBoutique, C
 controllers/FrontOffice/boutique/           ECommerceController, VenteController, ProduitBoutiqueController, VendeurController, AuthBoutiqueController
 controllers/BackOffice/boutique/            ControllerBoutique (base), SigninBoutique, DashboardBoutique, VenteAdmin, CommandeAdmin, ProduitBoutiqueAdmin
 views/FrontOffice/boutique/
-├── includes/                      head, navbar (panier + session), footer, scripts, icons, carte-produit
-└── home, boutique, produit, panier, commande, confirmation, ecommerce, meilleures-ventes, mon-espace...
+├── includes/                      head, navbar (panier + session), footer, scripts, icons, carte-produit, bouton-favori
+└── home, boutique, produit, panier, favoris, commande, confirmation, ecommerce, meilleures-ventes, mon-espace...
 views/BackOffice/boutique/
 ├── index.php                      point d'entrée unique : ?page=...
 ├── routes.php, helpers.php        page => [Contrôleur, méthode] ; isActive(), url(), erreurChamp()

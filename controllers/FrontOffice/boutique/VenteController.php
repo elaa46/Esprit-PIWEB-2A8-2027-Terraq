@@ -60,27 +60,52 @@ class VenteController
     }
 
     // Produit avec son prix, son stock et son vendeur (pour créer une vente)
-    private function getProduit($idProduit)
+    public function getProduit($idProduit)
     {
-        $req = config::getConnexion()->prepare("SELECT * FROM produit WHERE idProduit = :id");  // requête préparée : les valeurs sont envoyées à part (anti injection SQL)
-        $req->execute(['id' => $idProduit]);  // on exécute la requête avec ses valeurs
-        return $req->fetch();  // on récupère une ligne (ou false)
+        $req = config::getConnexion()->prepare("SELECT * FROM produit WHERE idProduit = :id");
+        $req->execute(['id' => $idProduit]);
+        return $req->fetch();                                         // le produit, ou false
+    }
+
+    // La commande existe-t-elle, et n'est-elle pas annulée ?
+    public function commandeOuverte($idCommande)
+    {
+        $req = config::getConnexion()->prepare("SELECT COUNT(*) FROM commande WHERE idCommande = :id AND statutCommande <> 'Annulée'");
+        $req->execute(['id' => $idCommande]);
+        return $req->fetchColumn() > 0;
+    }
+
+    // Ajoute (ou enlève, si le nombre est négatif) des unités au stock d'un produit
+    private function changerStock($idProduit, $nombre)
+    {
+        $req = config::getConnexion()->prepare("UPDATE produit SET stock = stock + :n WHERE idProduit = :p");
+        $req->execute(['n' => $nombre, 'p' => $idProduit]);
+    }
+
+    // Recalcule le total de la commande après un changement sur ses ventes
+    private function mettreAJourCommande($idCommande)
+    {
+        $ecommerceC = new ECommerceController();
+        $ecommerceC->recalculerTotaux($idCommande);
     }
 
     // Listes pour les menus déroulants du formulaire
     public function commandesModifiables()
     {
-        return config::getConnexion()->query(
-            "SELECT idCommande, reference, nomClient FROM commande WHERE statutCommande <> 'Annulée' ORDER BY idCommande DESC"
-        )->fetchAll();                                                // on ne peut pas ajouter une vente à une commande annulée
+        $req = config::getConnexion()->query(
+            "SELECT idCommande, reference, nomClient FROM commande
+             WHERE statutCommande <> 'Annulée' ORDER BY idCommande DESC"
+        );
+        return $req->fetchAll();
     }
 
     public function produitsVendables()
     {
-        return config::getConnexion()->query(
+        $req = config::getConnexion()->query(
             "SELECT p.idProduit, p.nom, p.prix, p.unite, p.stock, v.ferme FROM produit p
              JOIN vendeur v ON v.idVendeur = p.idVendeur WHERE p.actif = 1 ORDER BY p.nom"
-        )->fetchAll();                                                // seulement les offres publiées
+        );
+        return $req->fetchAll();
     }
 
     // ================= CONTRÔLE DE SAISIE (PHP) =================
@@ -94,9 +119,9 @@ class VenteController
         if ($idProduit <= 0) {                                        // produit obligatoire
             $erreurs['idProduit'] = "Choisissez un produit.";  // message d'erreur du champ « idProduit »
         }
-        if (!ctype_digit((string) $quantite) || (int) $quantite < 1) { // quantité entière >= 1
+        if (!ctype_digit($quantite) || $quantite < 1) { // quantité entière >= 1
             $erreurs['quantite'] = "La quantité doit être un nombre entier supérieur à 0.";  // message d'erreur du champ « quantite »
-        } elseif ((int) $quantite > $stockDisponible && $statut !== 'Annulée') { // règle métier : pas plus que le stock
+        } elseif ($quantite > $stockDisponible && $statut !== 'Annulée') { // règle métier : pas plus que le stock
             $erreurs['quantite'] = "Stock insuffisant : " . $stockDisponible . " disponible(s).";  // message d'erreur du champ « quantite »
         }
         if (!in_array($statut, self::statuts(), true)) {              // statut dans la liste
@@ -109,85 +134,105 @@ class VenteController
     // Ajoute une vente à une commande : prix et vendeur viennent du produit, le stock baisse
     public function ajouterVente($idCommande, $idProduit, $quantite, $statut)
     {
-        $produit = $this->getProduit($idProduit);                     // produit choisi
-        $vente = new Vente($idCommande, $idProduit, $produit['idVendeur'], (int) $quantite, $produit['prix'], $statut); // objet du modèle
+        $produit = $this->getProduit($idProduit);                     // prix et vendeur viennent de la base
+        $vente = new Vente($idCommande, $idProduit, $produit['idVendeur'], $quantite, $produit['prix'], $statut);
+
         $db = config::getConnexion();
-        $db->beginTransaction();                                      // vente + stock + totaux ensemble
-        $db->prepare(
+        $db->beginTransaction();                                      // vente + stock + totaux : tout ou rien
+        $req = $db->prepare(
             "INSERT INTO vente (idCommande, idProduit, idVendeur, quantite, prixUnitaire, montant, statutVente)
              VALUES (:c, :p, :v, :q, :pu, :m, :s)"
-        )->execute([
-            'c' => $vente->getIdCommande(), 'p' => $vente->getIdProduit(), 'v' => $vente->getIdVendeur(),
-            'q' => $vente->getQuantite(), 'pu' => $vente->getPrixUnitaire(), 'm' => $vente->getMontant(),
+        );
+        $req->execute([
+            'c' => $vente->getIdCommande(),
+            'p' => $vente->getIdProduit(),
+            'v' => $vente->getIdVendeur(),
+            'q' => $vente->getQuantite(),
+            'pu' => $vente->getPrixUnitaire(),
+            'm' => $vente->getMontant(),
             's' => $vente->getStatutVente()
         ]);
-        if ($statut !== 'Annulée') {                                  // une vente valide sort du stock
-            $db->prepare("UPDATE produit SET stock = stock - :q WHERE idProduit = :p")
-               ->execute(['q' => $vente->getQuantite(), 'p' => $idProduit]);  // on exécute la requête avec ses valeurs
+        if ($statut !== 'Annulée') {                                  // le stock baisse
+            $this->changerStock($idProduit, -$quantite);
         }
-        (new ECommerceController())->recalculerTotaux($idCommande);   // la commande suit (sous-total, frais, total)
-        $db->commit();  // on valide la transaction
+        $this->mettreAJourCommande($idCommande);
+        $db->commit();
     }
 
     // ================= UPDATE =================
     // Modifie la quantité et le statut ; le stock est corrigé de la différence
     public function modifierVente($idVente, $quantite, $statut)
     {
-        $ancienne = $this->getVente($idVente);                        // vente avant modification
-        $db = config::getConnexion();
-        $db->beginTransaction();  // début de transaction : tout réussit ou rien n'est enregistré
+        $ancienne = $this->getVente($idVente);
 
-        $avant = $ancienne['statutVente'] === 'Annulée' ? 0 : (int) $ancienne['quantite']; // quantité qui était sortie du stock
-        $apres = $statut === 'Annulée' ? 0 : (int) $quantite;         // quantité qui sort maintenant
-        $db->prepare("UPDATE produit SET stock = stock + :diff WHERE idProduit = :p")
-           ->execute(['diff' => $avant - $apres, 'p' => $ancienne['idProduit']]); // on rend ou on retire la différence
+        // Combien d'unités la vente prenait au stock avant, et combien elle en prend maintenant ?
+        // (une vente annulée n'en prend aucune)
+        $avant = (int) $ancienne['quantite'];
+        if ($ancienne['statutVente'] === 'Annulée') {
+            $avant = 0;
+        }
+        $apres = $quantite;
+        if ($statut === 'Annulée') {
+            $apres = 0;
+        }
 
-        $vente = Vente::fromArray($ancienne);                         // objet à partir de la ligne
-        $vente->setQuantite((int) $quantite);                         // le montant se recalcule dans le setter
+        $vente = Vente::fromArray($ancienne);                         // ligne SQL -> objet
+        $vente->setQuantite($quantite);                               // le montant est recalculé par le modèle
         $vente->setStatutVente($statut);
-        $db->prepare("UPDATE vente SET quantite = :q, montant = :m, statutVente = :s WHERE idVente = :id")
-           ->execute(['q' => $vente->getQuantite(), 'm' => $vente->getMontant(), 's' => $vente->getStatutVente(), 'id' => $idVente]);  // on exécute la requête avec ses valeurs
 
-        (new ECommerceController())->recalculerTotaux($ancienne['idCommande']); // totaux de la commande à jour
-        $db->commit();  // on valide la transaction
+        $db = config::getConnexion();
+        $db->beginTransaction();
+        $this->changerStock($ancienne['idProduit'], $avant - $apres); // ex : 5 avant, 3 après : on rend 2 au stock
+        $req = $db->prepare("UPDATE vente SET quantite = :q, montant = :m, statutVente = :s WHERE idVente = :id");
+        $req->execute([
+            'q' => $vente->getQuantite(),
+            'm' => $vente->getMontant(),
+            's' => $vente->getStatutVente(),
+            'id' => $idVente
+        ]);
+        $this->mettreAJourCommande($ancienne['idCommande']);
+        $db->commit();
     }
 
     // Changement rapide du statut depuis la liste
     public function changerStatutVente($idVente, $statut)
     {
-        $vente = $this->getVente($idVente);
-        if (!$vente || !in_array($statut, self::statuts(), true) || $vente['statutVente'] === 'Annulée') { // règle : annulée = définitif
-            return false;  // échec
+        if (!in_array($statut, self::statuts())) {                    // statut inconnu
+            return false;
         }
-        $this->modifierVente($idVente, $vente['quantite'], $statut);  // même logique de stock que la modification
-        return true;  // réussite
+        $vente = $this->getVente($idVente);
+        if (!$vente || $vente['statutVente'] === 'Annulée') {         // introuvable, ou annulée donc figée
+            return false;
+        }
+        $this->modifierVente($idVente, (int) $vente['quantite'], $statut);
+        return true;
     }
 
     // ================= DELETE =================
     public function supprimerVente($idVente)
     {
         $vente = $this->getVente($idVente);
-        if (!$vente) {  // rien trouvé ?
-            return false;  // échec
+        if (!$vente) {
+            return false;
         }
         $db = config::getConnexion();
-        $db->beginTransaction();  // début de transaction : tout réussit ou rien n'est enregistré
-        if ($vente['statutVente'] !== 'Annulée') {                    // si la vente comptait, on rend le stock
-            $db->prepare("UPDATE produit SET stock = stock + :q WHERE idProduit = :p")
-               ->execute(['q' => $vente['quantite'], 'p' => $vente['idProduit']]);  // on exécute la requête avec ses valeurs
+        $db->beginTransaction();
+        if ($vente['statutVente'] !== 'Annulée') {                    // on rend les produits au stock
+            $this->changerStock($vente['idProduit'], $vente['quantite']);
         }
-        $db->prepare("DELETE FROM vente WHERE idVente = :id")->execute(['id' => $idVente]); // suppression
-        (new ECommerceController())->recalculerTotaux($vente['idCommande']); // la commande suit
-        $db->commit();  // on valide la transaction
-        return true;  // réussite
+        $req = $db->prepare("DELETE FROM vente WHERE idVente = :id");
+        $req->execute(['id' => $idVente]);
+        $this->mettreAJourCommande($vente['idCommande']);
+        $db->commit();
+        return true;
     }
 
     // ================= CLASSEMENTS ET STATISTIQUES =================
 
     // Règle métier avancée : classement des produits les plus vendus
-    public function meilleuresVentes($limite = 10)
+    public function meilleuresVentes($limite)
     {
-        return config::getConnexion()->query(
+        $req = config::getConnexion()->query(
             "SELECT p.idProduit, p.nom, p.image, p.prix, p.unite, p.categorie, p.stock, p.bio, vd.ferme,
                     SUM(ve.quantite) AS totalVendu, SUM(ve.montant) AS chiffre
              FROM vente ve
@@ -195,60 +240,63 @@ class VenteController
              JOIN vendeur vd ON vd.idVendeur = p.idVendeur
              WHERE ve.statutVente <> 'Annulée' AND p.actif = 1
              GROUP BY p.idProduit ORDER BY totalVendu DESC, chiffre DESC LIMIT " . (int) $limite
-        )->fetchAll();                                                // GROUP BY : une ligne par produit
+        );
+        return $req->fetchAll();
     }
 
-    public function meilleursVendeurs($limite = 3)
+    public function meilleursVendeurs()
     {
-        return config::getConnexion()->query(
+        $req = config::getConnexion()->query(
             "SELECT vd.ferme, vd.ville, vd.nom, SUM(ve.montant) AS chiffre, COUNT(DISTINCT ve.idCommande) AS commandes
              FROM vente ve JOIN vendeur vd ON vd.idVendeur = ve.idVendeur
              WHERE ve.statutVente <> 'Annulée'
-             GROUP BY vd.idVendeur ORDER BY chiffre DESC LIMIT " . (int) $limite
-        )->fetchAll();                                                // podium des fermes
+             GROUP BY vd.idVendeur ORDER BY chiffre DESC LIMIT 3"
+        );
+        return $req->fetchAll();
     }
 
     public function statistiquesVentes()
     {
-        $db = config::getConnexion();
         return [
-            'nbVentes'   => $db->query("SELECT COUNT(*) FROM vente WHERE statutVente <> 'Annulée'")->fetchColumn(),         // ventes valides
-            'articles'   => $db->query("SELECT COALESCE(SUM(quantite),0) FROM vente WHERE statutVente <> 'Annulée'")->fetchColumn(), // articles vendus
-            'aTraiter'   => $db->query("SELECT COUNT(*) FROM vente WHERE statutVente = 'En attente'")->fetchColumn(),          // en attente
-            'nbVendeurs' => $db->query("SELECT COUNT(*) FROM vendeur")->fetchColumn(),                                       // fermes
-            'nbProduits' => $db->query("SELECT COUNT(*) FROM produit WHERE actif = 1")->fetchColumn(),                       // offres publiées
-            'ruptures'   => $db->query("SELECT COUNT(*) FROM produit WHERE actif = 1 AND stock = 0")->fetchColumn(),         // ruptures
+            'nbVentes' => $this->lireNombre("SELECT COUNT(*) FROM vente WHERE statutVente <> 'Annulée'"),
+            'articles' => $this->lireNombre("SELECT SUM(quantite) FROM vente WHERE statutVente <> 'Annulée'"),
+            'aTraiter' => $this->lireNombre("SELECT COUNT(*) FROM vente WHERE statutVente = 'En attente'"),
+            'nbVendeurs' => $this->lireNombre("SELECT COUNT(*) FROM vendeur"),
+            'ruptures' => $this->lireNombre("SELECT COUNT(*) FROM produit WHERE actif = 1 AND stock = 0")
         ];
     }
 
+    // Exécute une requête qui renvoie un seul nombre (COUNT ou SUM) ; vide = 0
+    private function lireNombre($sql)
+    {
+        $req = config::getConnexion()->query($sql);
+        return (int) $req->fetchColumn();
+    }
+
     // Chiffre d'affaires des N derniers jours (graphique du tableau de bord)
-    public function ventesParJour($jours = 7)
+    public function ventesParJour()
     {
         $req = config::getConnexion()->prepare(
-            "SELECT DATE(dateVente) AS jour, SUM(montant) AS chiffre
-             FROM vente WHERE statutVente <> 'Annulée' AND dateVente >= DATE_SUB(CURDATE(), INTERVAL :j DAY)
-             GROUP BY DATE(dateVente)"
+            "SELECT SUM(montant) FROM vente WHERE statutVente <> 'Annulée' AND DATE(dateVente) = :jour"
         );
-        $req->bindValue('j', $jours - 1, PDO::PARAM_INT);             // bindValue + PARAM_INT : un vrai nombre
-        $req->execute();  // on exécute la requête avec ses valeurs
-        $parJour = $req->fetchAll(PDO::FETCH_KEY_PAIR);               // [date => chiffre]
-
-        $resultat = [];  // tableau vide au départ
-        for ($i = $jours - 1; $i >= 0; $i--) {                        // chaque jour, même sans vente (0)
-            $date = date('Y-m-d', strtotime("-$i day"));
-            $resultat[] = ['jour' => $date, 'chiffre' => (float) ($parJour[$date] ?? 0)];
+        $resultat = [];
+        for ($i = 6; $i >= 0; $i--) {                                 // de il y a 6 jours jusqu'à aujourd'hui
+            $jour = date('Y-m-d', strtotime("-$i day"));
+            $req->execute(['jour' => $jour]);
+            $resultat[] = ['jour' => $jour, 'chiffre' => (float) $req->fetchColumn()]; // jour sans vente : 0
         }
         return $resultat;
     }
 
     public function chiffreParCategorie()
     {
-        return config::getConnexion()->query(
+        $req = config::getConnexion()->query(
             "SELECT p.categorie, SUM(ve.montant) AS chiffre
              FROM vente ve JOIN produit p ON p.idProduit = ve.idProduit
              WHERE ve.statutVente <> 'Annulée'
              GROUP BY p.categorie ORDER BY chiffre DESC"
-        )->fetchAll();                                                // barres horizontales du tableau de bord
+        );
+        return $req->fetchAll();
     }
 }
 

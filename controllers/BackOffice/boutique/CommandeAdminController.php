@@ -82,8 +82,11 @@ class CommandeAdminController extends ControllerBoutique
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {  // le formulaire a été envoyé
             $this->exigerPost('commandes');
             $saisie = $this->lireFormulaire();
-            $saisie['statutCommande'] = $commande['statutCommande'];  // le statut a son propre bouton (règles de stock)
-            $commande = array_merge($commande, $saisie);
+            foreach ($saisie as $champ => $valeur) {                  // on remplace les anciennes valeurs par la saisie
+                if ($champ !== 'statutCommande') {                    // sauf le statut : il a son propre formulaire
+                    $commande[$champ] = $valeur;
+                }
+            }
             $erreurs = $this->valider($commande);
             if (!$erreurs) {  // rien trouvé ?
                 $objet = $this->objet($commande);
@@ -101,10 +104,22 @@ class CommandeAdminController extends ControllerBoutique
     public function statut()
     {
         $this->exigerPost('commandes');
-        $id = (int) ($_POST['idCommande'] ?? 0);  // on lit un nombre entier envoyé par le formulaire
-        $ok = $this->ecommerceC->changerStatut($id, $_POST['statut'] ?? ''); // ventes + stock mis à jour
-        $retour = ($_POST['depuis'] ?? '') === 'detail' ? ['commande-voir', ['id' => $id]] : ['commandes', []]; // on revient d'où on vient
-        $this->retour($retour[0], $ok ? "Statut de la commande mis à jour." : "Cette commande ne peut plus changer de statut.", $ok ? 'success' : 'error', $retour[1]);  // retour vers une autre page avec un message
+        $id = (int) ($_POST['idCommande'] ?? 0);
+        $ok = $this->ecommerceC->changerStatut($id, $_POST['statut'] ?? '');
+
+        $message = "Cette commande ne peut plus changer de statut.";
+        $type = 'error';
+        if ($ok) {
+            $message = "Statut de la commande mis à jour.";
+            $type = 'success';
+        }
+
+        // on revient à la page d'où vient le formulaire : le détail ou la liste
+        $depuis = $_POST['depuis'] ?? '';
+        if ($depuis === 'detail') {
+            $this->retour('commande-voir', $message, $type, ['id' => $id]);
+        }
+        $this->retour('commandes', $message, $type);
     }
 
     // ---------- DELETE ----------

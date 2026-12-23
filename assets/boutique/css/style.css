@@ -16,6 +16,8 @@
     12. Footer, toast
     13. Animations (@keyframes)
     14. Responsive (media queries)
+    15. Classes utiles (délais, marges, largeurs)
+    16. Options pratiques (favoris, reçu à imprimer)
    ========================================================= */
 
 /* ---------- 1. Variables ---------- */
@@ -949,18 +951,6 @@ textarea:focus {
 .add-btn.added {
     background: var(--t-or-texte); /* fond */
     animation: pop 400ms var(--ease-out); /* animation @keyframes */
-}
-
-/* point qui "vole" vers le panier */
-.fly-dot {
-    position: fixed; /* positionnement */
-    z-index: 300; /* ordre d'empilement (devant/derrière) */
-    width: 18px; /* largeur */
-    height: 18px; /* hauteur */
-    border-radius: 50%; /* coins arrondis */
-    background: var(--or); /* fond */
-    pointer-events: none; /* réaction aux clics */
-    transition: transform 650ms var(--ease-out), opacity 650ms; /* courbe douce sans « rebond » (avant : cubic-bezier(0.5,-0.4,0.6,1) qui reculait) */
 }
 
 .empty {
@@ -2274,8 +2264,8 @@ input[readonly] { background: var(--vert-50); color: var(--gris); }
     font-family: var(--font-titre);
     transition: background var(--normal) var(--ease-out);
 }
-.card-visual[data-brand="mastercard"] { background: linear-gradient(135deg, #3A2A1C, var(--t-or-texte)); }
-.card-visual[data-brand="americanexpress"] { background: linear-gradient(135deg, #20465A, #1E3A2B); }
+.card-visual[data-brand="Mastercard"] { background: linear-gradient(135deg, #3A2A1C, var(--t-or-texte)); }
+.card-visual[data-brand="American Express"] { background: linear-gradient(135deg, #20465A, #1E3A2B); }
 .cv-top { display: flex; justify-content: space-between; align-items: center; }
 .cv-chip { width: 40px; height: 30px; border-radius: 7px; background: linear-gradient(135deg, #E9D7A8, #BFA06A); }
 .cv-brand { font-weight: 800; font-size: 1rem; letter-spacing: 0.02em; }
@@ -2401,4 +2391,121 @@ input[readonly] { background: var(--vert-50); color: var(--gris); }
 }
 @media (min-width: 1180px) {
     .pay-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* assez de place : les 4 modes sur une ligne */
+}
+
+/* =========================================================
+   15. Classes utiles : elles remplacent les anciens style="..." des pages
+   (tout le CSS est ici, il n'y en a plus dans le PHP)
+   ========================================================= */
+
+/* --- Ordre d'apparition : delai-1 apparaît en premier, puis delai-2... --- */
+.delai-1 { --i: 1; }
+.delai-2 { --i: 2; }
+.delai-3 { --i: 3; }
+.delai-4 { --i: 4; }
+.delai-5 { --i: 5; }
+.delai-6 { --i: 6; }
+
+/* --- Petits espacements --- */
+.marge-haut { margin-top: 16px; }
+.marge-haut-petite { margin-top: 10px; }
+.marge-bas { margin-bottom: 32px; }
+.bloc-suivant { margin-top: 28px; }
+.texte-centre { text-align: center; }
+
+/* --- Accueil --- */
+.section-sable { background: var(--sable); }
+.eyebrow-or { color: var(--or-clair); }
+
+/* --- Fiche produit --- */
+.breadcrumb.page-head { padding-bottom: 0; }
+.product-detail.section { padding-top: 20px; }
+.bloc-similaires { padding-bottom: 20px; }
+.texte-ok { color: var(--vert-700); }
+.texte-rupture { color: var(--rouge); }
+
+/* --- Panier --- */
+.ligne-prix { display: flex; gap: 10px; align-items: center; }
+.prix-ligne { font-size: 1.05rem; }
+.panier-actions { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+
+/* --- Confirmation --- */
+.steps-centre { justify-content: center; }
+.recu { text-align: left; margin-top: 16px; }
+.actions-centre { justify-content: center; margin-top: 28px; }
+
+/* --- Mes commandes et formulaires : boutons sur une ligne --- */
+.form-actions,
+.order-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+/* --- Top ventes --- */
+.podium { margin-top: 28px; }
+.podium-item { color: inherit; }
+.titre-liste { margin-bottom: 18px; }
+
+/* --- Largeur des barres : pourcentage arrondi de 5 en 5 (fonction pourcentage() de config/boutique.php) --- */
+.largeur-0 { width: 0%; }
+.largeur-5 { width: 5%; }
+.largeur-10 { width: 10%; }
+.largeur-15 { width: 15%; }
+.largeur-20 { width: 20%; }
+.largeur-25 { width: 25%; }
+.largeur-30 { width: 30%; }
+.largeur-35 { width: 35%; }
+.largeur-40 { width: 40%; }
+.largeur-45 { width: 45%; }
+.largeur-50 { width: 50%; }
+.largeur-55 { width: 55%; }
+.largeur-60 { width: 60%; }
+.largeur-65 { width: 65%; }
+.largeur-70 { width: 70%; }
+.largeur-75 { width: 75%; }
+.largeur-80 { width: 80%; }
+.largeur-85 { width: 85%; }
+.largeur-90 { width: 90%; }
+.largeur-95 { width: 95%; }
+.largeur-100 { width: 100%; }
+
+/* =========================================================
+   16. Options pratiques : favoris, produits vus, reçu à imprimer
+   ========================================================= */
+
+/* --- Cœur « favori » : posé sur la photo de la carte produit --- */
+.fav-form { position: absolute; top: 20px; right: 20px; z-index: 2; }
+.fav-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: var(--blanc);
+    color: var(--gris);
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(28, 31, 28, 0.12);
+    transition: transform var(--rapide), color var(--rapide);
+}
+.fav-btn:hover { color: var(--rouge); transform: scale(1.08); }
+.fav-btn.actif { color: var(--rouge); }
+.fav-btn.actif .icon { fill: currentColor; }        /* cœur plein quand le produit est en favori */
+.detail-img .fav-form { top: 16px; right: 16px; }
+
+/* --- Prix maximum dans les filtres --- */
+.filters .prix-max { width: 150px; border-radius: 999px; }
+
+/* --- Reçu : à l'impression on garde seulement la commande --- */
+@media print {
+    .navbar, .footer, .terraq-bar, .steps, .check-anim, .hero-actions, .next-box, .toast, .skip-link { display: none !important; }
+    body { background: #FFFFFF; }
+    .fade-in { animation: none; }
+    .recu { border: 1px solid #CCCCCC; box-shadow: none; }
+}
+
+/* --- Podium : le 2e apparaît d'abord, puis le 3e, et le 1er à la fin --- */
+.podium-item.rank-3 { --i: 1; }
+.podium-item.rank-1 { --i: 2; }
+
+/* Mes commandes : tous les boutons ont la même hauteur (liens et boutons) */
+.order-actions .btn {
+    height: 40px;
 }

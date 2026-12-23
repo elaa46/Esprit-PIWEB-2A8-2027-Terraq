@@ -13,7 +13,16 @@ if (!$produit || !$produit['actif']) {
 
 $similaires = $produitC->produitsSimilaires($produit['categorie'], $produit['idProduit']);  // on demande au contrôleur : produitsSimilaires()
 $enStock = $produit['stock'] > 0;
-$initiales = strtoupper(mb_substr($produit['ferme'], 0, 1) . mb_substr(strrchr(' ' . $produit['ferme'], ' '), 1, 1));
+
+// Initiales de la ferme : première lettre du premier mot + première lettre du dernier mot
+$mots = explode(' ', $produit['ferme']);
+$initiales = mb_substr($mots[0], 0, 1) . mb_substr($mots[count($mots) - 1], 0, 1);
+$initiales = mb_strtoupper($initiales);
+
+// « Vus récemment » : on retient ce produit, puis on lit les précédents
+$produitC->noterVu($produit['idProduit']);
+$vus = $produitC->listerVus($produit['idProduit']);
+
 
 // Liaison avec le module Produit et Catégorie : adresse de son API JSON (lue par infos-catalogue.js)
 $apiCatalogue = terraqUrl('views/FrontOffice/catalogue/api.php');
@@ -33,26 +42,27 @@ $pageTitle = $produit['nom'];  // titre de l'onglet
 
 <main id="contenu" class="container"> <!-- contenu principal de la page -->
 
-    <nav class="breadcrumb page-head" style="padding-bottom:0" aria-label="Fil d'Ariane"> <!-- navigation -->
+    <nav class="breadcrumb page-head" aria-label="Fil d'Ariane"> <!-- navigation -->
         <a href="boutique.php">Boutique</a> /
         <span><?php echo e($produit['nom']); ?></span>
     </nav> <!-- fin de nav -->
 
-    <section class="product-detail section" style="padding-top:20px"> <!-- section « product-detail » -->
+    <section class="product-detail section"> <!-- section « product-detail » -->
         <div class="detail-img fade-in"> <!-- bloc « detail-img » -->
             <img src="<?php echo IMG_URL . e($produit['image']); ?>" alt="<?php echo e($produit['nom']); ?>" width="700" height="700"> <!-- image (alt = texte pour l'accessibilité) -->
-            <?php if ($produit['bio']): ?><span class="tag-bio"><?php echo icon('leaf', 14); ?> BIO</span><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
+            <?php if ($produit['bio']): ?><span class="tag-bio"><?php echo icon('leaf', 14); ?> BIO</span><?php endif; ?>
+            <?php $p = $produit; include 'includes/bouton-favori.php'; ?> <!-- cœur : ajouter aux favoris -->
         </div>
 
         <div class="detail-info"> <!-- bloc « detail-info » -->
             <span class="eyebrow fade-in"><?php echo e($produit['categorie']); ?></span> <!-- élément « eyebrow » -->
-            <h1 class="fade-in" style="--i:1"><?php echo e($produit['nom']); ?></h1> <!-- titre principal -->
-            <span class="price fade-in" style="--i:2"><?php echo prix($produit['prix']); ?> <small>/ <?php echo e($produit['unite']); ?></small></span> <!-- élément « price » -->
-            <p class="desc fade-in" style="--i:2"><?php echo nl2br(e($produit['description'])); ?></p> <!-- paragraphe -->
+            <h1 class="fade-in delai-1"><?php echo e($produit['nom']); ?></h1> <!-- titre principal -->
+            <span class="price fade-in delai-2"><?php echo prix($produit['prix']); ?> <small>/ <?php echo e($produit['unite']); ?></small></span> <!-- élément « price » -->
+            <p class="desc fade-in delai-2"><?php echo nl2br(e($produit['description'])); ?></p> <!-- paragraphe -->
 
-            <div class="meta-list fade-in" style="--i:3"> <!-- bloc « meta-list » -->
+            <div class="meta-list fade-in delai-3"> <!-- bloc « meta-list » -->
                 <div><span>Disponibilité</span>
-                    <strong style="color: <?php echo $enStock ? 'var(--vert-700)' : 'var(--rouge)'; ?>"> <!-- texte en gras -->
+                    <strong class="<?php echo $enStock ? 'texte-ok' : 'texte-rupture'; ?>"> <!-- texte en gras -->
                         <?php echo $enStock ? $produit['stock'] . ' ' . e($produit['unite']) . ' en stock' : 'Épuisé'; ?> <!-- valeur affichée par PHP -->
                     </strong>
                 </div>
@@ -62,7 +72,7 @@ $pageTitle = $produit['nom'];  // titre de l'onglet
             </div>
 
             <?php if ($enStock): ?> <!-- affiché seulement si la condition est vraie -->
-                <form action="panier.php" method="post" class="buy-row ajax-cart fade-in" style="--i:4"> <!-- formulaire envoyé en POST -->
+                <form action="panier.php" method="post" class="buy-row ajax-cart fade-in delai-4"> <!-- formulaire envoyé en POST -->
                     <?php echo AuthBoutiqueController::champCsrf(); ?> <!-- jeton CSRF caché -->
                     <input type="hidden" name="action" value="ajouter"> <!-- champ caché -->
                     <input type="hidden" name="idProduit" value="<?php echo $produit['idProduit']; ?>"> <!-- champ caché -->
@@ -78,7 +88,7 @@ $pageTitle = $produit['nom'];  // titre de l'onglet
                 <div class="alert alert-error"><?php echo icon('clock', 18); ?> Ce produit sera bientôt de retour. Revenez plus tard !</div> <!-- bloc « alert » -->
             <?php endif; ?> <!-- fin de la condition -->
 
-            <div class="seller-box fade-in" style="--i:5"> <!-- bloc « seller-box » -->
+            <div class="seller-box fade-in delai-5"> <!-- bloc « seller-box » -->
                 <span class="avatar"><?php echo e($initiales); ?></span> <!-- élément « avatar » -->
                 <div>
                     <strong><?php echo e($produit['ferme']); ?></strong><br> <!-- texte en gras -->
@@ -96,7 +106,7 @@ $pageTitle = $produit['nom'];  // titre de l'onglet
     </section> <!-- fin de section -->
 
     <?php if ($similaires): ?> <!-- affiché seulement si la condition est vraie -->
-        <section style="padding-bottom: 20px"> <!-- section -->
+        <section class="bloc-similaires"> <!-- section -->
             <div class="section-head reveal"> <!-- bloc « section-head » -->
                 <h2>Vous aimerez aussi</h2> <!-- titre de section -->
             </div>
@@ -106,6 +116,16 @@ $pageTitle = $produit['nom'];  // titre de l'onglet
         </section> <!-- fin de section -->
     <?php endif; ?> <!-- fin de la condition -->
 
+    <?php if ($vus): ?>
+        <section class="bloc-similaires">
+            <div class="section-head reveal">
+                <h2>Vus récemment</h2>
+            </div>
+            <div class="grid-produits">
+                <?php foreach ($vus as $i => $p) { include "includes/carte-produit.php"; } ?>
+            </div>
+        </section>
+    <?php endif; ?>
 </main> <!-- fin de main -->
 
 <?php require_once "includes/footer.php"; ?> <!-- bloc commun « footer » -->

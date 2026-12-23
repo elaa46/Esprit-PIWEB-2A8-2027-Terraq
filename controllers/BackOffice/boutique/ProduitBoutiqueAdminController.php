@@ -8,18 +8,25 @@ require_once __DIR__ . '/../../FrontOffice/boutique/ProduitBoutiqueController.ph
 class ProduitBoutiqueAdminController extends ControllerBoutique
 {
     protected $page = 'produits';                                     // lien actif
-    protected $title = 'Offres · TERRAQ Admin';                       // titre de l'onglet
+    protected $title = 'Offres · TERRAQ Admin';
+    private $produitC;                                                // contrôleur qui parle à la base
+
+    public function __construct()
+    {
+        parent::__construct();                                        // vérifie le rôle admin
+        $this->produitC = new ProduitBoutiqueController();
+    }                       // titre de l'onglet
 
     public function index()
     {
-        $this->render('produits', ['produits' => (new ProduitBoutiqueController())->tousLesProduits()]); // toutes les offres
+        $this->render('produits', ['produits' => $this->produitC->tousLesProduits()]); // toutes les offres
     }
 
     // Publier / retirer une offre
     public function basculer()
     {
         $this->exigerPost('produits');                                // POST + CSRF
-        (new ProduitBoutiqueController())->basculerActif((int) ($_POST['idProduit'] ?? 0));
+        $this->produitC->basculerActif((int) ($_POST['idProduit'] ?? 0));
         $this->retour('produits', "Statut de l'offre mis à jour.");  // retour vers une autre page avec un message
     }
 
@@ -27,7 +34,7 @@ class ProduitBoutiqueAdminController extends ControllerBoutique
     public function supprimer()
     {
         $this->exigerPost('produits');
-        (new ProduitBoutiqueController())->supprimerProduit((int) ($_POST['idProduit'] ?? 0));
+        $this->produitC->supprimerProduit((int) ($_POST['idProduit'] ?? 0));
         $this->retour('produits', "Offre supprimée.");  // retour vers une autre page avec un message
     }
 }

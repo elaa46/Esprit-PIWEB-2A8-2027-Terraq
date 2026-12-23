@@ -1,122 +1,191 @@
 // =========================================================
 // validation.js : contrôle de saisie des formulaires côté navigateur
+// (utilisé par la boutique ET par l'administration)
 // Chaque champ porte ses règles dans data-rules="required|email|min:3"
 // IMPORTANT : ce contrôle aide l'utilisateur, mais le vrai contrôle reste en PHP
 // =========================================================
 
-// Les règles : chacune renvoie un message d'erreur, ou "" si la valeur est correcte
-const regles = {
-    required: function (v) { return v.trim() === "" ? "Ce champ est obligatoire." : ""; },                       // champ vide interdit
-    email: function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? "" : "Adresse e-mail invalide."; }, // forme nom@domaine.tn
-    username: function (v) { return /^[a-zA-Z0-9_-]{3,50}$/.test(v) ? "" : "3 à 50 caractères : lettres, chiffres, _ ou -."; }, // même règle qu'en PHP
-    strong: function (v) {                                                                                         // mot de passe fort
-        return (v.length >= 8 && /[A-Z]/.test(v) && /[0-9]/.test(v)) ? "" : "8 caractères minimum, une majuscule et un chiffre.";
-    },
-    min: function (v, n) { return v.trim().length >= n ? "" : n + " caractères minimum."; },                    // longueur minimale
-    max: function (v, n) { return v.trim().length <= n ? "" : n + " caractères maximum."; },                    // longueur maximale
-    lettres: function (v) { return /^[\p{L} '\-]+$/u.test(v.trim()) ? "" : "Seulement des lettres, espaces, ' et -."; }, // même règle qu'en PHP (nom)
-    phone: function (v) { return /^[0-9 ]{8,12}$/.test(v.trim()) ? "" : "Numéro invalide (8 chiffres)."; },    // téléphone tunisien
-    positive: function (v) { return parseFloat(v.replace(",", ".")) > 0 ? "" : "Entrez un nombre supérieur à 0."; }, // prix
-    integer: function (v) { return /^[0-9]+$/.test(v.trim()) ? "" : "Entrez un nombre entier."; },             // quantité, stock
-    same: function (v, autreId) {                                                                                  // confirmation (ex : same:password)
-        const autre = document.getElementById(autreId);                                                            // l'autre champ
-        return autre && autre.value === v ? "" : "Les deux valeurs ne sont pas identiques.";
-    },
+// ---------- Petites fonctions sur les textes ----------
 
-    // ----- Paiement (mêmes règles qu'en PHP dans ECommerceController::validerPaiement) -----
-    carte: function (v) {                                                                                          // numéro de carte
-        const n = v.replace(/\D/g, "");                                                                            // on garde seulement les chiffres
-        if (n.length < 13 || n.length > 19) return "Le numéro de carte contient 13 à 19 chiffres.";
-        return luhn(n) ? "" : "Numéro de carte invalide (vérifiez les chiffres).";
-    },
-    expiration: function (v) {                                                                                     // date MM/AA, pas dépassée
-        const m = v.trim().match(/^(0[1-9]|1[0-2])\s*\/\s*(\d{2})$/);
-        if (!m) return "Format attendu : MM/AA (ex : 08/28).";
-        const fin = new Date(2000 + parseInt(m[2], 10), parseInt(m[1], 10), 1);                                    // 1er jour du mois suivant
-        return fin > new Date() ? "" : "Cette carte est expirée.";
-    },
-    cvv: function (v) { return /^[0-9]{3,4}$/.test(v.trim()) ? "" : "3 chiffres au dos de la carte (4 pour American Express)."; },
-    rib: function (v) { return /^[0-9]{20}$/.test(v.replace(/\s/g, "")) ? "" : "Le RIB tunisien contient exactement 20 chiffres."; },
-    d17: function (v) { return /^[0-9]{8}$/.test(v.replace(/\s/g, "")) ? "" : "Numéro D17 : 8 chiffres (votre téléphone)."; }
-};
-
-// Algorithme de Luhn : la somme de contrôle de toutes les cartes bancaires
-// (on double un chiffre sur deux en partant de la droite ; le total doit être un multiple de 10)
-function luhn(numero) {
-    let somme = 0;
-    for (let i = 0; i < numero.length; i++) {
-        let chiffre = parseInt(numero[numero.length - 1 - i], 10);                 // on lit de droite à gauche
-        if (i % 2 === 1) {                                                         // un chiffre sur deux...
-            chiffre *= 2;                                                          // ...est doublé
-            if (chiffre > 9) chiffre -= 9;                                         // 16 -> 1 + 6 = 7
+// Garde seulement les chiffres d'un texte : "42 a1" donne "421"
+function garderChiffres(texte) {
+    let resultat = "";
+    for (let i = 0; i < texte.length; i++) {
+        if (texte[i] >= "0" && texte[i] <= "9") {
+            resultat += texte[i];
         }
-        somme += chiffre;
+    }
+    return resultat;
+}
+
+// Vrai si le texte contient seulement des chiffres (les espaces sont acceptés)
+function seulementChiffres(texte) {
+    return /^[0-9 ]+$/.test(texte);
+}
+
+// Numéro de carte : même calcul que numeroCarteValide() en PHP.
+// De droite à gauche, on double un chiffre sur deux, on additionne tout,
+// et le total doit être un multiple de 10. Il détecte les fautes de frappe.
+function numeroCarteValide(numero) {
+    let somme = 0;
+    let doubler = false;
+    for (let i = numero.length - 1; i >= 0; i--) {
+        let chiffre = Number(numero[i]);
+        if (doubler) {
+            chiffre = chiffre * 2;
+            if (chiffre > 9) {
+                chiffre = chiffre - 9;
+            }
+        }
+        somme = somme + chiffre;
+        doubler = !doubler;
     }
     return somme % 10 === 0;
 }
 
-// Vérifie UN champ et affiche (ou enlève) son message d'erreur
-function verifierChamp(champ) {
-    if (champ.matches(":disabled")) return true;                                // champ désactivé (ex : mode de paiement non choisi) : pas contrôlé
-    const groupe = champ.closest(".form-group");                                // le bloc qui entoure le champ
-    const liste = (champ.dataset.rules || "").split("|").filter(Boolean);       // "required|email" -> ["required", "email"]
-    let message = "";                                                           // pas d'erreur au départ
-
-    for (const r of liste) {                                                    // on teste chaque règle dans l'ordre
-        const [nom, param] = r.split(":");                                      // "min:3" -> nom = "min", param = "3"
-        if (nom !== "required" && champ.value.trim() === "") continue;          // champ vide et pas obligatoire : on ne teste pas le reste
-        if (regles[nom]) {                                                      // la règle existe ?
-            message = regles[nom](champ.value, param);                          // on l'applique
-        }
-        if (message) break;                                                     // on garde la première erreur trouvée
+// Date MM/AA pas encore dépassée
+function dateCarteValide(texte) {
+    const mois = Number(texte.substring(0, 2));
+    const annee = 2000 + Number(texte.substring(3, 5));
+    const aujourdhui = new Date();
+    if (annee === aujourdhui.getFullYear()) {
+        return mois >= aujourdhui.getMonth() + 1;      // getMonth() commence à 0 pour janvier
     }
-
-    if (!groupe) return message === "";                                         // pas de bloc : on renvoie juste le résultat
-    const ancien = groupe.querySelector(".field-error:not(.js)");               // message écrit par PHP au chargement de la page
-    if (ancien) ancien.remove();                                                // le champ a changé : ce message n'est plus à jour
-    let zone = groupe.querySelector(".field-error.js");                         // message déjà affiché par ce script ?
-    if (message) {                                                              // il y a une erreur
-        if (!zone) {                                                            // on crée la zone du message
-            zone = document.createElement("p");
-            zone.className = "field-error js";
-            groupe.appendChild(zone);
-        }
-        zone.textContent = message;                                             // textContent : pas de HTML injecté
-        groupe.classList.add("has-error");                                      // bordure rouge (CSS)
-        champ.setAttribute("aria-invalid", "true");                             // info pour les lecteurs d'écran
-    } else {                                                                    // pas d'erreur
-        if (zone) zone.remove();                                                // on enlève l'ancien message
-        groupe.classList.remove("has-error");                                   // bordure normale
-        champ.removeAttribute("aria-invalid");
-    }
-    return message === "";                                                      // true = champ correct
+    return annee > aujourdhui.getFullYear();
 }
 
-// Branche le contrôle sur tous les formulaires qui ont l'attribut data-validate
+// ---------- Les règles ----------
+// Renvoie le message d'erreur d'une règle, ou "" si la valeur est correcte
+function messageErreur(regle, valeur, parametre) {
+    const chiffres = garderChiffres(valeur);
+
+    switch (regle) {
+        case "required":
+            if (valeur === "") return "Ce champ est obligatoire.";
+            break;
+        case "min":
+            if (valeur.length < Number(parametre)) return parametre + " caractères minimum.";
+            break;
+        case "max":
+            if (valeur.length > Number(parametre)) return parametre + " caractères maximum.";
+            break;
+        case "email":
+            // quelque chose + @ + quelque chose + . + 2 caractères ou plus
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valeur)) return "Adresse e-mail invalide.";
+            break;
+        case "lettres":
+            // \p{L} = n'importe quelle lettre, même avec un accent
+            if (!/^[\p{L} '\-]+$/u.test(valeur)) return "Seulement des lettres, espaces, ' et -.";
+            break;
+        case "phone":
+            if (!/^[0-9 ]{8,12}$/.test(valeur)) return "Numéro invalide (8 chiffres).";
+            break;
+        case "integer":
+            if (!/^[0-9]+$/.test(valeur)) return "Entrez un nombre entier.";
+            break;
+        case "carte":
+            if (chiffres.length < 13 || chiffres.length > 19) return "Le numéro de carte contient 13 à 19 chiffres.";
+            if (!numeroCarteValide(chiffres)) return "Numéro de carte invalide (vérifiez les chiffres).";
+            break;
+        case "expiration":
+            // mois de 01 à 12, une barre, puis 2 chiffres
+            if (!/^(0[1-9]|1[0-2])\/[0-9]{2}$/.test(valeur)) return "Format attendu : MM/AA (ex : 08/28).";
+            if (!dateCarteValide(valeur)) return "Cette carte est expirée.";
+            break;
+        case "cvv":
+            if (!/^[0-9]{3,4}$/.test(valeur)) return "3 chiffres au dos de la carte (4 pour American Express).";
+            break;
+        case "rib":
+            if (!seulementChiffres(valeur) || chiffres.length !== 20) return "Le RIB tunisien contient exactement 20 chiffres.";
+            break;
+        case "d17":
+            if (!seulementChiffres(valeur) || chiffres.length !== 8) return "Numéro D17 : 8 chiffres (votre téléphone).";
+            break;
+    }
+    return "";
+}
+
+// ---------- Vérifier un champ ----------
+
+// Vérifie UN champ et affiche (ou enlève) son message d'erreur. Renvoie true si le champ est correct.
+function verifierChamp(champ) {
+    // champ d'un mode de paiement non choisi : on ne le contrôle pas
+    if (champ.disabled || champ.closest("fieldset[disabled]")) {
+        return true;
+    }
+
+    const regles = champ.dataset.rules.split("|");     // "required|min:3" donne ["required", "min:3"]
+    const valeur = champ.value.trim();
+    let message = "";
+    for (let i = 0; i < regles.length; i++) {
+        const morceaux = regles[i].split(":");         // "min:3" donne ["min", "3"]
+        const nom = morceaux[0];
+        const parametre = morceaux[1];
+        // on garde la première erreur trouvée ; un champ vide n'est contrôlé que par "required"
+        if (message === "" && (valeur !== "" || nom === "required")) {
+            message = messageErreur(nom, valeur, parametre);
+        }
+    }
+    afficherErreur(champ, message);
+    return message === "";
+}
+
+// Affiche le message sous le champ, ou l'enlève si le message est vide
+function afficherErreur(champ, message) {
+    const groupe = champ.closest(".form-group");
+    if (!groupe) return;
+
+    const ancien = groupe.querySelector(".field-error");
+    if (ancien) {
+        ancien.remove();
+    }
+    if (message === "") {
+        groupe.classList.remove("has-error");
+        champ.removeAttribute("aria-invalid");
+    } else {
+        const p = document.createElement("p");
+        p.className = "field-error";
+        p.textContent = message;
+        groupe.appendChild(p);
+        groupe.classList.add("has-error");
+        champ.setAttribute("aria-invalid", "true");
+    }
+}
+
+// ---------- Brancher le contrôle sur les formulaires data-validate ----------
 document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll("form[data-validate]").forEach(function (form) {
-        const champs = form.querySelectorAll("[data-rules]");                   // les champs à contrôler
+        const champs = form.querySelectorAll("[data-rules]");
 
         champs.forEach(function (champ) {
-            champ.addEventListener("blur", function () { verifierChamp(champ); }); // quand on quitte le champ
-            champ.addEventListener("input", function () {                      // pendant la frappe...
-                if (champ.closest(".has-error")) verifierChamp(champ);         // ...on revérifie seulement s'il était en erreur
+            // quand on quitte le champ
+            champ.addEventListener("blur", function () {
+                verifierChamp(champ);
+            });
+            // pendant qu'on corrige une erreur
+            champ.addEventListener("input", function () {
+                if (champ.closest(".has-error")) {
+                    verifierChamp(champ);
+                }
             });
         });
 
-        form.addEventListener("submit", function (e) {                          // à l'envoi du formulaire
-            let toutEstBon = true;                                              // on suppose que tout va bien
+        // à l'envoi : on vérifie tout, et on bloque l'envoi s'il y a une erreur
+        form.addEventListener("submit", function (event) {
+            let premierFaux = null;
             champs.forEach(function (champ) {
-                if (!verifierChamp(champ)) toutEstBon = false;                  // un seul champ faux suffit
-            });
-            if (!toutEstBon) {                                                  // au moins une erreur
-                e.preventDefault();                                             // on bloque l'envoi
-                const premier = form.querySelector(".has-error input, .has-error select, .has-error textarea");
-                if (premier) {
-                    const bloc = premier.closest("details");                    // champ caché dans un bloc repliable ?
-                    if (bloc) bloc.open = true;                                 // on l'ouvre pour montrer l'erreur
-                    premier.focus();                                            // on place le curseur sur le premier champ faux
+                const correct = verifierChamp(champ);
+                if (!correct && premierFaux === null) {
+                    premierFaux = champ;
                 }
+            });
+            if (premierFaux !== null) {
+                event.preventDefault();
+                const bloc = premierFaux.closest("details"); // coordonnées repliées : on les ouvre
+                if (bloc) {
+                    bloc.open = true;
+                }
+                premierFaux.focus();
             }
         });
     });

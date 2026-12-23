@@ -13,6 +13,7 @@ $liens = [                                                            // page =>
     'boutique'          => ['Boutique', 'store'],
     'meilleures-ventes' => ['Top ventes', 'trophy'],
     'ecommerce'         => ['Mes commandes', 'package'],
+    'favoris'           => ['Favoris', 'heart'],
 ];
 ?>
 <a class="skip-link" href="#contenu">Aller au contenu</a> <!-- accessibilité clavier -->
@@ -28,9 +29,9 @@ $liens = [                                                            // page =>
 
         <nav class="nav-links" id="navLinks" aria-label="Navigation principale"> <!-- navigation -->
             <!-- liens principaux : "active" sur la page courante -->
-            <?php foreach ($liens as $page => [$texte, $ic]): ?> <!-- boucle : un passage par élément de $liens -->
+            <?php foreach ($liens as $page => $lien): ?> <!-- boucle : un passage par élément de $liens -->
                 <a href="<?php echo FO_URL . $page; ?>.php" class="<?php echo $pageActive === $page ? 'active' : ''; ?>"> <!-- lien -->
-                    <?php echo icon($ic, 18); ?> <?php echo $texte; ?> <!-- valeur affichée par PHP -->
+                    <?php echo icon($lien[1], 18); ?> <?php echo $lien[0]; ?> <!-- valeur affichée par PHP -->
                 </a>
             <?php endforeach; ?> <!-- fin de la boucle -->
 

@@ -58,7 +58,10 @@ $action = $modeEdition ? url('vente-modifier', ['id' => $vente['idVente']]) : ur
             <div class="form-group <?php echo isset($erreurs['quantite']) ? 'has-error' : ''; ?>"> <!-- bloc « form-group » -->
                 <label for="quantite">Quantité</label> <!-- étiquette du champ -->
                 <input type="text" id="quantite" name="quantite" inputmode="numeric" value="<?php echo e($vente['quantite']); ?>" data-rules="required|integer"> <!-- champ de saisie (text) -->
-                <?php echo erreurChamp('quantite', $erreurs) ?: '<p class="helper">Le montant = quantité × prix du produit (calculé par le serveur).</p>'; ?> <!-- valeur affichée par PHP -->
+                <?php echo erreurChamp('quantite', $erreurs); ?>
+                <?php if (!isset($erreurs['quantite'])): ?>
+                    <p class="helper">Le montant = quantité × prix du produit (calculé par le serveur).</p>
+                <?php endif; ?> <!-- valeur affichée par PHP -->
             </div>
             <div class="form-group <?php echo isset($erreurs['statutVente']) ? 'has-error' : ''; ?>"> <!-- bloc « form-group » -->
                 <label for="statutVente">Statut</label> <!-- étiquette du champ -->

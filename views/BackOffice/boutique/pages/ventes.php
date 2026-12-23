@@ -1,6 +1,5 @@
 <?php
 // Liste des ventes (READ). Variables : $ventes, $total, $statut, $idVendeur, $vendeurs, $stats, $statuts
-$retour = http_build_query(['statut' => $statut, 'vendeur' => $idVendeur]); // filtres renvoyés après une action
 ?>
 <div class="title-wrapper"> <!-- bloc « title-wrapper » -->
     <div>
@@ -67,7 +66,8 @@ $retour = http_build_query(['statut' => $statut, 'vendeur' => $idVendeur]); // f
                                 <form method="post" action="<?php echo url('vente-statut'); ?>"> <!-- formulaire envoyé en POST -->
                                     <?php echo AuthBoutiqueController::champCsrf(); ?> <!-- valeur affichée par PHP -->
                                     <input type="hidden" name="idVente" value="<?php echo (int) $v['idVente']; ?>"> <!-- champ caché -->
-                                    <input type="hidden" name="retour" value="<?php echo e($retour); ?>"> <!-- champ caché -->
+                                    <input type="hidden" name="filtreStatut" value="<?php echo e($statut); ?>">
+                                    <input type="hidden" name="filtreVendeur" value="<?php echo e($idVendeur); ?>">
                                     <label class="sr-only" for="s<?php echo (int) $v['idVente']; ?>">Statut</label> <!-- étiquette du champ -->
                                     <select name="statut" id="s<?php echo (int) $v['idVente']; ?>" data-autosubmit data-initial="<?php echo e($v['statutVente']); ?>" data-confirm-value="Annulée" data-confirm-msg="Annuler cette vente ? Le stock sera restauré."> <!-- liste déroulante -->
                                         <?php foreach ($statuts as $s): ?> <!-- boucle : un passage par élément de $statuts -->
@@ -85,7 +85,8 @@ $retour = http_build_query(['statut' => $statut, 'vendeur' => $idVendeur]); // f
                                 <form method="post" action="<?php echo url('vente-supprimer'); ?>" data-confirm="Supprimer définitivement cette vente ?"> <!-- formulaire envoyé en POST -->
                                     <?php echo AuthBoutiqueController::champCsrf(); ?> <!-- valeur affichée par PHP -->
                                     <input type="hidden" name="idVente" value="<?php echo (int) $v['idVente']; ?>"> <!-- champ caché -->
-                                    <input type="hidden" name="retour" value="<?php echo e($retour); ?>"> <!-- champ caché -->
+                                    <input type="hidden" name="filtreStatut" value="<?php echo e($statut); ?>">
+                                    <input type="hidden" name="filtreVendeur" value="<?php echo e($idVendeur); ?>">
                                     <button class="btn btn-danger btn-icon" aria-label="Supprimer la vente" title="Supprimer"><?php echo icon('trash', 16); ?></button> <!-- bouton -->
                                 </form> <!-- fin de form -->
                             </div>
