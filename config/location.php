@@ -1,0 +1,56 @@
+<?php
+// =========================================================
+// config/location.php : réglages du module Location de matériel
+// =========================================================
+require_once __DIR__ . '/config.php';                    // partie commune : base, compte et session TERRAQ
+ouvrirModule('location', 'terraq_location');             // adresses, base, en-têtes de sécurité
+
+// Règles métier (constantes faciles à retrouver)
+const REMISE_DUREE_JOURS = 7;    // à partir de 7 jours de location...
+const REMISE_TAUX        = 0.10; // ...10 % de remise
+const DUREE_MAX_JOURS    = 60;   // une location dure au maximum 60 jours
+
+// Rôles autorisés
+const ROLES_LOCATION = ['AGRICULTEUR', 'CLIENT', 'ADMIN'];   // peuvent louer
+const ROLES_ADMIN    = ['ADMIN'];                             // BackOffice
+
+date_default_timezone_set('Africa/Tunis');
+
+// ---------- Fonctions utiles ----------
+function e($v) { return htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+
+// CSS et JS du module : dossier assets/location/
+// ?v=<date de modification> : le navigateur recharge le CSS/JS dès qu'il change (sinon il garde l'ancien en cache)
+function asset($chemin) { $f = __DIR__ . '/../assets/location/' . $chemin; return ASSETS_URL . $chemin . (is_file($f) ? '?v=' . filemtime($f) : ''); }
+
+function dt($montant) { return number_format((float) $montant, 2, ',', ' ') . ' DT'; }
+
+function dateFr($iso) { return $iso ? date('d/m/Y', strtotime($iso)) : '—'; }
+
+function rediriger($adresse) { header('Location: ' . $adresse, true, 303); exit; }
+
+function flash($message = null, $type = 'ok')
+{
+    if ($message !== null) {
+        $_SESSION['location_flash'] = ['message' => $message, 'type' => $type];
+        return null;
+    }
+    $f = $_SESSION['location_flash'] ?? null;
+    unset($_SESSION['location_flash']);
+    return $f;
+}
+
+// ---------- Protection CSRF ----------
+function jetonCsrf()
+{
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+function champCsrf() { return '<input type="hidden" name="csrf_token" value="' . e(jetonCsrf()) . '">'; }
+function verifierCsrf()
+{
+    $t = $_POST['csrf_token'] ?? '';
+    return is_string($t) && !empty($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $t);
+}
