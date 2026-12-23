@@ -13,21 +13,34 @@ class DashboardBoutiqueController extends ControllerBoutique
 
     public function index()
     {
-        $venteC = new VenteController();                              // contrôleur des ventes
-        $ecommerceC = new ECommerceController();                      // contrôleur des commandes
+        $venteC = new VenteController();
+        $ecommerceC = new ECommerceController();
+        $parJour = $venteC->ventesParJour();
+        $parCategorie = $venteC->chiffreParCategorie();
 
-        $parJour = $venteC->ventesParJour(7);                         // CA des 7 derniers jours
-        $parCategorie = $venteC->chiffreParCategorie();               // CA par catégorie
+        // La plus grande valeur donne la barre la plus haute (100 %) de chaque graphique
+        $maxJour = 0;
+        foreach ($parJour as $j) {
+            if ($j['chiffre'] > $maxJour) {
+                $maxJour = $j['chiffre'];
+            }
+        }
+        $maxCat = 0;
+        foreach ($parCategorie as $c) {
+            if ($c['chiffre'] > $maxCat) {
+                $maxCat = $c['chiffre'];
+            }
+        }
 
         $this->render('dashboard', [
-            'statsCmd'     => $ecommerceC->statistiques(),            // compteurs commandes
-            'statsVente'   => $venteC->statistiquesVentes(),          // compteurs ventes
-            'parJour'      => $parJour,                               // graphique en colonnes
-            'parCategorie' => $parCategorie,                          // barres horizontales
-            'top'          => $venteC->meilleuresVentes(5),           // top 5 produits
-            'dernieres'    => $ecommerceC->dernieresCommandes(5),     // 5 dernières commandes
-            'maxJour'      => max(1, max(array_column($parJour, 'chiffre'))), // colonne la plus haute (jamais 0)
-            'maxCat'       => $parCategorie ? max(array_column($parCategorie, 'chiffre')) : 1, // barre la plus longue
+            'statsCmd' => $ecommerceC->statistiques(),
+            'statsVente' => $venteC->statistiquesVentes(),
+            'parJour' => $parJour,
+            'parCategorie' => $parCategorie,
+            'top' => $venteC->meilleuresVentes(5),
+            'dernieres' => $ecommerceC->dernieresCommandes(),
+            'maxJour' => $maxJour,
+            'maxCat' => $maxCat
         ]);
     }
 }

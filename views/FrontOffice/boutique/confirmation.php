@@ -7,9 +7,16 @@ $ecommerceC = new ECommerceController();  // nouvel objet ECommerceController
 $reference = $_GET['ref'] ?? '';  // valeur lue dans l'adresse (?...=)
 
 // on n'affiche la confirmation qu'au visiteur qui a passé la commande
-if (!in_array($reference, $_SESSION['mesCommandes'] ?? [], true) || !($commande = $ecommerceC->getCommande($reference))) {
-    rediriger('ecommerce.php');  // redirection vers une autre page
+$mesCommandes = $_SESSION['mesCommandes'] ?? [];                      // références passées par ce visiteur
+if (!in_array($reference, $mesCommandes)) {
+    rediriger('ecommerce.php');
 }
+$commande = $ecommerceC->getCommande($reference);
+if (!$commande) {                                                     // supprimée entre-temps
+    rediriger('ecommerce.php');
+}
+$prenom = explode(' ', $commande['nomClient'])[0];                    // premier mot du nom
+$paiement = $_SESSION['paiementResume'][$reference] ?? $commande['modePaiement']; // ex : Visa •••• 4242
 $lignes = $ecommerceC->lignesCommande($commande['idCommande']);  // on demande au contrôleur : lignesCommande()
 
 $pageTitle = "Commande confirmée";  // titre de l'onglet
@@ -28,17 +35,17 @@ $pageTitle = "Commande confirmée";  // titre de l'onglet
 <main id="contenu" class="container section"> <!-- contenu principal de la page -->
 
     <div class="success-box"> <!-- bloc « success-box » -->
-        <ol class="steps" aria-label="Étapes de la commande" style="justify-content:center"> <!-- étape 3 sur 3 -->
+        <ol class="steps steps-centre" aria-label="Étapes de la commande"> <!-- étape 3 sur 3 -->
             <li class="done"><span><?php echo icon('check', 14); ?></span> Panier</li>
             <li class="done"><span><?php echo icon('check', 14); ?></span> Livraison &amp; paiement</li>
             <li class="current" aria-current="step"><span>3</span> Confirmation</li>
         </ol>
         <div class="check-anim"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div> <!-- bloc « check-anim » -->
-        <h1 class="fade-in" style="--i:2">Merci <?php echo e(explode(' ', $commande['nomClient'])[0]); ?> !</h1> <!-- titre principal -->
-        <p class="muted fade-in" style="--i:3">Votre commande a bien été enregistrée. Les vendeurs vont la préparer.</p> <!-- paragraphe -->
-        <div class="ref-box fade-in" style="--i:4"><?php echo e($commande['reference']); ?></div> <!-- bloc « ref-box » -->
+        <h1 class="fade-in delai-2">Merci <?php echo e($prenom); ?> !</h1> <!-- titre principal -->
+        <p class="muted fade-in delai-3">Votre commande a bien été enregistrée. Les vendeurs vont la préparer.</p> <!-- paragraphe -->
+        <div class="ref-box fade-in delai-4"><?php echo e($commande['reference']); ?></div> <!-- bloc « ref-box » -->
 
-        <div class="card fade-in" style="--i:5; text-align:left; margin-top:16px"> <!-- bloc « card » -->
+        <div class="card fade-in delai-5 recu"> <!-- bloc « card » -->
             <?php foreach ($lignes as $l): ?> <!-- boucle : un passage par élément de $lignes -->
                 <div class="mini-line"> <!-- bloc « mini-line » -->
                     <img src="<?php echo IMG_URL . e($l['image']); ?>" alt="" width="52" height="52"> <!-- image (alt = texte pour l'accessibilité) -->
@@ -46,13 +53,13 @@ $pageTitle = "Commande confirmée";  // titre de l'onglet
                     <strong><?php echo prix($l['montant']); ?></strong> <!-- texte en gras -->
                 </div>
             <?php endforeach; ?> <!-- fin de la boucle -->
-            <div class="summary-line" style="margin-top:8px"><span>Livraison à</span><strong><?php echo e($commande['adresseLivraison'] . ', ' . $commande['ville']); ?></strong></div> <!-- bloc « summary-line » -->
-            <div class="summary-line"><span>Paiement</span><strong><?php echo e($_SESSION['paiementResume'][$commande['reference']] ?? $commande['modePaiement']); ?></strong></div> <!-- résumé gardé en session (ex : Visa •••• 4242), jamais le numéro complet -->
+            <div class="summary-line marge-haut-petite"><span>Livraison à</span><strong><?php echo e($commande['adresseLivraison'] . ', ' . $commande['ville']); ?></strong></div> <!-- bloc « summary-line » -->
+            <div class="summary-line"><span>Paiement</span><strong><?php echo e($paiement); ?></strong></div> <!-- résumé gardé en session (ex : Visa •••• 4242), jamais le numéro complet -->
             <div class="summary-line summary-total"><span>Total</span><strong><?php echo prix($commande['total']); ?></strong></div> <!-- bloc « summary-line » -->
         </div>
 
         <!-- La suite dépend du mode de paiement choisi -->
-        <div class="next-box fade-in" style="--i:6">
+        <div class="next-box fade-in delai-6">
             <?php if ($commande['modePaiement'] === 'Virement bancaire'): ?>
                 <h2><?php echo icon('bank', 20); ?> Il reste à faire le virement</h2>
                 <p>Virez <strong><?php echo prix($commande['total']); ?></strong> sur ce RIB (exemple de démonstration) :</p>
@@ -70,8 +77,9 @@ $pageTitle = "Commande confirmée";  // titre de l'onglet
             <?php endif; ?>
         </div>
 
-        <div class="hero-actions fade-in" style="--i:6; justify-content:center; margin-top:28px"> <!-- bloc « hero-actions » -->
+        <div class="hero-actions actions-centre fade-in delai-6"> <!-- bloc « hero-actions » -->
             <a href="ecommerce.php" class="btn btn-primary"><?php echo icon('package', 18); ?> Suivre ma commande</a> <!-- lien en forme de bouton -->
+            <button type="button" class="btn btn-ghost" data-imprimer><?php echo icon('print', 18); ?> Imprimer le reçu</button>
             <a href="boutique.php" class="btn btn-ghost">Continuer mes achats</a> <!-- lien en forme de bouton -->
         </div>
     </div>

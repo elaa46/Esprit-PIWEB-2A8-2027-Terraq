@@ -20,7 +20,8 @@ if (!isset($routes[$page])) {                                         // page in
     rediriger('index.php?page=dashboard');  // redirection vers une autre page
 }
 
-[$classe, $methode] = $routes[$page];                                 // ex : ['VenteAdminController', 'index']
+$classe = $routes[$page][0];                                         // ex : 'VenteAdminController'
+$methode = $routes[$page][1];                                        // ex : 'index'
 
 require_once __DIR__ . '/../../../controllers/BackOffice/boutique/' . $classe . '.php';            // fichier du contrôleur
 

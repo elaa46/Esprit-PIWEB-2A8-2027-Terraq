@@ -16,12 +16,29 @@ function prix($montant)
     return number_format((float) $montant, 2, ',', ' ') . ' DT';      // 2 décimales, virgule, espace pour les milliers
 }
 
+// Pourcentage d'une valeur par rapport à un maximum, arrondi de 5 en 5 (0, 5, 10 ... 100).
+// Il sert à choisir une classe CSS : pourcentage(30, 60) donne 50, donc la classe « largeur-50 ».
+function pourcentage($valeur, $maximum)
+{
+    if ($maximum <= 0) {                                              // pas de division par zéro
+        return 0;
+    }
+    $resultat = round($valeur / $maximum * 100 / 5) * 5;              // arrondi au multiple de 5 le plus proche
+    if ($resultat > 100) {                                            // une barre ne dépasse jamais 100 %
+        $resultat = 100;
+    }
+    return $resultat;
+}
+
 // Nom affiché unique pour la colonne username (UNIQUE) : « Prénom Nom », ou « Prénom Nom (n° id) » s'il est déjà pris
-function nomUniqueTerraq(PDO $db, $nom, $id)
+function nomUniqueTerraq($db, $nom, $id)
 {
     $req = $db->prepare('SELECT COUNT(*) FROM users WHERE username = :u');
     $req->execute(['u' => $nom]);
-    return substr((int) $req->fetchColumn() === 0 ? $nom : $nom . ' (' . $id . ')', 0, 50);
+    if ($req->fetchColumn() > 0) {                                    // nom déjà utilisé : on ajoute le numéro
+        $nom = $nom . ' (' . $id . ')';
+    }
+    return substr($nom, 0, 50);                                       // la colonne accepte 50 caractères
 }
 
 // Intégration : le compte vient du module Utilisateurs (connexion commune).
@@ -34,25 +51,37 @@ function lierCompteTerraq()
         unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['role']);
         return;
     }
-    $role = $compte['role'] === 'ADMIN' ? 'admin' : 'user';           // seul l'administrateur ouvre le BackOffice
+
+    $role = 'user';
+    if ($compte['role'] === 'ADMIN') {                                // seul l'administrateur ouvre le BackOffice
+        $role = 'admin';
+    }
+
+    // Ce compte existe-t-il déjà dans la boutique ?
     $db = config::getConnexion();
     $req = $db->prepare('SELECT id FROM users WHERE email = :email');
     $req->execute(['email' => $compte['email']]);
-    $id = $req->fetchColumn();
+    $id = $req->fetchColumn();                                        // l'id, ou false s'il n'existe pas
+
     if ($id === false) {                                              // première visite : on crée le compte lié
-        $db->prepare('INSERT INTO users (username, email, password, role) VALUES (:u, :e, :p, :r)')->execute([
-            'u' => nomUniqueTerraq($db, terraqNomComplet(), $compte['id']), // « Prénom Nom » (unique)
+        // mot de passe au hasard, jamais utilisé : on se connecte par le module Utilisateurs
+        $motDePasse = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
+        $req = $db->prepare('INSERT INTO users (username, email, password, role) VALUES (:u, :e, :p, :r)');
+        $req->execute([
+            'u' => nomUniqueTerraq($db, terraqNomComplet(), $compte['id']),
             'e' => $compte['email'],
-            'p' => password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT), // mot de passe inutilisable : on se connecte par le module Utilisateurs
-            'r' => $role,
+            'p' => $motDePasse,
+            'r' => $role
         ]);
         $id = $db->lastInsertId();
-    } else {
-        $db->prepare('UPDATE users SET role = :r WHERE id = :id')->execute(['r' => $role, 'id' => $id]); // le rôle suit le module Utilisateurs
+    } else {                                                          // compte connu : le rôle suit le module Utilisateurs
+        $req = $db->prepare('UPDATE users SET role = :r WHERE id = :id');
+        $req->execute(['r' => $role, 'id' => $id]);
     }
-    $_SESSION['user_id']  = (int) $id;
+
+    $_SESSION['user_id'] = (int) $id;
     $_SESSION['username'] = terraqNomComplet();
-    $_SESSION['role']     = $role;
+    $_SESSION['role'] = $role;
 }
 
 lierCompteTerraq();                                                   // à chaque page : le compte commun est relié à la boutique

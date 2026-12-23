@@ -2,13 +2,14 @@
 // Carte produit réutilisable. Attend : $p (tableau produit) et $i (index pour l'animation)
 $enStock = $p['stock'] > 0;
 ?>
-<article class="product-card reveal" style="--i: <?php echo ($i ?? 0) % 4; ?>"> <!-- carte -->
+<article id="produit-<?php echo $p['idProduit']; ?>" class="product-card reveal delai-<?php echo $i % 4; ?>"> <!-- carte -->
     <a href="produit.php?id=<?php echo $p['idProduit']; ?>" class="product-img"> <!-- lien -->
         <img src="<?php echo IMG_URL . e($p['image']); ?>" alt="<?php echo e($p['nom']); ?>" loading="lazy" width="400" height="340"> <!-- image (alt = texte pour l'accessibilité) -->
         <?php if ($p['bio']): ?><span class="tag-bio"><?php echo icon('leaf', 12); ?> BIO</span><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
         <?php if (!$enStock): ?><span class="stock-out">Épuisé</span><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
         <?php if ($enStock && $p['stock'] <= ProduitBoutiqueController::STOCK_FAIBLE): ?><span class="stock-low">Plus que <?php echo (int) $p['stock']; ?> <?php echo e($p['unite']); ?></span><?php endif; ?> <!-- stock faible : on prévient le client -->
     </a>
+    <?php include 'bouton-favori.php'; ?>
     <div class="product-body"> <!-- bloc « product-body » -->
         <span class="product-farm"><?php echo icon('pin', 14); ?> <?php echo e($p['ferme'] ?? ''); ?></span> <!-- élément « product-farm » -->
         <h3><a href="produit.php?id=<?php echo $p['idProduit']; ?>"><?php echo e($p['nom']); ?></a></h3> <!-- sous-titre -->

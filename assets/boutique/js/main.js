@@ -1,188 +1,205 @@
 // =========================================================
 // main.js : interactions du FrontOffice de la boutique
-// (menu, animations, panier en AJAX, confirmations)
+// (menu, animations, panier sans rechargement, confirmations)
 // =========================================================
 
-document.addEventListener("DOMContentLoaded", function () {                     // on attend que le HTML soit prêt
+document.addEventListener("DOMContentLoaded", function () {
 
-    // ---- Navbar : ombre au défilement + menu mobile ----
-    const navbar = document.getElementById("navbar");                           // barre du haut
-    const menuBtn = document.getElementById("menuBtn");                         // bouton "hamburger"
-    const navLinks = document.getElementById("navLinks");                       // liste des liens
-
+    // ---- 1. Barre de navigation : ombre quand on descend dans la page ----
+    const navbar = document.getElementById("navbar");
     window.addEventListener("scroll", function () {
-        if (navbar) navbar.classList.toggle("scrolled", window.scrollY > 10);   // ombre dès qu'on descend
-    });
-
-    if (menuBtn && navLinks) {
-        menuBtn.addEventListener("click", function () {
-            const ouvert = navLinks.classList.toggle("open");                   // ouvre / ferme le menu
-            menuBtn.setAttribute("aria-expanded", ouvert);                      // info lecteurs d'écran
-        });
-    }
-
-    // ---- Apparition des éléments au défilement ----
-    const observer = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-            if (entry.isIntersecting) {                                         // l'élément arrive à l'écran
-                entry.target.classList.add("revealed");                         // la classe lance l'animation CSS
-                observer.unobserve(entry.target);                               // une fois suffit
-            }
-        });
-    }, { threshold: 0.12 });                                                    // 12 % visible
-
-    document.querySelectorAll(".reveal, .bar-track").forEach(function (el) {
-        observer.observe(el);                                                   // cartes et barres de progression
-    });
-
-    // ---- Messages (toast) qui disparaissent seuls ----
-    document.querySelectorAll(".toast[data-auto-hide]").forEach(function (t) {
-        setTimeout(function () { t.classList.remove("show"); }, 3500);          // après 3,5 s
-    });
-
-    // ---- Sélecteur de quantité (+ / -) ----
-    document.querySelectorAll(".qty").forEach(function (box) {
-        const input = box.querySelector("input");                               // le champ nombre
-        const max = parseInt(input.max || "999", 10);                           // maximum (= stock)
-        const min = parseInt(input.min || "1", 10);                             // minimum
-
-        box.querySelectorAll("button[data-step]").forEach(function (btn) {      // boutons + et -
-            btn.addEventListener("click", function () {
-                let val = parseInt(input.value || "1", 10) + parseInt(btn.dataset.step, 10); // +1 ou -1
-                val = Math.max(min, Math.min(max, val));                        // on reste entre min et max
-                input.value = val;                                              // on affiche
-                if (box.dataset.autosubmit !== undefined) {                     // dans le panier...
-                    box.closest("form").submit();                               // ...on enregistre tout de suite
-                }
-            });
-        });
-
-        if (box.dataset.autosubmit !== undefined) {
-            input.addEventListener("change", function () { box.closest("form").submit(); }); // saisie au clavier
+        if (window.scrollY > 10) {
+            navbar.classList.add("scrolled");
+        } else {
+            navbar.classList.remove("scrolled");
         }
     });
 
-    // ---- Ajout au panier en AJAX (sans recharger la page) ----
+    // ---- 2. Menu du téléphone ----
+    const menuBtn = document.getElementById("menuBtn");
+    const navLinks = document.getElementById("navLinks");
+    menuBtn.addEventListener("click", function () {
+        navLinks.classList.toggle("open");
+        menuBtn.setAttribute("aria-expanded", navLinks.classList.contains("open"));
+    });
+
+    // ---- 3. Apparition des blocs quand on descend ----
+    // Un bloc est visible si son haut est au-dessus du bas de l'écran.
+    // On lui ajoute la classe "revealed" : l'animation est dans style.css.
+    const blocs = document.querySelectorAll(".reveal, .bar-track");
+    function montrerBlocs() {
+        blocs.forEach(function (bloc) {
+            if (bloc.getBoundingClientRect().top < window.innerHeight - 40) {
+                bloc.classList.add("revealed");
+            }
+        });
+    }
+    window.addEventListener("scroll", montrerBlocs);
+    window.addEventListener("resize", montrerBlocs);   // la fenêtre change de taille
+    montrerBlocs();                                    // les blocs déjà à l'écran
+
+    // ---- 4. Message envoyé par PHP : disparaît après 3,5 secondes ----
+    document.querySelectorAll(".toast[data-auto-hide]").forEach(function (toast) {
+        setTimeout(function () {
+            toast.classList.remove("show");
+        }, 3500);
+    });
+
+    // ---- 5. Boutons + et - des quantités ----
+    document.querySelectorAll(".qty").forEach(function (zone) {
+        const input = zone.querySelector("input");
+        const envoyer = zone.hasAttribute("data-autosubmit"); // dans le panier : on enregistre tout de suite
+
+        zone.querySelectorAll("button").forEach(function (bouton) {
+            bouton.addEventListener("click", function () {
+                let quantite = Number(input.value) + Number(bouton.dataset.step); // data-step vaut 1 ou -1
+                if (quantite > Number(input.max)) {
+                    quantite = Number(input.max);
+                }
+                if (quantite < 1) {
+                    quantite = 1;
+                }
+                input.value = quantite;
+                if (envoyer) {
+                    input.form.submit();
+                }
+            });
+        });
+        if (envoyer) {
+            input.addEventListener("change", function () {
+                input.form.submit();
+            });
+        }
+    });
+
+    // ---- 6. Ajouter au panier sans recharger la page ----
     document.querySelectorAll("form.ajax-cart").forEach(function (form) {
-        form.addEventListener("submit", function (e) {
-            e.preventDefault();                                                 // on n'envoie pas le formulaire classique
-            const btn = form.querySelector("button[type=submit]");
-            btn.classList.add("loading");                                       // effet "chargement"
-
-            fetch(form.action, {                                                // envoi en arrière-plan
-                method: "POST",
-                body: new FormData(form),                                       // contient aussi le jeton CSRF caché
-                headers: { "X-Requested-With": "fetch" }                        // le serveur répond alors en JSON
-            })
-                .then(function (r) { return r.json(); })                        // on lit la réponse JSON
-                .then(function (data) {
-                    btn.classList.remove("loading");
-                    afficherToast(data.message, data.ok ? "success" : "error"); // message vert ou rouge
-                    if (data.ok) {
-                        animerVersPanier(btn);                                  // petit point qui vole vers le panier
-                        majCompteur(data.count);                                // nouvelle pastille
-                        btn.classList.add("added");                             // bouton qui "rebondit"
-                        setTimeout(function () { btn.classList.remove("added"); }, 900);
-                    }
-                })
-                .catch(function () {
-                    form.submit();                                              // si le JS échoue : envoi normal
-                });
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            envoyerAuPanier(form);
         });
     });
 
-    // ---- Suppression animée d'une ligne du panier ----
+    // ---- 7. Retirer une ligne du panier : elle glisse, puis le formulaire part ----
     document.querySelectorAll("form.remove-line").forEach(function (form) {
-        form.addEventListener("submit", function (e) {
-            e.preventDefault();                                                 // on attend la fin de l'animation
-            form.closest(".cart-item").classList.add("removing");               // la ligne glisse et disparaît
-            setTimeout(function () { form.submit(); }, 300);                    // puis on envoie
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            form.closest(".cart-item").classList.add("removing");
+            setTimeout(function () {
+                form.submit();
+            }, 300);
         });
     });
 
-    // ---- Confirmation avant les actions destructives ----
-    document.querySelectorAll("[data-confirm]").forEach(function (el) {
-        el.addEventListener("submit", function (e) {
-            if (!confirm(el.dataset.confirm)) {                                 // "Annuler" ?
-                e.preventDefault();                                             // on n'envoie pas
-                e.stopImmediatePropagation();                                   // et on bloque les autres écouteurs
+    // ---- 8. Demander confirmation avant une action importante ----
+    document.querySelectorAll("form[data-confirm]").forEach(function (form) {
+        form.addEventListener("submit", function (event) {
+            if (!confirm(form.dataset.confirm)) {
+                event.preventDefault();
             }
         });
     });
 
-    // ---- Bouton "chargement" sur les formulaires classiques ----
+    // ---- 9. Paiement : le bouton montre que la commande part (si la saisie est correcte) ----
     document.querySelectorAll("form[data-loading]").forEach(function (form) {
-        form.addEventListener("submit", function (e) {
-            if (e.defaultPrevented) return;                                     // la validation a bloqué l'envoi
-            const btn = form.querySelector("button[type=submit]");
-            if (btn) btn.classList.add("loading");                              // évite le double clic
+        form.addEventListener("submit", function (event) {
+            if (!event.defaultPrevented) {             // validation.js n'a pas bloqué l'envoi
+                form.querySelector("button[type=submit]").classList.add("loading");
+            }
         });
     });
 
-    // ---- Filtres de la boutique : envoi automatique ----
-    document.querySelectorAll("[data-autosubmit-change]").forEach(function (el) {
-        el.addEventListener("change", function () { el.form.submit(); });
+    // ---- 10. Filtres de la boutique : envoyés dès qu'on change un choix ----
+    document.querySelectorAll("[data-autosubmit-change]").forEach(function (champ) {
+        champ.addEventListener("change", function () {
+            champ.form.submit();
+        });
     });
 
-    // ---- Compteurs animés de l'accueil ----
-    document.querySelectorAll("[data-count]").forEach(function (el) {
-        const fin = parseInt(el.dataset.count, 10);                             // valeur finale
+    // ---- 11. Compteurs de l'accueil : de 0 jusqu'au vrai nombre ----
+    document.querySelectorAll("[data-count]").forEach(function (element) {
+        const fin = Number(element.dataset.count);
         let actuel = 0;
-        const pas = Math.max(1, Math.ceil(fin / 40));                           // ~40 étapes
-        const timer = setInterval(function () {
-            actuel = Math.min(fin, actuel + pas);
-            el.textContent = actuel + (el.dataset.suffix || "");                // suffixe éventuel (ex : "+")
-            if (actuel >= fin) clearInterval(timer);
-        }, 30);
+        const minuteur = setInterval(function () {
+            if (actuel < fin) {
+                actuel++;
+            } else {
+                clearInterval(minuteur);
+            }
+            element.textContent = actuel;
+        }, 40);
+    });
+
+    // ---- 12. Bouton « Imprimer le reçu » (la mise en page est dans @media print de style.css) ----
+    document.querySelectorAll("[data-imprimer]").forEach(function (bouton) {
+        bouton.addEventListener("click", function () {
+            window.print();
+        });
     });
 });
 
-// ---------- fonctions utilitaires ----------
+// ---------- Fonctions ----------
 
-// Affiche un petit message en bas de l'écran
+// Envoie le formulaire à panier.php avec XMLHttpRequest (atelier 6) et lit la réponse JSON :
+// {"ok": true, "message": "Miel ajouté au panier.", "count": 3}
+function envoyerAuPanier(form) {
+    const bouton = form.querySelector("button[type=submit]");
+    bouton.classList.add("loading");
+
+    const donnees = new FormData(form);                // tous les champs du formulaire
+    donnees.append("ajax", "1");                       // demande à PHP une réponse JSON
+
+    const xhr = new XMLHttpRequest();
+    // getAttribute : le formulaire a aussi un champ nommé « action », donc form.action donnerait ce champ
+    xhr.open("POST", form.getAttribute("action"), true);
+    xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {                    // 4 = la réponse est arrivée
+            bouton.classList.remove("loading");
+            if (xhr.status === 200) {                  // 200 = tout va bien
+                const reponse = JSON.parse(xhr.responseText);
+                if (reponse.ok) {
+                    afficherToast(reponse.message, "success");
+                    majCompteur(reponse.count);
+                    bouton.classList.add("added");
+                    setTimeout(function () {
+                        bouton.classList.remove("added");
+                    }, 900);
+                } else {
+                    afficherToast(reponse.message, "error");
+                }
+            } else {
+                form.submit();                         // problème : envoi normal, avec rechargement
+            }
+        }
+    };
+    xhr.send(donnees);
+}
+
+// Affiche un petit message en bas de l'écran pendant 2,6 secondes
 function afficherToast(message, type) {
-    let toast = document.getElementById("jsToast");                             // déjà créé ?
-    if (!toast) {
-        toast = document.createElement("div");                                  // sinon on le crée
-        toast.id = "jsToast";
-        toast.setAttribute("role", "status");                                   // annoncé par les lecteurs d'écran
-        document.body.appendChild(toast);
+    const ancien = document.getElementById("jsToast");
+    if (ancien) {
+        ancien.remove();                               // un seul message à la fois
     }
-    toast.className = "toast toast-" + type;                                    // couleur selon le type
-    toast.textContent = message;                                                // texte simple (pas de HTML)
-    requestAnimationFrame(function () { toast.classList.add("show"); });        // apparition animée
-    clearTimeout(toast._timer);                                                 // on annule l'ancien minuteur
-    toast._timer = setTimeout(function () { toast.classList.remove("show"); }, 2600);
+    const toast = document.createElement("div");
+    toast.id = "jsToast";
+    toast.className = "toast show toast-" + type;
+    toast.setAttribute("role", "status");
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(function () {
+        toast.remove();
+    }, 2600);
 }
 
-// Met à jour la pastille du panier
-function majCompteur(nb) {
+// Met à jour la pastille du panier et la fait rebondir
+function majCompteur(nombre) {
     const badge = document.getElementById("cartCount");
-    const btn = document.getElementById("cartBtn");
-    if (!badge) return;
-    badge.textContent = nb;                                                     // nouveau nombre
-    badge.classList.toggle("hidden", nb === 0);                                 // cachée si 0
-    btn.setAttribute("aria-label", "Panier, " + nb + " article(s)");
-    badge.classList.remove("bump");                                             // on relance l'animation "bump"
-    void badge.offsetWidth;                                                     // astuce : force le navigateur à recalculer
+    badge.textContent = nombre;
+    badge.classList.remove("hidden");
     badge.classList.add("bump");
-}
-
-// Petit point qui part du bouton et "vole" jusqu'à l'icône du panier
-function animerVersPanier(depart) {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;  // respect de "réduire les animations"
-    const cible = document.getElementById("cartBtn");
-    if (!cible) return;
-    const a = depart.getBoundingClientRect();                                   // position du bouton
-    const b = cible.getBoundingClientRect();                                    // position du panier
-    const dot = document.createElement("span");
-    dot.className = "fly-dot";
-    dot.style.left = (a.left + a.width / 2 - 9) + "px";                         // départ au centre du bouton
-    dot.style.top = (a.top + a.height / 2 - 9) + "px";
-    document.body.appendChild(dot);
-    requestAnimationFrame(function () {                                         // trajet animé par une transition CSS
-        dot.style.transform = "translate(" + (b.left - a.left + b.width / 2 - a.width / 2) + "px," + (b.top - a.top + b.height / 2 - a.height / 2) + "px) scale(0.5)";
-        dot.style.opacity = "0.4";
-    });
-    setTimeout(function () { dot.remove(); }, 700);                             // on retire le point à la fin
+    setTimeout(function () {
+        badge.classList.remove("bump");
+    }, 500);
+    document.getElementById("cartBtn").setAttribute("aria-label", "Panier, " + nombre + " article(s)");
 }

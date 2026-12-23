@@ -10,7 +10,8 @@ class VendeurController
     // Toutes les fermes (filtre "vendeur" de l'administration)
     public function tousLesVendeurs()
     {
-        return config::getConnexion()->query("SELECT idVendeur, nom, ferme, ville FROM vendeur ORDER BY ferme")->fetchAll();  // on récupère toutes les lignes
+        $req = config::getConnexion()->query("SELECT idVendeur, nom, ferme, ville FROM vendeur ORDER BY ferme");
+        return $req->fetchAll();
     }
 
     // Villes proposées dans le formulaire de commande

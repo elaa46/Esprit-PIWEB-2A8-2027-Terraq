@@ -31,12 +31,13 @@ class VenteAdminController extends ControllerBoutique
                 $total += $v['montant'];
             }
         }
+        $vendeurC = new VendeurController();
         $this->render('ventes', [
             'ventes'    => $ventes,
             'total'     => $total,
             'statut'    => $statut,
             'idVendeur' => $idVendeur,
-            'vendeurs'  => (new VendeurController())->tousLesVendeurs(),
+            'vendeurs'  => $vendeurC->tousLesVendeurs(),
             'stats'     => $this->venteC->statistiquesVentes(),
             'statuts'   => VenteController::statuts(),
         ]);
@@ -74,10 +75,13 @@ class VenteAdminController extends ControllerBoutique
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {  // le formulaire a été envoyé
             $this->exigerPost('ventes');                              // CSRF
             $vente = $this->lireFormulaire();                         // valeurs saisies
-            $produit = $this->produit($vente['idProduit']);           // stock du produit choisi
-            $erreurs = $this->venteC->validerVente($vente['idCommande'], $vente['idProduit'], $vente['quantite'],
-                                                   $vente['statutVente'], $produit ? (int) $produit['stock'] : 0); // contrôle PHP
-            if (!$erreurs && !$this->commandeOuverte($vente['idCommande'])) { // règle : pas d'ajout dans une commande annulée
+            $produit = $this->venteC->getProduit($vente['idProduit']);
+            $stock = 0;                                               // produit inconnu : aucun stock
+            if ($produit) {
+                $stock = $produit['stock'];
+            }
+            $erreurs = $this->venteC->validerVente($vente['idCommande'], $vente['idProduit'], $vente['quantite'], $vente['statutVente'], $stock);
+            if (!$erreurs && !$this->venteC->commandeOuverte($vente['idCommande'])) { // règle : pas d'ajout dans une commande annulée
                 $erreurs['idCommande'] = "Cette commande n'existe pas ou elle est annulée.";  // message d'erreur du champ « idCommande »
             }
             if (!$erreurs) {  // rien trouvé ?
@@ -106,10 +110,12 @@ class VenteAdminController extends ControllerBoutique
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {  // le formulaire a été envoyé
             $this->exigerPost('ventes');
             $saisie = $this->lireFormulaire();
+            // stock possible = stock restant + ce que cette vente avait déjà pris
+            $produit = $this->venteC->getProduit($vente['idProduit']);
+            $stock = $produit['stock'] + $vente['quantite'];
+
             $vente['quantite'] = $saisie['quantite'];                 // seuls la quantité et le statut changent
             $vente['statutVente'] = $saisie['statutVente'];
-            $produit = $this->produit($vente['idProduit']);
-            $stock = (int) $produit['stock'] + (int) $this->venteC->getVente($id)['quantite']; // l'ancienne quantité est "rendue"
             $erreurs = $this->venteC->validerVente($vente['idCommande'], $vente['idProduit'], $vente['quantite'], $vente['statutVente'], $stock);  // on demande au contrôleur métier : validerVente()
             if (!$erreurs) {  // rien trouvé ?
                 $this->venteC->modifierVente($id, (int) $vente['quantite'], $vente['statutVente']);
@@ -125,16 +131,32 @@ class VenteAdminController extends ControllerBoutique
     public function statut()
     {
         $this->exigerPost('ventes');
-        $ok = $this->venteC->changerStatutVente((int) ($_POST['idVente'] ?? 0), $_POST['statut'] ?? '');  // valeur envoyée par le formulaire
-        $this->retour('ventes', $ok ? "Statut de la vente mis à jour." : "Cette vente ne peut plus être modifiée.", $ok ? 'success' : 'error', $this->filtres());  // retour vers une autre page avec un message
+        $id = (int) ($_POST['idVente'] ?? 0);
+        $ok = $this->venteC->changerStatutVente($id, $_POST['statut'] ?? '');
+
+        $message = "Cette vente ne peut plus être modifiée.";
+        $type = 'error';
+        if ($ok) {
+            $message = "Statut de la vente mis à jour.";
+            $type = 'success';
+        }
+        $this->retour('ventes', $message, $type, $this->filtres());
     }
 
     // ---------- DELETE ----------
     public function supprimer()
     {
         $this->exigerPost('ventes');
-        $ok = $this->venteC->supprimerVente((int) ($_POST['idVente'] ?? 0)); // le stock et la commande sont corrigés
-        $this->retour('ventes', $ok ? "Vente supprimée." : "Vente introuvable.", $ok ? 'success' : 'error', $this->filtres());  // retour vers une autre page avec un message
+        $id = (int) ($_POST['idVente'] ?? 0);
+        $ok = $this->venteC->supprimerVente($id);
+
+        $message = "Vente introuvable.";
+        $type = 'error';
+        if ($ok) {
+            $message = "Vente supprimée.";
+            $type = 'success';
+        }
+        $this->retour('ventes', $message, $type, $this->filtres());
     }
 
     // ---------- outils privés ----------
@@ -149,24 +171,16 @@ class VenteAdminController extends ControllerBoutique
         ];
     }
 
-    private function produit($idProduit)
-    {
-        $req = config::getConnexion()->prepare("SELECT * FROM produit WHERE idProduit = :id");  // requête préparée : les valeurs sont envoyées à part (anti injection SQL)
-        $req->execute(['id' => $idProduit]);  // on exécute la requête avec ses valeurs
-        return $req->fetch();  // on récupère une ligne (ou false)
-    }
-
-    private function commandeOuverte($idCommande)
-    {
-        $req = config::getConnexion()->prepare("SELECT COUNT(*) FROM commande WHERE idCommande = :id AND statutCommande <> 'Annulée'");  // requête préparée : les valeurs sont envoyées à part (anti injection SQL)
-        $req->execute(['id' => $idCommande]);  // on exécute la requête avec ses valeurs
-        return $req->fetchColumn() > 0;  // on récupère une seule valeur
-    }
-
     private function filtres()
     {
-        parse_str($_POST['retour'] ?? '', $p);                        // filtres de la liste, renvoyés par un champ caché
-        return array_intersect_key($p, array_flip(['statut', 'vendeur']));
+        $filtres = [];
+        if (!empty($_POST['filtreStatut'])) {
+            $filtres['statut'] = $_POST['filtreStatut'];
+        }
+        if (!empty($_POST['filtreVendeur'])) {
+            $filtres['vendeur'] = $_POST['filtreVendeur'];
+        }
+        return $filtres;
     }
 
     private function afficherFormulaire($vente, $erreurs, $modeEdition)

@@ -11,13 +11,17 @@ $tri = $_GET['tri'] ?? 'recent';  // valeur lue dans l'adresse (?...=)
 $bio = isset($_GET['bio']);  // valeur lue dans l'adresse (?...=)
 $categorie = $_GET['cat'] ?? '';  // catégorie choisie (vérifiée dans le contrôleur)
 
-$produits = $produitC->listerOffres($recherche, $tri, $bio, $categorie);  // on demande au contrôleur : listerOffres()
+$prixMax = trim($_GET['prix'] ?? '');                                 // prix maximum, en dinars
+if (!is_numeric($prixMax) || $prixMax <= 0) {                         // vide ou faux : pas de filtre
+    $prixMax = '';
+}
 
-// Adresse d'un bouton de catégorie : on garde la recherche, le tri et le filtre bio
-function lienCategorie($cat, $recherche, $tri, $bio)
-{
-    $params = array_filter(['q' => $recherche, 'tri' => $tri !== 'recent' ? $tri : '', 'bio' => $bio ? 1 : '', 'cat' => $cat]);
-    return 'boutique.php' . ($params ? '?' . http_build_query($params) : '');
+$produits = $produitC->listerOffres($recherche, $tri, $bio, $categorie, $prixMax);
+
+// Les filtres déjà choisis, pour que les boutons de catégorie les gardent dans leur adresse
+$filtres = '&q=' . urlencode($recherche) . '&tri=' . urlencode($tri) . '&prix=' . urlencode($prixMax);
+if ($bio) {
+    $filtres .= '&bio=1';
 }
 
 $pageTitle = "Boutique";  // titre de l'onglet
@@ -41,7 +45,7 @@ $pageTitle = "Boutique";  // titre de l'onglet
         <p>Des produits frais publiés directement par les agriculteurs de la plateforme.</p> <!-- paragraphe -->
     </div>
 
-    <form id="filtres" class="filters fade-in" style="--i:1" method="get" action="boutique.php" role="search"> <!-- formulaire GET : les filtres apparaissent dans l'adresse -->
+    <form id="filtres" class="filters fade-in delai-1" method="get" action="boutique.php" role="search"> <!-- formulaire GET : les filtres apparaissent dans l'adresse -->
         <div class="search-box"> <!-- bloc « search-box » -->
             <?php echo icon('search', 18); ?> <!-- valeur affichée par PHP -->
             <label for="q" class="sr-only">Rechercher</label> <!-- étiquette du champ -->
@@ -54,6 +58,8 @@ $pageTitle = "Boutique";  // titre de l'onglet
             <option value="prix-desc" <?php echo $tri === 'prix-desc' ? 'selected' : ''; ?>>Prix décroissant</option> <!-- choix de la liste -->
             <option value="nom" <?php echo $tri === 'nom' ? 'selected' : ''; ?>>Nom A → Z</option> <!-- choix de la liste -->
         </select>
+        <label for="prix" class="sr-only">Prix maximum en dinars</label>
+        <input type="number" id="prix" name="prix" class="prix-max" min="1" step="1" placeholder="Prix max (DT)" value="<?php echo e($prixMax); ?>" data-autosubmit-change>
         <label class="checkbox"> <!-- étiquette du champ -->
             <input type="checkbox" name="bio" value="1" <?php echo $bio ? 'checked' : ''; ?> data-autosubmit-change> Bio uniquement
         </label>
@@ -61,9 +67,9 @@ $pageTitle = "Boutique";  // titre de l'onglet
     </form> <!-- fin de form -->
 
     <nav class="cat-chips" aria-label="Catégories"> <!-- un clic = un filtre ; le filtre actif est surligné -->
-        <a href="<?php echo e(lienCategorie('', $recherche, $tri, $bio)); ?>" <?php echo $categorie === '' ? 'aria-current="page"' : ''; ?>>Tout</a>
+        <a href="boutique.php?cat=<?php echo e($filtres); ?>" <?php echo $categorie === '' ? 'aria-current="page"' : ''; ?>>Tout</a>
         <?php foreach (ProduitBoutiqueController::categories() as $c): ?>
-            <a href="<?php echo e(lienCategorie($c, $recherche, $tri, $bio)); ?>" <?php echo $categorie === $c ? 'aria-current="page"' : ''; ?>><?php echo e($c); ?></a>
+            <a href="boutique.php?cat=<?php echo urlencode($c) . e($filtres); ?>" <?php echo $categorie === $c ? 'aria-current="page"' : ''; ?>><?php echo e($c); ?></a>
         <?php endforeach; ?>
     </nav>
     <?php if ($categorie !== ''): ?><input type="hidden" form="filtres" name="cat" value="<?php echo e($categorie); ?>"><?php endif; ?> <!-- la recherche garde la catégorie choisie -->

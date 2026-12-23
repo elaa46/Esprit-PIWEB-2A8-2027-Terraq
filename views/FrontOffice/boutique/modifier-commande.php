@@ -12,7 +12,10 @@ require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/VendeurContro
 $ecommerceC = new ECommerceController();                              // nouvel objet ECommerceController
 $reference = trim($_GET['ref'] ?? '');                                // référence lue dans l'adresse (?ref=TQ-1002)
 $compte = terraqCompte();                                             // compte TERRAQ connecté (ou null)
-$email = $compte ? $compte['email'] : ($_SESSION['emailClient'] ?? ''); // connecté : e-mail du compte ; sinon celui saisi dans « Mes commandes »
+$email = $_SESSION['emailClient'] ?? '';                               // visiteur : e-mail de sa recherche
+if ($compte) {
+    $email = $compte['email'];                                        // connecté : e-mail du compte
+}
 
 $commande = $ecommerceC->commandeModifiableParClient($reference, $email); // sa commande, et encore « En attente » ?
 if (!$commande) {
@@ -36,8 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {                          // le form
     foreach ($donnees as $champ => $v) {                              // on relit chaque champ envoyé
         $donnees[$champ] = trim($_POST[$champ] ?? '');
     }
-    [$ok, $erreurs] = $ecommerceC->modifierParClient($reference, $email, $donnees); // contrôle PHP + UPDATE
-    if ($ok) {
+    $erreurs = $ecommerceC->modifierParClient($reference, $email, $donnees); // tableau vide = c'est enregistré
+    if (empty($erreurs)) {
         flash("Commande " . $reference . " modifiée.");               // message affiché sur la page suivante
         rediriger('ecommerce.php');
     }
@@ -46,9 +49,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {                          // le form
 // affiche l'erreur PHP sous un champ
 function erreurChampClient($champ, $erreurs)
 {
-    return isset($erreurs[$champ])
-        ? '<p class="field-error">' . icon('x', 14) . e($erreurs[$champ]) . '</p>'
-        : '';
+    if (!isset($erreurs[$champ])) {
+        return '';
+    }
+    return '<p class="field-error">' . icon('x', 14) . e($erreurs[$champ]) . '</p>';
 }
 
 $pageTitle = "Modifier ma commande";                                  // titre de l'onglet
@@ -125,7 +129,7 @@ $pageTitle = "Modifier ma commande";                                  // titre d
 
         <p class="helper"><?php echo icon('mail', 14); ?> E-mail de la commande : <strong><?php echo e($commande['emailClient']); ?></strong> (non modifiable) · Total : <strong><?php echo prix($commande['total']); ?></strong></p>
 
-        <div style="display:flex; gap:10px; margin-top:16px"> <!-- boutons -->
+        <div class="form-actions"> <!-- boutons -->
             <button type="submit" class="btn btn-primary"><?php echo icon('check', 18); ?> Enregistrer</button>
             <a href="ecommerce.php" class="btn btn-ghost">Annuler</a>
         </div>

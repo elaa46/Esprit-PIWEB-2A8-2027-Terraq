@@ -5,13 +5,22 @@ require_once __DIR__ . '/../../../controllers/FrontOffice/boutique/VenteControll
 
 $venteC = new VenteController();  // nouvel objet VenteController
 $top = $venteC->meilleuresVentes(10);  // on demande au contrôleur : meilleuresVentes()
-$vendeurs = $venteC->meilleursVendeurs(3);  // on demande au contrôleur : meilleursVendeurs()
-$maxVendu = $top ? max(array_column($top, 'totalVendu')) : 1;
+$vendeurs = $venteC->meilleursVendeurs();  // on demande au contrôleur : meilleursVendeurs()
+$maxVendu = 1;
+if ($top) {
+    $maxVendu = $top[0]['totalVendu'];                                // la liste est triée : le premier est le maximum
+}
 
 // ordre du podium : 2e - 1er - 3e
-$podium = [];  // tableau vide au départ
-foreach ([1, 0, 2] as $k) {
-    if (isset($top[$k])) $podium[$k] = $top[$k];
+$podium = [];                                                         // [place - 1 => produit]
+if (isset($top[1])) {
+    $podium[1] = $top[1];
+}
+if (isset($top[0])) {
+    $podium[0] = $top[0];
+}
+if (isset($top[2])) {
+    $podium[2] = $top[2];
 }
 
 $pageTitle = "Top ventes";  // titre de l'onglet
@@ -39,9 +48,9 @@ $pageTitle = "Top ventes";  // titre de l'onglet
         <div class="empty"><span class="ic"><?php echo icon('trophy', 34); ?></span><h3>Pas encore de ventes</h3><p>Le classement apparaîtra après les premières commandes.</p></div> <!-- bloc « empty » -->
     <?php else: ?> <!-- sinon -->
 
-        <div class="podium" style="margin-top:28px"> <!-- bloc « podium » -->
+        <div class="podium"> <!-- bloc « podium » -->
             <?php foreach ($podium as $k => $p): ?> <!-- boucle : un passage par élément de $podium -->
-                <a href="produit.php?id=<?php echo $p['idProduit']; ?>" class="podium-item rank-<?php echo $k + 1; ?> fade-in" style="--i: <?php echo $k === 0 ? 2 : ($k === 1 ? 0 : 1); ?>; color: inherit"> <!-- lien -->
+                <a href="produit.php?id=<?php echo $p['idProduit']; ?>" class="podium-item rank-<?php echo $k + 1; ?> fade-in"> <!-- lien -->
                     <span class="rank"><?php echo $k + 1; ?></span> <!-- élément « rank » -->
                     <img src="<?php echo IMG_URL . e($p['image']); ?>" alt="<?php echo e($p['nom']); ?>" loading="lazy"> <!-- image (alt = texte pour l'accessibilité) -->
                     <h3><?php echo e($p['nom']); ?></h3> <!-- sous-titre -->
@@ -51,10 +60,10 @@ $pageTitle = "Top ventes";  // titre de l'onglet
             <?php endforeach; ?> <!-- fin de la boucle -->
         </div>
 
-        <h2 class="reveal" style="margin-bottom:18px">Top 10</h2> <!-- titre de section -->
+        <h2 class="titre-liste reveal">Top 10</h2> <!-- titre de section -->
         <div class="rank-list"> <!-- bloc « rank-list » -->
             <?php foreach ($top as $k => $p): ?> <!-- boucle : un passage par élément de $top -->
-                <div class="rank-row reveal" style="--i: <?php echo $k % 5; ?>"> <!-- bloc « rank-row » -->
+                <div class="rank-row reveal delai-<?php echo $k % 5; ?>"> <!-- bloc « rank-row » -->
                     <span class="num">#<?php echo $k + 1; ?></span> <!-- élément « num » -->
                     <img src="<?php echo IMG_URL . e($p['image']); ?>" alt="" loading="lazy"> <!-- image (alt = texte pour l'accessibilité) -->
                     <div>
@@ -62,7 +71,7 @@ $pageTitle = "Top ventes";  // titre de l'onglet
                         <span class="muted"><?php echo e($p['categorie']); ?> · <?php echo (int) $p['totalVendu']; ?> <?php echo e($p['unite']); ?> vendus</span> <!-- élément « muted » -->
                     </div>
                     <div class="bar-track" title="<?php echo (int) $p['totalVendu']; ?> vendus"> <!-- bloc « bar-track » -->
-                        <span style="width: <?php echo round($p['totalVendu'] / $maxVendu * 100); ?>%"></span>
+                        <span class="largeur-<?php echo pourcentage($p['totalVendu'], $maxVendu); ?>"></span>
                     </div>
                     <form action="panier.php" method="post" class="ajax-cart"> <!-- formulaire envoyé en POST -->
                         <?php echo AuthBoutiqueController::champCsrf(); ?> <!-- jeton CSRF caché -->
@@ -79,7 +88,7 @@ $pageTitle = "Top ventes";  // titre de l'onglet
                 <div class="section-head reveal"><div><span class="eyebrow">Fermes à l'honneur</span><h2>Meilleurs vendeurs</h2></div></div> <!-- bloc « section-head » -->
                 <div class="sellers"> <!-- bloc « sellers » -->
                     <?php foreach ($vendeurs as $k => $v): ?> <!-- boucle : un passage par élément de $vendeurs -->
-                        <div class="seller-card reveal" style="--i: <?php echo $k; ?>"> <!-- bloc « seller-card » -->
+                        <div class="seller-card reveal delai-<?php echo $k; ?>"> <!-- bloc « seller-card » -->
                             <span class="avatar"><?php echo e(mb_substr($v['ferme'], 0, 1)); ?></span> <!-- élément « avatar » -->
                             <div>
                                 <h3><?php echo e($v['ferme']); ?></h3> <!-- sous-titre -->

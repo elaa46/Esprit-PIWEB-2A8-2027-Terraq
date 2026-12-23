@@ -38,7 +38,10 @@ if (!$compte && isset($_GET['email'])) {                              // recherc
     }
 }
 $email = $_SESSION['emailClient'] ?? '';
-$commandes = $email ? $ecommerceC->commandesParEmail($email) : [];
+$commandes = [];
+if ($email !== '') {
+    $commandes = $ecommerceC->commandesParEmail($email);
+}
 
 $etapes = ['En attente', 'Confirmée', 'Expédiée', 'Livrée'];
 
@@ -68,7 +71,7 @@ $pageTitle = "Mes commandes";  // titre de l'onglet
     </div>
 
     <?php if (!$compte): ?> <!-- le formulaire de recherche ne sert qu'au visiteur non connecté -->
-        <form class="lookup fade-in" style="--i:1; margin-bottom:32px" method="get" action="ecommerce.php"> <!-- formulaire GET : les filtres apparaissent dans l'adresse -->
+        <form class="lookup marge-bas fade-in delai-1" method="get" action="ecommerce.php"> <!-- formulaire GET : les filtres apparaissent dans l'adresse -->
             <label for="email" class="sr-only">E-mail</label> <!-- étiquette du champ -->
             <input type="email" id="email" name="email" placeholder="vous@exemple.tn" value="<?php echo e($email); ?>" required> <!-- champ de saisie (email) -->
             <button type="submit" class="btn btn-primary"><?php echo icon('search', 18); ?> Rechercher</button> <!-- bouton d'envoi -->
@@ -90,7 +93,7 @@ $pageTitle = "Mes commandes";  // titre de l'onglet
         $position = array_search($c['statutCommande'], $etapes);
         $annulee = $c['statutCommande'] === 'Annulée';
     ?>
-        <article class="order-card reveal" style="--i: <?php echo $i % 3; ?>"> <!-- carte -->
+        <article class="order-card reveal delai-<?php echo $i % 3; ?>"> <!-- carte -->
             <div class="order-head"> <!-- bloc « order-head » -->
                 <div>
                     <h3><?php echo e($c['reference']); ?> <?php echo badgeStatut($c['statutCommande']); ?></h3> <!-- sous-titre -->
@@ -104,7 +107,7 @@ $pageTitle = "Mes commandes";  // titre de l'onglet
 
             <?php if (!$annulee): ?> <!-- affiché seulement si la condition est vraie -->
                 <div class="timeline" aria-label="Suivi : <?php echo e($c['statutCommande']); ?>"> <!-- bloc « timeline » -->
-                    <span class="bar" style="width: <?php echo $position * 25; ?>%"></span> <!-- élément « bar » -->
+                    <span class="bar largeur-<?php echo $position * 25; ?>"></span> <!-- élément « bar » -->
                     <?php foreach ($etapes as $k => $etape): ?> <!-- boucle : un passage par élément de $etapes -->
                         <div class="tl-step <?php echo $k <= $position ? 'done' : ''; ?>"> <!-- bloc « tl-step » -->
                             <span class="dot"><?php echo $k <= $position ? icon('check', 14) : ''; ?></span> <!-- élément « dot » -->
@@ -123,25 +126,34 @@ $pageTitle = "Mes commandes";  // titre de l'onglet
                         <strong><?php echo prix($l['montant']); ?></strong> <!-- texte en gras -->
                     </div>
                 <?php endforeach; ?> <!-- fin de la boucle -->
-                <p class="order-meta" style="margin-top:10px"><?php echo icon('pin', 14); ?> <?php echo e($c['adresseLivraison'] . ', ' . $c['ville']); ?> · Livraison : <?php echo $c['fraisLivraison'] > 0 ? prix($c['fraisLivraison']) : 'gratuite'; ?></p> <!-- paragraphe -->
+                <p class="order-meta marge-haut-petite"><?php echo icon('pin', 14); ?> <?php echo e($c['adresseLivraison'] . ', ' . $c['ville']); ?> · Livraison : <?php echo $c['fraisLivraison'] > 0 ? prix($c['fraisLivraison']) : 'gratuite'; ?></p> <!-- paragraphe -->
             </details>
 
-            <?php if ($c['statutCommande'] === 'En attente'): ?> <!-- règle métier : modifiable seulement avant confirmation -->
-                <a href="modifier-commande.php?ref=<?php echo urlencode($c['reference']); ?>" class="btn btn-ghost btn-sm" style="margin-top:14px"><?php echo icon('pin', 16); ?> Modifier la livraison</a> <!-- UPDATE côté client -->
-            <?php endif; ?>
-            <?php if (in_array($c['statutCommande'], ['En attente', 'Confirmée'])): ?> <!-- affiché seulement si la condition est vraie -->
-                <form method="post" action="ecommerce.php" style="margin-top:14px" data-confirm="Annuler la commande <?php echo e($c['reference']); ?> ?"> <!-- formulaire envoyé en POST -->
-                    <?php echo AuthBoutiqueController::champCsrf(); ?> <!-- jeton CSRF caché -->
-                    <input type="hidden" name="action" value="annuler"> <!-- champ caché -->
-                    <input type="hidden" name="reference" value="<?php echo e($c['reference']); ?>"> <!-- champ caché -->
-                    <button type="submit" class="btn btn-danger btn-sm"><?php echo icon('x', 16); ?> Annuler la commande</button> <!-- bouton d'envoi -->
-                </form> <!-- fin de form -->
-            <?php endif; ?> <!-- fin de la condition -->
+            <div class="order-actions">
+                <?php if ($c['statutCommande'] === 'En attente'): ?> <!-- UPDATE côté client -->
+                    <a href="modifier-commande.php?ref=<?php echo urlencode($c['reference']); ?>" class="btn btn-ghost btn-sm"><?php echo icon('pin', 16); ?> Modifier la livraison</a>
+                <?php endif; ?>
+                <!-- remet les mêmes produits dans le panier -->
+                <form method="post" action="panier.php">
+                    <?php echo AuthBoutiqueController::champCsrf(); ?>
+                    <input type="hidden" name="action" value="recommander">
+                    <input type="hidden" name="reference" value="<?php echo e($c['reference']); ?>">
+                    <button type="submit" class="btn btn-ghost btn-sm"><?php echo icon('cart', 16); ?> Commander à nouveau</button>
+                </form>
+                <?php if ($c['statutCommande'] === 'En attente' || $c['statutCommande'] === 'Confirmée'): ?> <!-- règle : pas encore expédiée -->
+                    <form method="post" action="ecommerce.php" data-confirm="Annuler la commande <?php echo e($c['reference']); ?> ?">
+                        <?php echo AuthBoutiqueController::champCsrf(); ?>
+                        <input type="hidden" name="action" value="annuler">
+                        <input type="hidden" name="reference" value="<?php echo e($c['reference']); ?>">
+                        <button type="submit" class="btn btn-danger btn-sm"><?php echo icon('x', 16); ?> Annuler la commande</button>
+                    </form>
+                <?php endif; ?>
+            </div>
         </article> <!-- fin de article -->
     <?php endforeach; ?> <!-- fin de la boucle -->
 
     <?php if (!$email): ?> <!-- affiché seulement si la condition est vraie -->
-        <div class="alert alert-info fade-in" style="--i:2"> <!-- bloc « alert » -->
+        <div class="alert alert-info fade-in delai-2"> <!-- bloc « alert » -->
             <?php echo icon('mail', 18); ?> <!-- valeur affichée par PHP -->
             <span>Astuce démo : essayez avec <strong>karim@mail.tn</strong> ou <strong>ines@mail.tn</strong>.</span>
         </div>

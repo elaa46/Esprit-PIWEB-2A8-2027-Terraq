@@ -12,8 +12,11 @@ function isActive($page, $currentPage)
 // Construit un lien vers une page du BackOffice : url('produits', ['q' => 'miel'])
 function url($page, $params = [])
 {
-    $params = array_merge(['page' => $page], $params);                // on met "page" en premier
-    return 'index.php?' . http_build_query($params);                  // -> index.php?page=produits&q=miel
+    $adresse = 'index.php?page=' . $page;
+    foreach ($params as $nom => $valeur) {
+        $adresse .= '&' . $nom . '=' . urlencode($valeur);            // urlencode protège les accents et les espaces
+    }
+    return $adresse;
 }
 
 // Affiche le message d'erreur d'un champ de formulaire (s'il existe)

@@ -69,7 +69,8 @@ $action = $modeEdition ? url('commande-modifier', ['id' => $commande['idCommande
                 <div class="form-group <?php echo isset($erreurs['statutCommande']) ? 'has-error' : ''; ?>"> <!-- bloc « form-group » -->
                     <label for="statutCommande">Statut</label> <!-- étiquette du champ -->
                     <select id="statutCommande" name="statutCommande" data-rules="required"> <!-- liste déroulante -->
-                        <?php foreach (array_diff($statuts, ['Annulée']) as $s): ?>
+                        <?php foreach ($statuts as $s): ?>
+                            <?php if ($s === 'Annulée') continue; ?> <!-- on ne crée pas une commande déjà annulée -->
                             <option <?php echo $commande['statutCommande'] === $s ? 'selected' : ''; ?>><?php echo e($s); ?></option> <!-- choix de la liste -->
                         <?php endforeach; ?> <!-- fin de la boucle -->
                     </select>
