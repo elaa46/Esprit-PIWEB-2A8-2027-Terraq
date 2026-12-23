@@ -69,7 +69,7 @@ $codeBloque = $modeEdition && $role['systeme'];
                 <code id="couleurCode"><?php echo e(strtoupper($d['couleur'])); ?></code>
             </div>
             <p class="helper">Aperçu de l'étiquette :</p> <!-- paragraphe -->
-            <span class="role-pill" id="apercuRole" style="--role: <?php echo e($d['couleur']); ?>"><?php echo e($d['nom'] ?: 'Nom du rôle'); ?></span> <!-- élément « role-pill » -->
+            <span class="role-pill" id="apercuRole"><?php echo e($d['nom'] ?: 'Nom du rôle'); ?></span> <!-- élément « role-pill » -->
             <?php echo erreurChamp('couleur', $erreurs); ?> <!-- valeur affichée par PHP -->
         </div>
 

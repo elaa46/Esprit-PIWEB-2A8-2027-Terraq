@@ -140,15 +140,15 @@ $currentPage = 'profil';  // page courante (lien actif du menu)
             </form> <!-- fin de form -->
 
             <?php if ($moi['avatar']): ?> <!-- affiché seulement si la condition est vraie -->
-                <form method="post" action="profil-modifier.php" style="margin-top:12px"> <!-- formulaire envoyé en POST -->
+                <form method="post" action="profil-modifier.php" class="form-suite"> <!-- formulaire envoyé en POST -->
                     <?php echo Securite::champCsrf(); ?> <!-- valeur affichée par PHP -->
                     <button type="submit" name="supprimerPhoto" value="1" class="btn btn-danger btn-sm"><?php echo icon('trash', 16); ?> Supprimer ma photo</button> <!-- bouton d'envoi -->
                 </form> <!-- fin de form -->
             <?php endif; ?> <!-- fin de la condition -->
         </section> <!-- fin de section -->
 
-        <aside class="panel fade-in" style="--i:1"> <!-- colonne latérale -->
-            <h2 style="margin-bottom:12px">Ce que vous ne pouvez pas changer</h2> <!-- titre de section -->
+        <aside class="panel fade-in delai-1"> <!-- colonne latérale -->
+            <h2>Ce que vous ne pouvez pas changer</h2> <!-- titre de section -->
             <p class="muted">Votre rôle (<?php echo e($moi['nomRole']); ?>) et le statut de votre compte sont gérés par l'équipe TERRAQ. Pour un changement, écrivez à contact@terraq.tn.</p> <!-- texte secondaire -->
         </aside> <!-- fin de aside -->
     </div>

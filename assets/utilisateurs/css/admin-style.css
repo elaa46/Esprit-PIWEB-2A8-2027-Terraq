@@ -396,7 +396,7 @@ a.kpi:hover { transform: translateY(-4px); }
     width: 10px; /* largeur */
     height: 10px; /* hauteur */
     border-radius: 50%; /* coins arrondis */
-    background: var(--cat); /* fond */
+    background: var(--role); /* fond */
     margin-right: 8px; /* marge à droite */
 }
 
@@ -411,7 +411,7 @@ a.kpi:hover { transform: translateY(-4px); }
     display: block; /* type d'affichage */
     height: 100%; /* hauteur */
     border-radius: inherit; /* coins arrondis */
-    background: var(--cat); /* fond */
+    background: var(--role); /* fond */
     transform-origin: left; /* point d'origine de la transformation */
     animation: growX 900ms 200ms var(--ease-out) both; /* animation @keyframes */
 }
@@ -1264,3 +1264,74 @@ main {
     main { animation: none; }
     .stat-card:hover { transform: none; }
 }
+
+/* ---------- Petites classes (à la place des style="..." dans les pages) ---------- */
+
+/* Longueur des barres « Utilisateurs par rôle », de 5 en 5 */
+.largeur-0 { width: 0%; }
+.largeur-5 { width: 5%; }
+.largeur-10 { width: 10%; }
+.largeur-15 { width: 15%; }
+.largeur-20 { width: 20%; }
+.largeur-25 { width: 25%; }
+.largeur-30 { width: 30%; }
+.largeur-35 { width: 35%; }
+.largeur-40 { width: 40%; }
+.largeur-45 { width: 45%; }
+.largeur-50 { width: 50%; }
+.largeur-55 { width: 55%; }
+.largeur-60 { width: 60%; }
+.largeur-65 { width: 65%; }
+.largeur-70 { width: 70%; }
+.largeur-75 { width: 75%; }
+.largeur-80 { width: 80%; }
+.largeur-85 { width: 85%; }
+.largeur-90 { width: 90%; }
+.largeur-95 { width: 95%; }
+.largeur-100 { width: 100%; }
+
+/* Hauteur des barres « Inscriptions » (3 % au minimum pour voir la barre) */
+.chart .hauteur-0 { height: 3%; }
+.chart .hauteur-5 { height: 5%; }
+.chart .hauteur-10 { height: 10%; }
+.chart .hauteur-15 { height: 15%; }
+.chart .hauteur-20 { height: 20%; }
+.chart .hauteur-25 { height: 25%; }
+.chart .hauteur-30 { height: 30%; }
+.chart .hauteur-35 { height: 35%; }
+.chart .hauteur-40 { height: 40%; }
+.chart .hauteur-45 { height: 45%; }
+.chart .hauteur-50 { height: 50%; }
+.chart .hauteur-55 { height: 55%; }
+.chart .hauteur-60 { height: 60%; }
+.chart .hauteur-65 { height: 65%; }
+.chart .hauteur-70 { height: 70%; }
+.chart .hauteur-75 { height: 75%; }
+.chart .hauteur-80 { height: 80%; }
+.chart .hauteur-85 { height: 85%; }
+.chart .hauteur-90 { height: 90%; }
+.chart .hauteur-95 { height: 95%; }
+.chart .hauteur-100 { height: 100%; }
+
+/* Anneau « profil complété » */
+.rempli-0 { --p: 0; }
+.rempli-5 { --p: 5; }
+.rempli-10 { --p: 10; }
+.rempli-15 { --p: 15; }
+.rempli-20 { --p: 20; }
+.rempli-25 { --p: 25; }
+.rempli-30 { --p: 30; }
+.rempli-35 { --p: 35; }
+.rempli-40 { --p: 40; }
+.rempli-45 { --p: 45; }
+.rempli-50 { --p: 50; }
+.rempli-55 { --p: 55; }
+.rempli-60 { --p: 60; }
+.rempli-65 { --p: 65; }
+.rempli-70 { --p: 70; }
+.rempli-75 { --p: 75; }
+.rempli-80 { --p: 80; }
+.rempli-85 { --p: 85; }
+.rempli-90 { --p: 90; }
+.rempli-95 { --p: 95; }
+.rempli-100 { --p: 100; }

@@ -28,14 +28,14 @@ $completion = UtilisateurController::completionProfil($u);
     <?php endif; ?> <!-- fin de la condition -->
 </div>
 
-<section class="card user-hero" style="--role: <?php echo e($u['couleurRole']); ?>"> <!-- section « card » -->
+<section class="card user-hero role-<?php echo $u['idRole']; ?>"> <!-- section « card » -->
     <?php echo avatar($u, 'avatar-lg'); ?> <!-- valeur affichée par PHP -->
     <div class="who"> <!-- bloc « who » -->
         <h2><?php echo e($u['prenom'] . ' ' . $u['nom']); ?> <?php echo $estMoi ? '<span class="badge badge-info">Vous</span>' : ''; ?></h2> <!-- titre de section -->
-        <div class="tags"><?php echo badgeRole($u['nomRole'], $u['couleurRole']); ?> <?php echo badgeStatut($u['statut']); ?></div> <!-- bloc « tags » -->
+        <div class="tags"><?php echo badgeRole($u['nomRole'], $u['idRole']); ?> <?php echo badgeStatut($u['statut']); ?></div> <!-- bloc « tags » -->
         <?php if ($u['bio']): ?><p class="muted">« <?php echo e($u['bio']); ?> »</p><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
     </div>
-    <div class="mini-ring" style="--p: <?php echo $completion; ?>" title="Profil complété à <?php echo $completion; ?> %"><?php echo $completion; ?>%</div> <!-- bloc « mini-ring » -->
+    <div class="mini-ring rempli-<?php echo arrondiA5($completion); ?>" title="Profil complété à <?php echo $completion; ?> %"><?php echo $completion; ?>%</div> <!-- bloc « mini-ring » -->
 </section> <!-- fin de section -->
 
 <div class="grid-2"> <!-- bloc « grid-2 » -->

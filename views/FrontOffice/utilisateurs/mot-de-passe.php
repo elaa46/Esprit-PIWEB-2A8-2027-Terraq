@@ -79,9 +79,9 @@ $currentPage = 'profil';  // page courante (lien actif du menu)
             </form> <!-- fin de form -->
         </section> <!-- fin de section -->
 
-        <aside class="panel fade-in" style="--i:1"> <!-- colonne latérale -->
-            <h2 style="margin-bottom:12px">Un bon mot de passe</h2> <!-- titre de section -->
-            <ul class="muted" style="padding-left:18px; display:grid; gap:6px"> <!-- liste -->
+        <aside class="panel fade-in delai-1"> <!-- colonne latérale -->
+            <h2>Un bon mot de passe</h2> <!-- titre de section -->
+            <ul class="muted conseils"> <!-- liste -->
                 <li>Au moins 8 caractères</li> <!-- élément de liste -->
                 <li>Mélangez majuscules, minuscules et chiffres</li> <!-- élément de liste -->
                 <li>Ajoutez un symbole pour le rendre excellent</li> <!-- élément de liste -->

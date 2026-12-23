@@ -105,6 +105,8 @@ utilisateur (1) ────< (N) journal_connexion
 ## Tech Stack
 
 ### Frontend
+- Le CSS est **séparé du code** : aucun `style="..."` ni `<style>` dans les pages, tout est dans `assets/utilisateurs/css/`
+- Couleur de chaque rôle (choisie par l'administrateur) : `couleurs-roles.php` écrit une classe CSS par rôle (`.role-3 { --role: #A16207; }`)
 - HTML5, CSS3 (variables, Flexbox, Grid, animations `@keyframes`, `prefers-reduced-motion`)
 - JavaScript (sans framework) : contrôle de saisie `data-rules`, animations au défilement, AJAX (`fetch`)
 - Polices Google Fonts : Plus Jakarta Sans + DM Sans

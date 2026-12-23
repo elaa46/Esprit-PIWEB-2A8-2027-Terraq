@@ -15,5 +15,8 @@
 <!-- Feuille de style (?v= : le navigateur recharge le fichier quand il change) -->
 <link rel="stylesheet" href="<?php echo ASSETS_URL; ?>css/style.css?v=<?php echo filemtime(__DIR__ . '/../../../../assets/utilisateurs/css/style.css'); ?>"> <!-- élément de liste -->
 
+<!-- Couleurs des rôles : feuille de style écrite par PHP, car l'administrateur choisit ces couleurs -->
+<link rel="stylesheet" href="<?php echo FO_URL; ?>couleurs-roles.php">
+
 <!-- Intégration : polices + design commun de tous les modules TERRAQ -->
 <?php require_once __DIR__ . '/../../../../config/terraq.php'; terraqHead('utilisateurs'); ?> <!-- intégration : design commun TERRAQ -->

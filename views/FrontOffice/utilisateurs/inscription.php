@@ -34,8 +34,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {  // le formulaire a été envoyé
 }
 
 $types = [
-    'CLIENT'      => ['Client', "J'achète des produits", 'basket', '#0E7490'],
-    'AGRICULTEUR' => ['Agriculteur', 'Je vends ma récolte', 'sprout', '#A16207'],
+    'CLIENT'      => ['Client', "J'achète des produits", 'basket', 'type-client'],
+    'AGRICULTEUR' => ['Agriculteur', 'Je vends ma récolte', 'sprout', 'type-agriculteur'],
 ];
 
 $pageTitle = "Créer un compte";  // titre de l'onglet
@@ -80,8 +80,8 @@ $currentPage = 'inscription';  // page courante (lien actif du menu)
                 <div class="form-group <?php echo classeErreur('typeCompte', $erreurs); ?>"> <!-- bloc « form-group » -->
                     <label>Je suis</label> <!-- étiquette du champ -->
                     <div class="type-cards"> <!-- bloc « type-cards » -->
-                        <?php foreach ($types as $code => [$nom, $texte, $ic, $couleur]): ?> <!-- boucle : un passage par élément de $types -->
-                            <label class="type-card" style="--role: <?php echo $couleur; ?>"> <!-- étiquette du champ -->
+                        <?php foreach ($types as $code => [$nom, $texte, $ic, $classe]): ?> <!-- boucle : un passage par élément de $types -->
+                            <label class="type-card <?php echo $classe; ?>"> <!-- étiquette du champ -->
                                 <input type="radio" name="typeCompte" value="<?php echo $code; ?>" <?php echo $d['typeCompte'] === $code ? 'checked' : ''; ?>> <!-- champ de saisie (radio) -->
                                 <span class="ic"><?php echo icon($ic, 22); ?></span> <!-- élément « ic » -->
                                 <span><strong><?php echo $nom; ?></strong><small><?php echo $texte; ?></small></span>

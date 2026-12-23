@@ -20,15 +20,15 @@ $currentPage = '403';  // page courante (lien actif du menu)
 
 <main id="contenu" class="container notfound"> <!-- contenu principal de la page -->
     <div class="big fade-in">403</div> <!-- bloc « big » -->
-    <h1 class="fade-in" style="--i:1">Accès refusé</h1> <!-- titre principal -->
-    <p class="fade-in" style="--i:2"> <!-- paragraphe -->
+    <h1 class="fade-in delai-1">Accès refusé</h1> <!-- titre principal -->
+    <p class="fade-in delai-2"> <!-- paragraphe -->
         <?php if ($moi): ?> <!-- affiché seulement si la condition est vraie -->
             Votre rôle (<?php echo e($moi['nomRole']); ?>) ne donne pas accès à cette page.
         <?php else: ?> <!-- sinon -->
             Connectez-vous avec un compte qui a les droits nécessaires.
         <?php endif; ?> <!-- fin de la condition -->
     </p>
-    <div class="hero-actions fade-in" style="--i:3; justify-content:center"> <!-- bloc « hero-actions » -->
+    <div class="hero-actions fade-in delai-3"> <!-- bloc « hero-actions » -->
         <a href="<?php echo $moi ? 'profil.php' : 'connexion.php'; ?>" class="btn btn-primary"><?php echo icon($moi ? 'user' : 'login', 18); ?> <?php echo $moi ? 'Mon espace' : 'Se connecter'; ?></a> <!-- lien -->
         <a href="index.php" class="btn btn-ghost">Accueil</a> <!-- lien en forme de bouton -->
     </div>

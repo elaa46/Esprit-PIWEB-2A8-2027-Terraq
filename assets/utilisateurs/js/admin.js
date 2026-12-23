@@ -46,10 +46,13 @@ document.addEventListener("DOMContentLoaded", function () {   // quand le HTML e
     const apercu = document.getElementById("apercuRole");   // on récupère l'élément par son id
     const nom = document.getElementById("nom");   // on récupère l'élément par son id
     if (couleur && apercu) {
-        couleur.addEventListener("input", function () {   // pendant la frappe
+        // la couleur est choisie librement par l'administrateur : on la donne au CSS dans la variable --role
+        const majCouleur = function () {
             apercu.style.setProperty("--role", couleur.value);
             document.getElementById("couleurCode").textContent = couleur.value.toUpperCase();   // on récupère l'élément par son id
-        });
+        };
+        couleur.addEventListener("input", majCouleur);   // quand on change la couleur
+        majCouleur();   // une première fois à l'ouverture de la page
         nom.addEventListener("input", function () { apercu.textContent = nom.value || "Nom du rôle"; });   // pendant la frappe
     }
 

@@ -9,9 +9,9 @@
 <!-- Cartes des rôles -->
 <div class="role-grid"> <!-- bloc « role-grid » -->
     <?php foreach ($roles as $r): ?> <!-- boucle : un passage par élément de $roles -->
-        <article class="role-card" style="--role: <?php echo e($r['couleur']); ?>"> <!-- carte -->
+        <article class="role-card role-<?php echo $r['idRole']; ?>"> <!-- carte -->
             <div class="role-top"> <!-- bloc « role-top » -->
-                <?php echo badgeRole($r['nom'], $r['couleur']); ?> <!-- valeur affichée par PHP -->
+                <?php echo badgeRole($r['nom'], $r['idRole']); ?> <!-- valeur affichée par PHP -->
                 <div class="tags"> <!-- bloc « tags » -->
                     <?php if ($r['systeme']): ?><span class="badge badge-info" title="Rôle de base : ne peut pas être supprimé">Base</span><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
                     <?php if ($r['accesBackOffice']): ?><span class="badge badge-wait">Administration</span><?php endif; ?> <!-- affiché seulement si la condition est vraie -->
@@ -45,7 +45,7 @@
             <thead> <!-- en-tête du tableau -->
                 <tr> <!-- une ligne -->
                     <th>Permission</th> <!-- titre de colonne -->
-                    <?php foreach ($roles as $r): ?><th class="center"><?php echo badgeRole($r['nom'], $r['couleur']); ?></th><?php endforeach; ?> <!-- boucle : un passage par élément de $roles -->
+                    <?php foreach ($roles as $r): ?><th class="center"><?php echo badgeRole($r['nom'], $r['idRole']); ?></th><?php endforeach; ?> <!-- boucle : un passage par élément de $roles -->
                 </tr>
             </thead>
             <tbody> <!-- lignes du tableau -->
@@ -57,7 +57,7 @@
                             <?php foreach ($roles as $r): ?> <!-- boucle : un passage par élément de $roles -->
                                 <td class="center"> <!-- cellule -->
                                     <?php if (in_array($p['code'], $r['codes'], true)): ?> <!-- affiché seulement si la condition est vraie -->
-                                        <span class="yes" style="--role: <?php echo e($r['couleur']); ?>" aria-label="Oui"><?php echo icon('check', 16); ?></span> <!-- élément « yes » -->
+                                        <span class="yes role-<?php echo $r['idRole']; ?>" aria-label="Oui"><?php echo icon('check', 16); ?></span> <!-- élément « yes » -->
                                     <?php else: ?> <!-- sinon -->
                                         <span class="no" aria-label="Non">—</span> <!-- élément « no » -->
                                     <?php endif; ?> <!-- fin de la condition -->

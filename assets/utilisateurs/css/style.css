@@ -12,6 +12,7 @@
      8. 404, spinner, retour en haut
      9. Utilisateurs : formulaires, profil, rôles
     10. Responsive (media queries)
+    11. Petites classes (délais, espaces, couleurs, pourcentages)
    ========================================================= */
 
 /* ---------- 1. Variables ---------- */
@@ -2036,3 +2037,59 @@ textarea:focus {
     .product-card:hover,
     .cat-card:hover { transform: none; }
 }
+
+/* ---------- 11. Petites classes (à la place des style="..." dans les pages) ---------- */
+
+/* Ordre d'apparition des blocs : delai-2 arrive après delai-1 */
+.delai-1 { --i: 1; }
+.delai-2 { --i: 2; }
+.delai-3 { --i: 3; }
+.delai-4 { --i: 4; }
+.delai-5 { --i: 5; }
+.delai-6 { --i: 6; }
+
+.section-sable { background: var(--sable); }       /* section sur fond sable */
+.section-suite { padding-top: 0; }                 /* section collée à la précédente */
+.eyebrow-clair { color: var(--or-clair); }         /* petit titre sur fond foncé */
+.notfound .hero-actions { justify-content: center; } /* boutons centrés (403, 404) */
+aside.panel h2 { margin-bottom: 12px; }            /* titre d'une colonne latérale */
+.form-suite { margin-top: 12px; }                  /* deuxième formulaire d'un bloc */
+.bio,
+.btn-suite { margin-top: 16px; }
+
+.conseils {                                        /* liste de conseils (mot de passe) */
+    display: grid;
+    gap: 6px;
+    padding-left: 18px;
+}
+
+/* Couleur des 2 types de compte (inscription) */
+.type-client { --role: #0E7490; }
+.type-agriculteur { --role: #A16207; }
+
+/* Anneau « profil complété », de 5 en 5 */
+.rempli-0 { --p: 0; }
+.rempli-5 { --p: 5; }
+.rempli-10 { --p: 10; }
+.rempli-15 { --p: 15; }
+.rempli-20 { --p: 20; }
+.rempli-25 { --p: 25; }
+.rempli-30 { --p: 30; }
+.rempli-35 { --p: 35; }
+.rempli-40 { --p: 40; }
+.rempli-45 { --p: 45; }
+.rempli-50 { --p: 50; }
+.rempli-55 { --p: 55; }
+.rempli-60 { --p: 60; }
+.rempli-65 { --p: 65; }
+.rempli-70 { --p: 70; }
+.rempli-75 { --p: 75; }
+.rempli-80 { --p: 80; }
+.rempli-85 { --p: 85; }
+.rempli-90 { --p: 90; }
+.rempli-95 { --p: 95; }
+.rempli-100 { --p: 100; }
+
+/* Téléphone : le champ « photo de profil » ne dépasse plus de l'écran */
+.panel { min-width: 0; }
+input[type="file"] { max-width: 100%; min-width: 0; }

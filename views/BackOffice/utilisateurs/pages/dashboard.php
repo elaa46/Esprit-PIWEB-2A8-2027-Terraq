@@ -29,7 +29,7 @@ $joursFr = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
             <?php foreach ($parJour as $j): ?> <!-- boucle : un passage par élément de $parJour -->
                 <div class="col"> <!-- bloc « col » -->
                     <span class="val"><?php echo $j['nb'] ?: ''; ?></span> <!-- élément « val » -->
-                    <span class="bar" style="height: <?php echo max(3, round($j['nb'] / $maxJour * 100)); ?>%" title="<?php echo $j['nb']; ?> inscription(s)"></span> <!-- élément « bar » -->
+                    <span class="bar hauteur-<?php echo arrondiA5($j['nb'] / $maxJour * 100); ?>" title="<?php echo $j['nb']; ?> inscription(s)"></span> <!-- élément « bar » -->
                 </div>
             <?php endforeach; ?> <!-- fin de la boucle -->
         </div>
@@ -42,9 +42,9 @@ $joursFr = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
     <section class="card"> <!-- section « card » -->
         <div class="card-head"><h2>Utilisateurs par rôle</h2><?php if (AuthController::peut('roles.gerer')): ?><a href="<?php echo url('roles'); ?>" class="btn btn-ghost btn-sm">Gérer</a><?php endif; ?></div> <!-- bloc « card-head » -->
         <?php foreach ($roles as $r): ?> <!-- boucle : un passage par élément de $roles -->
-            <div class="hbar" style="--cat: <?php echo e($r['couleur']); ?>"> <!-- bloc « hbar » -->
+            <div class="hbar role-<?php echo $r['idRole']; ?>"> <!-- bloc « hbar » -->
                 <div class="hbar-top"><span><span class="dot"></span><?php echo e($r['nom']); ?></span><strong><?php echo (int) $r['nbUtilisateurs']; ?></strong></div> <!-- bloc « hbar-top » -->
-                <div class="hbar-track"><span style="width: <?php echo round($r['nbUtilisateurs'] / $maxRole * 100); ?>%"></span></div> <!-- bloc « hbar-track » -->
+                <div class="hbar-track"><span class="largeur-<?php echo arrondiA5($r['nbUtilisateurs'] / $maxRole * 100); ?>"></span></div> <!-- bloc « hbar-track » -->
             </div>
         <?php endforeach; ?> <!-- fin de la boucle -->
     </section> <!-- fin de section -->
