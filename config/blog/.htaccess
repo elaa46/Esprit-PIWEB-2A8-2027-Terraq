@@ -1,0 +1,2 @@
+# config.ini peut contenir des clés privées : ce dossier ne se lit jamais depuis le navigateur
+Require all denied
