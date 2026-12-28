@@ -1,0 +1,291 @@
+/* Page d'accueil du module : couleurs et polices du thème commun TERRAQ */
+.front-home {
+  --landing-font: var(--font-title);
+  --section-gap: clamp(4rem, 8vw, 8rem);
+  --landing-shadow: 0 2px 8px rgba(31, 41, 51, 0.06);
+  background: var(--color-bg);
+}
+
+.front-home .home-page,
+.front-home footer {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.front-home h1,
+.front-home h2,
+.front-home h3 {
+  font-family: var(--landing-font);
+  color: var(--color-primary-dark);
+}
+
+.front-home .home-page a:focus-visible,
+.front-home .home-page button:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 3px;
+}
+
+.front-home .home-page .container {
+  max-width: 1280px;
+  padding: 3rem 1.5rem var(--section-gap);
+}
+
+.landing-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 4rem);
+}
+
+.landing-intro {
+  min-width: 0;
+  padding-block: 1.5rem;
+  animation: landing-enter 420ms ease-out backwards;
+}
+
+.landing-greeting {
+  margin: 0 0 1rem;
+  color: var(--color-primary);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.landing-hero h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.landing-summary {
+  max-width: 48ch;
+  margin: 0 0 2rem;
+  font-size: 1rem;
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.landing-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 1.25rem;
+  min-height: 44px;
+  border: 1.5px solid transparent;
+  border-radius: var(--t-pilule, 99px);
+  text-align: center;
+  font: 700 1rem/1.3 var(--font-body);
+  text-decoration: none;
+  transition: transform 200ms ease-out;
+}
+
+.landing-button-primary {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: var(--color-surface);
+}
+
+.landing-button-primary:hover {
+  background: color-mix(in srgb, var(--color-primary-dark) 92%, var(--color-text));
+  box-shadow: var(--landing-shadow);
+  transform: translateY(-1px);
+}
+
+.landing-button-ghost {
+  border-color: var(--color-muted);
+  color: var(--color-primary-dark);
+}
+
+.landing-button-ghost:hover {
+  background: var(--color-primary-light);
+}
+
+.landing-button:active {
+  transform: translateY(1px);
+}
+
+.landing-hero-visual {
+  margin: 0;
+  min-width: 0;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-primary-light);
+  animation: landing-enter 420ms 80ms ease-out backwards;
+}
+
+.landing-hero-visual img,
+.landing-feature-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.landing-hero-visual img {
+  object-position: 72% center;
+}
+
+.landing-features {
+  margin-top: var(--section-gap);
+  border-top: 1px solid var(--color-border);
+  padding-top: 2rem;
+}
+
+.landing-section-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: end;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.landing-section-heading h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.landing-section-heading p {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.landing-feature-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: start;
+  gap: clamp(1.5rem, 4vw, 3rem);
+}
+
+.landing-feature-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  box-shadow: var(--landing-shadow);
+  transition: transform 200ms ease-out;
+  animation: landing-enter 420ms 160ms ease-out backwards;
+}
+
+.landing-feature-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+  box-shadow: 0 2px 8px rgba(31, 41, 51, 0.08);
+}
+
+.landing-feature-recommendations {
+  margin-top: 3rem;
+  animation-delay: 240ms;
+}
+
+.landing-feature-photo {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-primary-light);
+}
+
+.landing-feature-recommendations .landing-feature-photo {
+  aspect-ratio: 5 / 4;
+}
+
+.landing-feature-photo img {
+  object-position: center 58%;
+}
+
+.landing-feature-content {
+  padding: 1.5rem;
+}
+
+.landing-feature-content h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.landing-feature-content p {
+  margin: 0 0 1rem;
+  color: var(--color-text);
+}
+
+.landing-feature-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  color: var(--color-primary-dark);
+  font-size: 1rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--color-primary);
+}
+
+.front-home footer {
+  background: var(--color-surface);
+  font-family: var(--landing-font);
+  font-size: 0.875rem;
+  border-color: var(--color-border);
+}
+
+.front-home .alert { border-radius: var(--t-pilule, 99px); }
+
+@keyframes landing-enter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 767px) {
+  .front-home .home-page .container { padding-top: 1.5rem; }
+
+  .landing-hero,
+  .landing-section-heading,
+  .landing-feature-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .landing-intro { padding-block: 0; }
+  .landing-summary { margin-bottom: 1.5rem; }
+  .landing-hero-visual { aspect-ratio: 16 / 11; }
+  .landing-section-heading { align-items: start; gap: 0.75rem; }
+  .landing-feature-recommendations { margin-top: 0; }
+  .landing-feature-recommendations .landing-feature-photo { aspect-ratio: 16 / 9; }
+}
+
+@media (max-width: 420px) {
+  .landing-actions .landing-button { width: 100%; }
+  .landing-feature-content { padding: 1.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-intro,
+  .landing-hero-visual,
+  .landing-feature-card {
+    animation: none;
+  }
+  .landing-button,
+  .landing-feature-card {
+    transition: none;
+  }
+  .landing-button:hover,
+  .landing-button:active,
+  .landing-feature-card:hover {
+    transform: none;
+  }
+}
